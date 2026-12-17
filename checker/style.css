@@ -88,3 +88,10 @@ header button{min-width:auto;font-size:14px;padding:7px 10px}
 #palette button{min-height:50px}
 #palette button[data-tool="."]{grid-column:span 2;justify-content:center}
 #palette button[data-tool="#"]{justify-content:center}
+#publish{margin-top:12px;width:100%;background:#00675f;color:white;border:none}
+#publish-status,#publish-error{display:block;margin-top:8px}
+#publish-dialog{color:inherit;background:#fffdf5;width:min(90vw,420px);border:1px solid #83b9ad;border-radius:18px;padding:24px;box-shadow:0 10px 40px #032f4c55}
+#publish-dialog::backdrop{background:#072e4188}
+#publish-form{display:block;margin-top:14px}
+#publish-form button{margin-top:12px}
+#publish-confirm{background:#00675f;color:white;border:none}

@@ -2,7 +2,7 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline'; img-src data:; worker-src blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline'; img-src data:; worker-src blob: data:; connect-src 'self'">
 <title>Kiểm màn · Mekong Jam</title>
 <style>/*STYLE*/</style>
 <header><div><img id="logo" alt="Mekong Jam"><nav aria-label="Công cụ">
@@ -62,6 +62,19 @@
 <p id="warning" aria-live="polite"></p>
 <button id="verify">Kiểm màn vừa vẽ</button>
 <button id="save">Tải JSON</button>
+<button id="publish" hidden disabled>Đưa màn lên game</button>
+<small id="publish-status" aria-live="polite"></small>
+<dialog id="publish-dialog" aria-labelledby="publish-title">
+  <h2 id="publish-title">Đưa màn lên game</h2>
+  <p id="publish-target"></p>
+  <form id="publish-form">
+    <label for="publish-key">Mã xuất bản</label>
+    <input id="publish-key" type="password" autocomplete="off" required>
+    <button id="publish-cancel" type="button">Hủy</button>
+    <button id="publish-confirm" type="submit">Xuất bản</button>
+  </form>
+  <small id="publish-error" aria-live="polite"></small>
+</dialog>
 <details open><summary>Xem JSON</summary><pre id="json"></pre></details>
 </article>
 </main>

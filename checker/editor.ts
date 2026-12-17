@@ -1,3 +1,4 @@
+import { onlinePublishing } from './publish.ts';
 import { COLORS, colorCodes, colorRows, validateLevel, type Color, type Level } from '../src/rules.ts';
 
 type Draft = Level & { district?: string };
@@ -22,6 +23,7 @@ export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text:
   let valid = false;
   let endpoints = new Set<number>();
   const json = () => JSON.stringify(draft, null, 2);
+  const publishing = onlinePublishing(() => draft);
 
   function remember() {
     history.push(structuredClone(draft));
@@ -54,6 +56,7 @@ export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text:
     }
     $('undo').toggleAttribute('disabled', !history.length);
     $('save').toggleAttribute('disabled', !valid);
+    publishing(valid && solved.has(json()));
     $('verify').toggleAttribute('disabled', !valid);
   }
 
