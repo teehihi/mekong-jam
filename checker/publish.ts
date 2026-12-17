@@ -12,12 +12,13 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
   const key = $<HTMLInputElement>('publish-key');
   const confirm = $<HTMLButtonElement>('publish-confirm');
   const error = $('publish-error');
-  const status = $('publish-status');
+  const toast = $('publish-toast');
   const list = $('published-list');
   const listState = $('published-state');
   let chosen: Level | undefined;
   let removing = false;
   let live: Level[] = [];
+  let notice = 0;
   // Hiện kết quả vừa lưu ngay cả khi Vercel chưa hoàn tất bản deploy mới.
   const pending = new Map<number, Level | null>();
 
@@ -56,7 +57,7 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
       row.append(name, editButton, removeButton);
       list.append(row);
     }
-    listState.textContent = pending.size ? 'Đã lưu thay đổi. Đợi Vercel cập nhật, rồi bấm Làm mới.' :
+    listState.textContent = pending.size ? 'Đang đồng bộ thay đổi lên game…' :
       merged.size ? 'Chỉ quản lý màn online. Màn 1–5 không đổi.' : 'Chưa có màn online.';
   }
 
@@ -72,6 +73,38 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
     } catch { listState.textContent = 'Chưa đọc được danh sách online.'; }
   }
 
+  function notify(title: string, detail: string, done: boolean) {
+    toast.hidden = false;
+    toast.dataset.done = String(done);
+    $('publish-toast-icon').textContent = done ? '✓' : '…';
+    $('publish-toast-title').textContent = title;
+    $('publish-toast-detail').textContent = detail;
+    $('publish-toast-play').hidden = !done;
+  }
+
+  async function watchUpdate(level: Level, remove: boolean) {
+    const id = ++notice;
+    const subject = 'Màn ' + level.id + ' · ' + level.name;
+    notify(remove ? 'Đã lưu lệnh xoá' : 'Đã lưu ' + subject,
+      remove ? subject + ' đang được gỡ khỏi game.' : 'Đang đồng bộ lên game. Không cần tải lại bản build.', false);
+    for (let i = 0; i < 10 && notice === id && !toast.hidden; i++) {
+      await new Promise(resolve => setTimeout(resolve, 3500));
+      if (notice !== id || toast.hidden) return;
+      await refresh();
+      if (notice !== id || toast.hidden) return;
+      if (!pending.has(level.id)) {
+        notify((remove ? 'Đã xoá ' : 'Đã xuất bản ') + subject,
+          remove ? 'Màn không còn trong danh sách online. Mở lại game để thấy thay đổi.' :
+            'Màn đã có trong danh sách online. Mở lại game để cập nhật.', true);
+        return;
+      }
+    }
+    if (notice === id && !toast.hidden) {
+      notify('Đã lưu ' + subject, 'Game chưa nhận bản mới. Bấm Làm mới trong danh sách để kiểm tra lại.', false);
+    }
+  }
+
+  $('publish-toast-close').onclick = () => { toast.hidden = true; };
   button.onclick = () => ask(current(), false);
   $('published-refresh').onclick = refresh;
   $('publish-cancel').onclick = () => dialog.close();
@@ -93,8 +126,8 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
       if (!response.ok) { error.textContent = result.message; return; }
       pending.set(level.id, remove ? null : readLevelFeed({ version: 1, levels: [level] }, [])[0]);
       paintList();
-      status.textContent = result.message;
       dialog.close();
+      void watchUpdate(level, remove);
     } catch {
       error.textContent = 'Chưa xác nhận được kết quả. Làm mới danh sách trước khi gửi lại.';
     } finally {

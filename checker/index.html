@@ -63,7 +63,7 @@
 <button id="verify">Kiểm màn vừa vẽ</button>
 <button id="save">Tải JSON</button>
 <button id="publish" hidden disabled>Đưa màn lên game</button>
-<small id="publish-status" aria-live="polite"></small>
+
 <dialog id="publish-dialog" aria-labelledby="publish-title">
   <h2 id="publish-title">Đưa màn lên game</h2>
   <p id="publish-target"></p>
@@ -83,5 +83,13 @@
 </section>
 </article>
 </main>
+<aside id="publish-toast" hidden>
+  <span id="publish-toast-icon" aria-hidden="true"></span>
+  <div role="status" aria-live="polite" aria-atomic="true">
+    <strong id="publish-toast-title"></strong><p id="publish-toast-detail"></p>
+    <a id="publish-toast-play" href="https://teehihi.itch.io/mekong-jam" target="_blank" rel="noopener" hidden>Mở Mekong Jam ↗</a>
+  </div>
+  <button id="publish-toast-close" type="button" aria-label="Đóng thông báo">×</button>
+</aside>
 <script>/*SCRIPT*/</script>
 </html>
