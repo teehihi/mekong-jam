@@ -1,0 +1,62 @@
+name: Publish to itch
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish this build to itch.io (leave unchecked for a build-only run)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mekong-jam-itch
+  cancel-in-progress: false
+
+jobs:
+  web:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Package the web build
+        run: |
+          test -f dist/index.html
+          (cd dist && zip -q -r ../Mekong-Jam-HTML5.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mekong-Jam-HTML5
+          path: Mekong-Jam-HTML5.zip
+          if-no-files-found: error
+      - name: Install Butler
+        if: inputs.publish
+        run: |
+          dir="$(mktemp -d)"
+          curl --fail --silent --show-error --location --retry 3 \
+            'https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default' -o "$dir/butler.zip"
+          unzip -q "$dir/butler.zip" -d "$dir"
+          chmod +x "$dir/butler"
+          "$dir/butler" version
+          printf '%s\n' "$dir" >> "$GITHUB_PATH"
+      - name: Publish the HTML5 build
+        if: inputs.publish
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo '::error::Set the repository Actions secret BUTLER_API_KEY.'
+            exit 1
+          fi
+          butler push dist teehihi/mekong-jam:html5 --userversion "${GITHUB_SHA:0:12}"
