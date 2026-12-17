@@ -13,7 +13,7 @@ const levels = readdirSync('levels').filter(n => n.endsWith('.json'))
 const level5 = levels.find(l => l.id === 5);
 
 // Biên bao từ ảnh bốn tàu. Dùng khi hai vùng bao thô giao nhau ở sát ô.
-const footprint = JSON.parse(readFileSync('public/assets/boats/footprint.json', 'utf8'));
+const footprint = JSON.parse(readFileSync('tests/fixtures/boat-footprint.json', 'utf8'));
 function clearSilhouettes(p, q, scale, bob) {
   const cx = Math.cos(p.angle), sy = Math.sin(p.angle);
   const moving = footprint.map(([x, y]) => [p.x + scale * (x * cx - y * sy), p.y + scale * (x * sy + y * cx)]);

@@ -61,4 +61,4 @@ def half(points):
 
 order = sorted(outline)
 footprint = half(order) + half(reversed(order))
-(target / "footprint.json").write_text(json.dumps(footprint) + "\n")
+(target.parents[2] / "tests/fixtures/boat-footprint.json").write_text(json.dumps(footprint) + "\n")
