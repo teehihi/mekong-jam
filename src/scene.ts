@@ -51,7 +51,7 @@ export class RiverScene extends Phaser.Scene {
   private loadError = false;
 
   preload() {
-    this.load.on('progress', progress);
+    this.load.on('progress', (value: number) => progress(Math.min(value, .99)));
     this.load.on('loaderror', () => { this.loadError = true; });
     loadArt(this);
   }

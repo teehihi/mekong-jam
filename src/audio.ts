@@ -1,6 +1,6 @@
 /** MP3 cục bộ, gồm cả bản đóng gói HTML. Mỗi tiếng dùng một bản thu đã cắt. */
 const clips = {
-  entry:   ['entry',   .18,  80],
+  button:  ['entry',   .18,  65],
   tap:     ['launch',  .22,  76],
   wake:    ['wake',    .18,  76],
   blocked: ['blocked', .205, 130],
@@ -78,7 +78,6 @@ export function toggleSound(event: Event) {
   soundOn = !soundOn;
   if (soundOn) {
     unlockSound(event);
-    play('entry');
   } else resetSounds();
 }
 
@@ -93,7 +92,7 @@ export function play(cue: Cue) {
   void Promise.all([decoded.get(key), resumed]).then(([buffer]) => {
     if (!buffer || !soundOn || generation !== session || audio.state !== 'running') return;
     const now = performance.now();
-    if (now - requested > (cue === 'entry' ? 380 : 125)) return;
+    if (now - requested > (cue === 'button' ? 180 : 125)) return;
     if (now - (lastPlayed.get(cue) ?? -Infinity) < cooldown) return;
     let when = audio.currentTime;
     if (voices.size >= MAX_VOICES) {
@@ -113,6 +112,13 @@ export function play(cue: Cue) {
     source.onended = () => { voices.delete(voice); source.disconnect(); gain.disconnect(); };
     source.start(when);
   }).catch(() => {});
+}
+
+// Bắt click sau hành động của nút, để đổi màn hoặc tắt âm không phát tiếng sai.
+export function playButtonPop(event: Event) {
+  if (!event.isTrusted) return;
+  const button = event.composedPath().find(node => node instanceof HTMLButtonElement);
+  if (button && !button.matches(':disabled, [aria-disabled="true"]')) play('button');
 }
 
 export function matchHaptic() {

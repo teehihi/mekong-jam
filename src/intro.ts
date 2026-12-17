@@ -1,4 +1,3 @@
-import { play } from './audio.ts';
 
 const get = (id: string) => document.getElementById(id)!;
 const app = get('app');
@@ -56,7 +55,8 @@ export function progress(value: number) {
 }
 
 export async function artReady() {
-  await Promise.all([decode('hero'), decode('dawn'), decode('loading-art').catch(() => {})]);
+  // Ảnh bản đồ cũng phải giải mã xong trước khi người chơi thấy trang chủ.
+  await Promise.all([decode('hero'), decode('dawn'), decode('journey-atlas'), decode('loading-art').catch(() => {})]);
   // Nếu tải từ bộ nhớ đệm, giữ tranh một nhịp ngắn; không giả tiến độ.
   const rest = (reduced.matches ? 0 : 850) - (performance.now() - loadingStartedAt);
   if (rest > 0) await new Promise(resolve => window.setTimeout(resolve, rest));
@@ -65,7 +65,6 @@ export async function artReady() {
   const mascot = get('mascot');
   const smile = () => {
     if (!reduced.matches) mascot.classList.add('happy');
-    play('dock');
   };
   mascot.addEventListener('click', smile);
   mascot.addEventListener('animationend', event => {

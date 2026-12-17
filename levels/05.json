@@ -1,5 +1,6 @@
 {
   "id": 5,
+  "district": "orchard",
   "name": "Kẹt bến Mekong",
   "hint": "Tìm tàu thứ ba trước khi gom đôi.",
   "dockCapacity": 7,

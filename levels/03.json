@@ -1,5 +1,6 @@
 {
   "id": 3,
+  "district": "orchard",
   "name": "Phiên chợ sáng",
   "hint": "Gom bộ ba trước khi hết 7 chỗ.",
   "dockCapacity": 7,

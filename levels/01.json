@@ -1,5 +1,6 @@
 {
   "id": 1,
+  "district": "orchard",
   "name": "Mẻ chuối đầu tiên",
   "hint": "Chạm 3 tàu chở cùng loại trái cây.",
   "dockCapacity": 7,

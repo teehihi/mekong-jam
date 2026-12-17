@@ -1,6 +1,7 @@
 import { levels } from './levels.ts';
+import { makeJourney } from './journey.ts';
 import { AVATARS, COINS_PER_LEVEL, HEART_MAX, displayName, loadProfile, recordResult, refillHearts, saveProfile, type Avatar } from './home-profile.ts';
-import { play, soundOn, toggleSound } from './audio.ts';
+import { soundOn, toggleSound } from './audio.ts';
 import type { Level, State } from './rules.ts';
 import { profileIcon } from './profile-icons.ts';
 
@@ -42,7 +43,10 @@ export class GameUI {
       element('play').focus();
       if (!this.captain.still) element('mascot').click();
     };
-    element('close').onclick = () => dialog.close();
+    element('close').onclick = () => {
+      if (dialog.hasAttribute('data-journey') && this.finished) this.home();
+      else dialog.close();
+    };
     dialog.oncancel = e => { if (this.finished) e.preventDefault(); };
     this.soundIcon();
     element('sound').hidden = false;
@@ -302,7 +306,6 @@ export class GameUI {
     element('hud').hidden = false;
     element('level-name').textContent = 'Màn ' + level.id;
     this.start(level);
-    play('entry');
   }
 
   update(state: State) {
@@ -322,6 +325,7 @@ export class GameUI {
   private panel(title: string, description = '') {
     delete dialog.dataset.result;
     delete dialog.dataset.profile;
+    delete dialog.dataset.journey;
     element('title').textContent = title;
     element('description').textContent = description;
     element('actions').replaceChildren();
@@ -338,13 +342,14 @@ export class GameUI {
   }
 
   private picker() {
-    this.panel('Chọn màn');
-    for (const level of levels) {
-      const tick = this.completed.has(level.id) ? ' ✓' : '';
-      const color = level === this.level ? 'lime' : 'gold';
-      this.action(`${level.id} · ${level.name}${tick}`, color + ' level-entry', () => this.enter(level));
-    }
-    this.action('Trang chủ', '', () => this.home());
+    this.panel('Hành trình');
+    dialog.dataset.journey = '';
+    element('close').hidden = false;
+    const actions = element('actions');
+    const map = makeJourney(levels, this.completed, level => this.enter(level));
+    actions.append(map);
+    // Hạ lưu là điểm xuất phát: mở bản đồ ở dưới, cuộn lên để đi xa hơn.
+    actions.scrollTop = actions.scrollHeight;
   }
 
   result(won: boolean) {

@@ -1,5 +1,6 @@
 {
   "id": 2,
+  "district": "orchard",
   "name": "Qua doi cỏ",
   "hint": "Chạm tàu mở mắt để mở lối.",
   "dockCapacity": 7,

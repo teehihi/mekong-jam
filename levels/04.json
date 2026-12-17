@@ -1,5 +1,6 @@
 {
   "id": 4,
+  "district": "orchard",
   "name": "Luồng hẹp",
   "hint": "Chọn tàu mở mắt ở hai bên cồn.",
   "dockCapacity": 7,
