@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { levels } from './levels.ts';
-import { FRUITS, type Fruit } from './rules.ts';
+import { COLORS, colorCodes, type Color } from './rules.ts';
 import { BLINK_STEPS, drawFace, drawLid, FACE_H, FACE_W, FACES, LID_POSES } from './boat-face.ts';
 import { mudKey } from './layout.ts';
 
@@ -14,7 +14,7 @@ export function loadArt(scene: Phaser.Scene) {
   image('dock', 'map/dock-7.webp');
   image('palm', 'props/palm.svg');
   image('sedge', 'props/sedge.webp');
-  for (const [code, name] of Object.entries(FRUITS)) image(code, 'boats/' + name + '.webp');
+  for (const code of colorCodes) image(code, 'boats/' + COLORS[code].asset + '.webp');
 
   // Chỉ tải những kiểu ghép cồn thật sự xuất hiện trong dữ liệu màn.
   const tiles = new Set<string>();
@@ -26,9 +26,17 @@ export function loadArt(scene: Phaser.Scene) {
   for (const key of tiles) image(key, 'map/tiles/' + key + '.webp');
 }
 
-// Ô lấy sáng xanh ngọc nhỏ trên nóc, cùng một thiết kế cho bốn màu ghe.
-const roofY: Record<Fruit, number> = { B: 62, D: 60, W: 57, M: 60 };
-function drawSkylight(ctx: CanvasRenderingContext2D, y: number) {
+// Ô lấy sáng theo màu thân để vẫn nhận ra loại ghe khi nhắm mắt.
+const roofY: Record<Color, number> = { y: 62, r: 60, g: 57, v: 60, b: 67, c: 67, p: 67, i: 67, n: 67 };
+function mixRoofColor(hex: string, target: number, weight: number) {
+  const rgb = [1, 3, 5].map(offset => {
+    const channel = parseInt(hex.slice(offset, offset + 2), 16);
+    return Math.round(channel * (1 - weight) + target * weight);
+  });
+  return `rgb(${rgb.join(',')})`;
+}
+
+function drawSkylight(ctx: CanvasRenderingContext2D, y: number, hull: string) {
   ctx.save();
   ctx.translate(76, y);
   const pane = (scale: number, fill: string) => {
@@ -48,24 +56,24 @@ function drawSkylight(ctx: CanvasRenderingContext2D, y: number) {
     ctx.fill();
     ctx.restore();
   };
-  pane(1.12, '#b87935');
-  pane(.88, '#0c7b83');
+  pane(1.12, mixRoofColor(hull, 0, .47));
+  pane(.88, mixRoofColor(hull, 0, .17));
   ctx.beginPath();
   ctx.moveTo(-11, -3);
   ctx.lineTo(4, -3);
   ctx.lineTo(-3, 1);
   ctx.lineTo(-13, 1);
-  ctx.fillStyle = '#8ef1de';
+  ctx.fillStyle = mixRoofColor(hull, 255, .53);
   ctx.fill();
   ctx.restore();
 }
 
 /** Khung gốc chung giữ tâm và khoảng xoay của tàu cũ. */
 function drawHullColors(scene: Phaser.Scene) {
-  for (const fruit of Object.keys(FRUITS) as Fruit[]) {
-    const body = scene.textures.createCanvas('boat-' + fruit, 152, 192)!;
-    body.context.drawImage(scene.textures.get(fruit).getSourceImage() as HTMLImageElement, 0, 0);
-    drawSkylight(body.context, roofY[fruit]);
+  for (const color of colorCodes) {
+    const body = scene.textures.createCanvas('boat-' + color, 152, 192)!;
+    body.context.drawImage(scene.textures.get(color).getSourceImage() as HTMLImageElement, 0, 0, 152, 192);
+    drawSkylight(body.context, roofY[color], COLORS[color].hull);
     body.refresh();
   }
 }
@@ -73,13 +81,13 @@ function drawHullColors(scene: Phaser.Scene) {
 /** Mặt được vẽ lúc tải, không cấp phát texture khi ghe chớp. */
 export function drawDetails(scene: Phaser.Scene) {
   drawHullColors(scene);
-  for (const fruit of Object.keys(FRUITS) as Fruit[]) {
+  for (const color of colorCodes) {
     for (const face of FACES) {
-      const texture = scene.textures.createCanvas(fruit + '-' + face, FACE_W, FACE_H)!;
-      drawFace(texture.context, fruit, face);
+      const texture = scene.textures.createCanvas(color + '-' + face, FACE_W, FACE_H)!;
+      drawFace(texture.context, color, face);
       texture.refresh();
     }
-    const lids = scene.textures.createCanvas(fruit + '-lid', FACE_W,
+    const lids = scene.textures.createCanvas(color + '-lid', FACE_W,
       FACE_H * (BLINK_STEPS + 1) * LID_POSES.length)!;
     let index = 0;
     for (const lean of LID_POSES) {
@@ -88,7 +96,7 @@ export function drawDetails(scene: Phaser.Scene) {
         const ctx = lids.context;
         ctx.save();
         ctx.translate(0, y);
-        drawLid(ctx, fruit, step / BLINK_STEPS, lean);
+        drawLid(ctx, color, step / BLINK_STEPS, lean);
         ctx.restore();
         lids.add(String(index++), 0, 0, y, FACE_W, FACE_H);
       }
@@ -97,7 +105,7 @@ export function drawDetails(scene: Phaser.Scene) {
   }
   // Bóng sát vỏ và bóng mờ hơn dưới nước. Chỉ tạo lúc nạp game.
   const shade = scene.textures.createCanvas('hull-shadow', 200, 248)!;
-  const hull = scene.textures.get('boat-B').getSourceImage() as HTMLCanvasElement;
+  const hull = scene.textures.get('boat-y').getSourceImage() as HTMLCanvasElement;
   const s = shade.context;
   s.shadowColor = 'rgba(0,54,66,.78)';
   s.shadowOffsetY = 13;

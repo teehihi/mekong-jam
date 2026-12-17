@@ -77,7 +77,7 @@ export function makeFleetPanel(
     const ready = count === available;
     message.append(
       make('strong', '', ready ? 'Đã gặp đủ ghe hiện có' : 'Sưu tầm đủ đội ghe'),
-      make('span', '', ready ? 'Các ô bí ẩn còn lại dành cho chuyến sau.' : 'Ra bến, gặp thêm bạn mới.'),
+      make('span', '', ready ? 'Cả đội đã sẵn sàng ra bến.' : 'Ra bến, gặp thêm bạn mới.'),
     );
     const emblem = make('span', 'fleet-banner-emblem');
     emblem.setAttribute('aria-hidden', 'true');

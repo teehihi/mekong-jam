@@ -46,9 +46,9 @@ test('Tắt lưu trữ vẫn dùng được tên và tiến độ trong phiên',
   } finally { delete globalThis.localStorage; }
 });
 
-test('Chỉ thưởng Xu Bến cho lần thắng đầu mỗi màn; đủ 9 avatar', () => {
+test('Chỉ thưởng Xu Bến cho lần thắng đầu mỗi màn; giữ đủ 9 avatar cũ', () => {
   const profile = loadProfile([1, 2]);
-  assert.equal(Object.keys(AVATARS).length, 9);
+  assert.equal(Object.keys(AVATARS).filter(id => id === id.toUpperCase()).length, 9);
   assert.equal(recordResult(profile, true, 1), 60);
   assert.equal(recordResult(profile, true, 1), 0);
   assert.equal(recordResult(profile, true, 2), 60);

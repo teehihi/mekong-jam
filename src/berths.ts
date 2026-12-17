@@ -1,16 +1,16 @@
 import { dockPoint } from './layout.ts';
 import { TIMING } from './timing.ts';
-import type { Fruit } from './rules.ts';
+import type { Color } from './rules.ts';
 
 /**
  * Luật lưu thứ tự lấy quân. Bến vẽ các nhóm theo lần đầu mỗi loại xuất hiện.
- * Ví dụ B W B W được xếp thành B B W W. Ghe B kế tiếp nhắm vào ô thứ ba.
+ * Ví dụ y g y g được xếp thành y y g g. Ghe y kế tiếp nhắm vào ô thứ ba.
  */
-export function planBerth(dock: readonly Fruit[], fruit: Fruit) {
+export function planBerth(dock: readonly Color[], color: Color) {
   let slot = 0;
   for (const type of new Set(dock)) {
     slot += dock.filter(f => f === type).length;
-    if (type === fruit) break;
+    if (type === color) break;
   }
   return { slot, shiftCount: dock.length - slot };
 }

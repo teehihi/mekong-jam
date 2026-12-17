@@ -1,34 +1,51 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { choices, collect, start } from '../src/rules.ts';
-import { waterway } from '../src/navigation.ts';
-import { solve } from '../src/solver.ts';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { checkLevel } from '../src/check-level.ts';
 
-const names = readdirSync('levels').filter(f => f.endsWith('.json')).sort();
+function inputs() {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: { limit: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+  });
+  if (values.help || positionals.length > 1) {
+    console.log('npm run levels -- [file.json | thư-mục] [--limit N] (N trạng thái mỗi màn)');
+    process.exit(values.help ? 0 : 1);
+  }
+  const limit = values.limit === undefined ? undefined : Number(values.limit);
+  if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1)) {
+    throw Error('--limit cần số nguyên dương');
+  }
+  const [target = 'levels'] = positionals;
+  const files = statSync(target).isDirectory()
+    ? readdirSync(target).filter(f => f.endsWith('.json')).sort().map(f => join(target, f))
+    : [target];
+  if (!files.length) throw Error('Chưa có màn');
+  return { files, limit };
+}
+
+let options;
+try {
+  options = inputs();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+
 const ids = new Set();
-if (!names.length) throw Error('Chưa có màn');
-for (const name of names) {
+for (const name of options.files) {
   try {
-    const level = JSON.parse(readFileSync('levels/' + name, 'utf8'));
-    let state = start(level);
+    const level = JSON.parse(readFileSync(name, 'utf8'));
+    const { path, visited, capped, free, count } = checkLevel(level, options.limit);
     if (ids.has(level.id)) throw Error('Trùng ID ' + level.id);
     ids.add(level.id);
-    // Mỗi lần lấy tàu chỉ mở rộng vùng nước hiện có.
-    // Kiểm tất cả ô nước ban đầu để loại túi kín trước khi chạy solver.
-    for (const [i, cell] of [...level.rows.join('')].entries()) {
-      if (cell === '.' && !waterway(level, state, i, 0)) throw Error('Túi nước kín ở ô ' + i);
+    if (capped) {
+      console.error(name, `Chưa kết luận sau ${visited} trạng thái`);
+      process.exitCode ??= 2;
+      continue;
     }
-    const count = Object.keys(state.boats).length;
-    const free = choices(level, state).length;
-    const { path, visited, capped } = solve(level);
-    if (capped) throw Error(`Chưa kết luận sau ${visited} trạng thái`);
     if (!path) throw Error('Không có lời giải');
-    for (const index of path) {
-      const move = collect(level, state, index);
-      if (!move.accepted) throw Error(`Nước sai ở ô ${index}`);
-      state = move.next;
-    }
-    if (state.status !== 'won' || path.length !== count) throw Error('Chưa thắng sau mô phỏng');
-    console.log(`${name} · ${level.name} · ${free}/${count} tàu mở · ${visited} trạng thái · thắng sau ${path.length} lượt`);
+    console.log(`${name} · ${level.name} · ${free}/${count} tàu mở · ${visited} trạng thái · có lời giải · tối thiểu ${path.length} lượt`);
     console.log('  Ô (từ 0, theo hàng):', path.join(' '));
   } catch (error) {
     console.error(name, error.message);

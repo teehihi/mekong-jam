@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { drawFace, eyePose, lidCurve, lidFrame } from '../src/boat-face.ts';
-import { FRUITS } from '../src/rules.ts';
+import { COLORS } from '../src/rules.ts';
 
-function record(fruit, face) {
+function record(color, face) {
   const fills = [], pupils = [];
   const ctx = {
     fillStyle: '',
@@ -12,20 +12,20 @@ function record(fruit, face) {
     fill() { fills.push(this.fillStyle); },
     ellipse(x) { pupils.push(x); },
   };
-  drawFace(ctx, fruit, face);
+  drawFace(ctx, color, face);
   return { fills, pupils };
 }
 test('Nhắm mắt chỉ còn một mảng phẳng, có màu riêng cho mỗi ghe', () => {
-  const colors = Object.keys(FRUITS).map(fruit => {
-    const closed = record(fruit, 'closed');
+  const colors = Object.keys(COLORS).map(color => {
+    const closed = record(color, 'closed');
     assert.equal(closed.fills.length, 1);
     assert.deepEqual(closed.pupils, []);
     return closed.fills[0];
   });
-  assert.equal(new Set(colors).size, 4);
+  assert.equal(new Set(colors).size, 9);
 });
 test('Hai tròng tách riêng để liếc liên tục, không nhảy qua lại', () => {
-  assert.deepEqual(record('B', 'pupils').pupils.filter((_, i) => i % 4 === 0), [29, 51]);
+  assert.deepEqual(record('y', 'pupils').pupils.filter((_, i) => i % 4 === 0), [29, 51]);
   assert.equal(eyePose(0).x, 0);
   assert.ok(eyePose(3475).x > 0 && eyePose(3475).x < 13);
   assert.equal(eyePose(4000).x, 13);

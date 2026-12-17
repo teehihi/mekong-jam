@@ -1,4 +1,4 @@
-import type { Fruit } from './rules.ts';
+import { COLORS, type Color } from './rules.ts';
 
 export type Face = 'open' | 'closed' | 'pupils';
 export const FACES: readonly Face[] = ['open', 'closed', 'pupils'];
@@ -25,15 +25,14 @@ export function lidCurve(t: number, lean: number) {
 }
 
 /** Vị trí kính trên sprite, tính từ tâm thân ghe. Không sửa footprint. */
-export const FACE_Y: Record<Fruit, number> = { B: -7, D: -9, W: -13, M: -11 };
-const hull: Record<Fruit, string> = { B: '#f2b731', D: '#e74d60', W: '#74ab2b', M: '#9230d5' };
-const outlines: Record<Fruit, [number, number, number, number]> = {
-  B: [45, 104, 38.4, 112], D: [45, 105, 39.4, 112],
-  W: [46, 104, 39.4, 112], M: [45, 105, 37.4, 113],
+export const FACE_Y: Record<Color, number> = { y: -7, r: -9, g: -13, v: -11, b: -5, c: -5, p: -5, i: -5, n: -5 };
+const outlines: Partial<Record<Color, number[]>> = {
+  y: [45, 104, 38.4, 112], r: [45, 105, 39.4, 112],
+  g: [46, 104, 39.4, 112], v: [45, 105, 37.4, 113],
 };
 
-function traceGlass(ctx: CanvasRenderingContext2D, fruit: Fruit) {
-  const [tl, tr, bl, br] = outlines[fruit].map(x => x - 36);
+function traceGlass(ctx: CanvasRenderingContext2D, color: Color) {
+  const [tl, tr, bl, br] = (outlines[color] ?? outlines.y!).map(x => x - 36);
   ctx.beginPath();
   ctx.moveTo(tl, 2);
   ctx.lineTo(tr, 2);
@@ -46,21 +45,21 @@ function traceGlass(ctx: CanvasRenderingContext2D, fruit: Fruit) {
 
 }
 
-export function drawFace(ctx: CanvasRenderingContext2D, fruit: Fruit, face: Face) {
+export function drawFace(ctx: CanvasRenderingContext2D, color: Color, face: Face) {
   if (face === 'pupils') {
     drawPupils(ctx);
     return;
   }
-  traceGlass(ctx, fruit);
+  traceGlass(ctx, color);
   // Nhắm: một mặt phẳng cùng màu ghe. Không có mí riêng, nét mắt hay viền.
-  ctx.fillStyle = face === 'closed' ? hull[fruit] : '#fff4dc';
+  ctx.fillStyle = face === 'closed' ? COLORS[color].hull : '#fff4dc';
   ctx.fill();
 }
 
-export function drawLid(ctx: CanvasRenderingContext2D, fruit: Fruit, t: number, lean: number) {
+export function drawLid(ctx: CanvasRenderingContext2D, color: Color, t: number, lean: number) {
   const { left, right, dip, rise, center } = lidCurve(t, lean);
   ctx.save();
-  traceGlass(ctx, fruit);
+  traceGlass(ctx, color);
   ctx.clip();
   ctx.beginPath();
   ctx.moveTo(-2, left);
@@ -73,8 +72,8 @@ export function drawLid(ctx: CanvasRenderingContext2D, fruit: Fruit, t: number, 
   ctx.closePath();
   const paint = ctx.createLinearGradient(0, 1, 0, 22);
   paint.addColorStop(0, '#fff7e2');
-  paint.addColorStop(.10, hull[fruit]);
-  paint.addColorStop(1, hull[fruit]);
+  paint.addColorStop(.10, COLORS[color].hull);
+  paint.addColorStop(1, COLORS[color].hull);
   ctx.fillStyle = paint;
   ctx.fill();
   if (t < .90) {

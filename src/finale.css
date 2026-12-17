@@ -153,3 +153,48 @@
     55% { transform: translateY(1.2cqw) rotate(-1.65deg); }
   }
 }
+
+/* Khi không có bảng Xu, gom logo và nút lại thành một bố cục riêng. */
+#finale[data-replay] .finish-art { top: 10cqw; }
+#finale[data-replay] #brand-reveal { width: 116%; left: -8%; }
+#finale[data-replay] .finish-ribbon { top: 72cqw; }
+#finale[data-replay] .finish-actions { top: 118cqw; }
+
+.finish-water-glints { display: none; position: absolute; inset: 57% 0 8%; }
+.finish-water-glints i {
+  position: absolute; width: 15%; height: 2px; border-radius: 100%;
+  background: linear-gradient(90deg, transparent, #fffbdcbb, transparent);
+  opacity: 0;
+}
+.finish-water-glints i:nth-child(1) { top: 21%; left: 13%; }
+.finish-water-glints i:nth-child(2) { top: 43%; left: 68%; }
+.finish-water-glints i:nth-child(3) { top: 78%; left: 38%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #finale[open][data-result=win] .finish-rays {
+    animation: festival-shine 8s ease-out both,
+      finish-rays-idle 14s ease-in-out 8s infinite alternate;
+  }
+  #finale[open][data-result=win][data-ready=true] .finish-water-glints { display: block; }
+  #finale[open][data-result=win][data-ready=true] .finish-water-glints i {
+    animation: finish-water-glint 5.2s ease-in-out var(--glint-delay, 0s) infinite;
+  }
+  #finale[open] .finish-water-glints i:nth-child(2) { --glint-delay: -1.7s; }
+  #finale[open] .finish-water-glints i:nth-child(3) { --glint-delay: -3.4s; }
+  #finale[open][data-replay][data-ready=true] .finish-art {
+    animation: finish-logo-idle 4.3s ease-in-out infinite;
+  }
+  @keyframes finish-logo-idle {
+    0%, 100% { transform: none; }
+    50% { transform: translateY(-1cqw) rotate(.65deg); }
+  }
+  @keyframes finish-water-glint {
+    0%, 56%, 100% { opacity: 0; transform: translateX(-12%) scaleX(.5); }
+    74% { opacity: .81; transform: translateX(15%) scaleX(1.14); }
+    86% { opacity: .13; transform: translateX(27%) scaleX(.72); }
+  }
+  @keyframes finish-rays-idle {
+    from { rotate: 20deg; opacity: .9; }
+    to { rotate: 45deg; opacity: .66; }
+  }
+}

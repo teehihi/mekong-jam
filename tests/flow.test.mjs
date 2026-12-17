@@ -17,7 +17,7 @@ function burst(board, taps, interval) {
     now += interval;
     const move = collect(board, state, i);
     assert.ok(move.accepted);
-    const plan = planBerth(state.dock, move.fruit);
+    const plan = planBerth(state.dock, move.color);
     const channel = waterway(board, state, i, plan.slot);
     const triple = move.removed.length > 0;
     const booked = reserveTrip(board, channel, plan, triple, now, freeAt, pending);
@@ -38,8 +38,8 @@ function burst(board, taps, interval) {
     }
     const end = positionAt(trip, trip.end);
     assert.deepEqual({ x: end.x, y: end.y }, dockPoint(plan.slot));
-    landed.splice(plan.slot, 0, move.fruit);
-    if (triple) assert.deepEqual(landed.splice(plan.slot - 2, 3), Array(3).fill(move.fruit));
+    landed.splice(plan.slot, 0, move.color);
+    if (triple) assert.deepEqual(landed.splice(plan.slot - 2, 3), Array(3).fill(move.color));
     assert.deepEqual([...landed].sort(), [...move.next.dock].sort());
     assert.equal(collect(board, move.next, i).accepted, false, 'không thể lấy lại tàu đã chạm');
     freeAt = booked.freeAt;

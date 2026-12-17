@@ -9,7 +9,7 @@ const el = <T extends Element = HTMLElement>(selector: string) => document.query
 type Actions = { home: () => void; proceed: () => void };
 const praise = ['AMAZING!', 'WELL DONE!', 'FANTASTIC!', 'EXCELLENT!', 'BRILLIANT!'];
 
-// Hoạt ảnh hữu hạn. Chuyển cảnh và bỏ qua chỉ tác động đến trình bày, không chạm vào hồ sơ.
+// Pháo hoa và thưởng chạy một lần; chuyển động chờ nằm trong CSS.
 export class Finale {
   private readonly screen = el<HTMLDialogElement>('#finale');
   private readonly home = el<HTMLButtonElement>('#finish-home');
@@ -68,6 +68,7 @@ export class Finale {
     const hasReward = won && reward > 0;
     const replay = won && !hasReward;
     el('#finish-reward').hidden = !hasReward;
+    this.screen.toggleAttribute('data-replay', replay);
     el('#finish-summary').textContent = won ? replay ? 'Bạn đã nhận Xu Bến của màn này.' : '+' + reward + ' Xu Bến' :
       'Cả ' + DOCK_CAPACITY + ' chỗ đã kín mà chưa đủ bộ ba.\nƯu tiên loại đã có hai ghe ở bến nhé!';
     el('#finish-praise').textContent = won ? praise[(level - 1) % praise.length] : 'BẾN ĐÃ ĐẦY!';

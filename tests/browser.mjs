@@ -32,10 +32,12 @@ async function playOnPhone() {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
   });
+  await page.route('https://mekong-jam-level-studio.vercel.app/levels.json', route =>
+    route.fulfill({ json: { version: 1, levels: [] } }));
   if (offline) await page.context().setOffline(true);
   page.on('request', request => {
     const href = request.url();
-    if (href.startsWith('http') && (offline || !href.startsWith(url))) errors.push(href);
+    if (href !== 'https://mekong-jam-level-studio.vercel.app/levels.json' && href.startsWith('http') && (offline || !href.startsWith(url))) errors.push(href);
   });
   page.setDefaultTimeout(12500);
   page.on('pageerror', e => { errors.push(e.message); console.error(e); });
@@ -46,10 +48,10 @@ async function playOnPhone() {
   const waitText = (selector, value) =>
     page.locator(selector).filter({ hasText: value }).waitFor({ state: 'visible' });
   const ready = status => page.locator('#finale[open][data-result="' + status + '"][data-ready=true]').waitFor();
-  const profile = () => page.evaluate(() => {
-    const current = JSON.parse(localStorage.getItem('mekong-jam.home.v1'));
+  async function profile() {
+    const current = await page.evaluate(() => JSON.parse(localStorage.getItem('mekong-jam.home.v1')));
     return { ...current, coins: goldValue(current) };
-  });
+  }
 
   async function pick(level, index) {
     const box = await page.locator('#game canvas').boundingBox();
@@ -154,7 +156,8 @@ async function playOnPhone() {
     assert.equal(await page.locator('.journey-stop[data-state=done]').count(), levels.length);
     await choose(5);
     const last = levels.find(l => l.id === 5);
-    const beforeLoss = (await profile()).coins;
+    // Ván thua vẫn có thể mở huy hiệu Trăm ghe về bến.
+    const beforeLoss = await profile();
     const prefix = [30, 23, 16, 9];
     await sequence(last, prefix);
     await page.waitForTimeout(560);
@@ -164,7 +167,8 @@ async function playOnPhone() {
     await waitText('#finish-summary', 'Cả 5 chỗ đã kín');
     assert.ok(await page.locator('#finish-reward').isHidden());
     const failed = await profile();
-    assert.deepEqual([failed.losses, failed.hearts, failed.coins], [1, 4, beforeLoss]);
+    assert.deepEqual([failed.losses, failed.hearts, failed.completed], [1, 4, beforeLoss.completed]);
+    assert.equal(await page.locator('#play-coins').textContent(), formatGold(failed.coins));
     await shot('lost');
     await tap('#finish-primary');
     await waitText('#dock-count', 'Bến 0/5');

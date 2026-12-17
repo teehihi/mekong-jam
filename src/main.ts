@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { GAME_H, GAME_W } from './layout.ts';
 import { RiverScene } from './scene.ts';
+import { levels } from './levels.ts';
+import { getOnlineLevels } from './level-feed.ts';
 import './style.css';
 import './harbour.css';
 import './home-dock.css';
@@ -23,8 +25,15 @@ document.addEventListener('visibilitychange', () => {
   syncMusic();
 });
 
+// Các màn bổ sung tải từ Studio; game vẫn có sẵn năm màn gốc.
+const LEVEL_FEED_URL = import.meta.env.VITE_LEVEL_FEED_URL ?? 'https://mekong-jam-level-studio.vercel.app/levels.json';
+
 async function launch() {
-  await opening();
+  const [, online] = await Promise.all([
+    opening(), getOnlineLevels(LEVEL_FEED_URL, levels),
+  ]);
+  // Chốt danh sách trước khi Phaser nạp tile và trước khi mở Hành trình.
+  levels.push(...online);
 
   new Phaser.Game({
     type: Phaser.CANVAS,

@@ -334,3 +334,7 @@
   --top: #b3f55c; --bottom: #41ab23; --edge: #215f10;
 }
 #modal[data-settings] .action { min-height: 10cqw; font-size: 4.8cqw; }
+.portrait[data-avatar=b] { background: #c4edff url('/assets/boats/blueberry.webp') center/contain no-repeat; }
+.portrait[data-avatar=p] { background: #ffe4ef url('/assets/boats/pomelo.webp') center/contain no-repeat; }
+.portrait[data-avatar=i] { background: #b7e9e7 url('/assets/boats/soursop.webp') center/contain no-repeat; }
+.portrait[data-avatar=n] { background: #ffeabe url('/assets/boats/longan.webp') center/contain no-repeat; }

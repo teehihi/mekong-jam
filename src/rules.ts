@@ -1,7 +1,27 @@
 /** Luật thuần TypeScript. Game, kiểm thử và solver gọi chung các hàm này. */
 export const DOCK_CAPACITY = 5;
-export const FRUITS = { B: 'banana', W: 'watermelon', D: 'dragonfruit', M: 'mangosteen' } as const;
-export type Fruit = keyof typeof FRUITS;
+// Mã màu trên bản đồ độc lập với tên file và ID avatar đã lưu.
+export const COLORS = {
+  y: { color: 'Vàng', name: 'Chuối', asset: 'banana', avatar: 'B', hull: '#f2b731' },
+  g: { color: 'Xanh lá', name: 'Dưa hấu', asset: 'watermelon', avatar: 'W', hull: '#74ab2b' },
+  r: { color: 'Đỏ', name: 'Thanh long', asset: 'dragonfruit', avatar: 'D', hull: '#e74d60' },
+  v: { color: 'Tím', name: 'Măng cụt', asset: 'mangosteen', avatar: 'M', hull: '#9230d5' },
+  b: { color: 'Xanh dương', name: 'Việt quất', asset: 'blueberry', avatar: 'b', hull: '#2876dd' },
+  c: { color: 'Xanh ngọc', name: 'Dừa', asset: 'coconut', avatar: 'C', hull: '#11cdd1' },
+  p: { color: 'Hồng', name: 'Bưởi hồng', asset: 'pomelo', avatar: 'p', hull: '#f8bfd9' },
+  i: { color: 'Trắng ngà', name: 'Mãng cầu', asset: 'soursop', avatar: 'i', hull: '#fff2d7' },
+  n: { color: 'Nâu', name: 'Nhãn', asset: 'longan', avatar: 'n', hull: '#99552d' },
+} as const;
+export type Color = keyof typeof COLORS;
+export const colorCodes = Object.keys(COLORS) as Color[];
+const legacy: Record<string, Color> = { B: 'y', W: 'g', D: 'r', M: 'v' };
+export function colorOf(cell: string): Color | undefined {
+  if (Object.hasOwn(COLORS, cell)) return cell as Color;
+  return Object.hasOwn(legacy, cell) ? legacy[cell] : undefined;
+}
+export function colorRows(rows: string[]) {
+  return rows.map(row => [...row].map(ch => colorOf(ch) ?? ch).join(''));
+}
 export type Cell = readonly [row: number, col: number];
 export type Barrier = readonly [Cell, Cell];
 
@@ -15,14 +35,14 @@ export interface Level {
 }
 
 export interface State {
-  readonly boats: Readonly<Record<number, Fruit>>;
-  readonly dock: readonly Fruit[];
+  readonly boats: Readonly<Record<number, Color>>;
+  readonly dock: readonly Color[];
   readonly status: 'playing' | 'won' | 'lost';
 }
 
 export type Move =
   | { accepted: false; reason: 'blocked' | 'missing' | 'finished' }
-  | { accepted: true; next: State; fruit: Fruit; arrival: number; removed: number[] };
+  | { accepted: true; next: State; color: Color; arrival: number; removed: number[] };
 
 export const width = (level: Level) => level.rows[0].length;
 const SIDES = [[-1, 0], [0, 1], [1, 0], [0, -1]] as const;
@@ -63,15 +83,19 @@ export function validateLevel(level: Level): void {
       typeof level.rows[0] !== 'string' || !width(level) || width(level) > 7) {
     error('Lưới phải có 1–8 hàng và 1–7 cột');
   }
-  const counts: Record<Fruit, number> = { B: 0, W: 0, D: 0, M: 0 };
+  const counts: Partial<Record<Color, number>> = {};
   for (const row of level.rows) {
-    if (typeof row !== 'string' || row.length !== width(level) || /[^.#BWDM]/u.test(row)) {
+    if (typeof row !== 'string' || row.length !== width(level)) {
       error('Ký tự lạ hoặc lưới không chữ nhật');
     }
-    for (const ch of row) if (ch in FRUITS) counts[ch as Fruit]++;
+    for (const ch of row) {
+      if (ch === '.' || ch === '#') continue;
+      const code = colorOf(ch) ?? error('Ký tự lạ: ' + ch);
+      counts[code] = (counts[code] ?? 0) + 1;
+    }
   }
   if (!Object.values(counts).some(Boolean) || Object.values(counts).some(n => n % 3)) {
-    error('Cần ít nhất một bộ, số tàu từng loại phải chia hết cho 3');
+    error('Cần ít nhất một bộ, số ghe từng màu phải chia hết cho 3');
   }
   if (level.barriers !== undefined && !Array.isArray(level.barriers)) error('Gờ đất phải là một danh sách');
   const edges = new Set<string>();
@@ -90,9 +114,10 @@ export function validateLevel(level: Level): void {
 
 export function start(level: Level): State {
   validateLevel(level);
-  const boats: Record<number, Fruit> = {};
+  const boats: Record<number, Color> = {};
   [...level.rows.join('')].forEach((ch, i) => {
-    if (ch in FRUITS) boats[i] = ch as Fruit;
+    const code = colorOf(ch);
+    if (code) boats[i] = code;
   });
   return { boats, dock: [], status: 'playing' };
 }
@@ -109,14 +134,14 @@ export function choices(level: Level, state: State) {
 
 export function collect(level: Level, state: State, index: number): Move {
   if (state.status !== 'playing') return { accepted: false, reason: 'finished' };
-  const fruit = state.boats[index];
-  if (!fruit) return { accepted: false, reason: 'missing' };
+  const color = state.boats[index];
+  if (!color) return { accepted: false, reason: 'missing' };
   if (!canCollect(level, state, index)) return { accepted: false, reason: 'blocked' };
 
   const boats = { ...state.boats };
   delete boats[index];
-  const dock = [...state.dock, fruit];
-  const same = dock.flatMap((type, i) => type === fruit ? [i] : []);
+  const dock = [...state.dock, color];
+  const same = dock.flatMap((type, i) => type === color ? [i] : []);
   const removed = same.length === 3 ? same : [];
   const remaining = dock.filter((_, i) => !removed.includes(i));
 
@@ -124,5 +149,5 @@ export function collect(level: Level, state: State, index: number): Move {
   const won = Object.keys(boats).length === 0 && remaining.length === 0;
   const full = remaining.length >= level.dockCapacity;
   const next: State = { boats, dock: remaining, status: won ? 'won' : full ? 'lost' : 'playing' };
-  return { accepted: true, next, fruit, arrival: state.dock.length, removed };
+  return { accepted: true, next, color, arrival: state.dock.length, removed };
 }

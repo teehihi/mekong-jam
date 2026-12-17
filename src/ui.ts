@@ -1,6 +1,6 @@
 import { levels } from './levels.ts';
 import { focusJourney, makeJourney } from './journey.ts';
-import { fleetCatalog, newlyDiscoveredBoats } from './fleet.ts';
+import { fleetCatalog, profileAvatars, newlyDiscoveredBoats } from './fleet.ts';
 import { makeFleetPanel } from './fleet-panel.ts';
 import {
   ACHIEVEMENTS, achievementCoins, markAchievementsSeen, newAchievementRound, readAchievementProgress,
@@ -42,7 +42,7 @@ export class GameUI {
     element('play-settings').onclick = () => this.settings(true);
     element('play-wallet').onclick = () => this.wallet();
     element('help').onclick = () => {
-      this.panel('Cách chơi', 'Chạm ghe mở mắt để đưa về bến. Ghe cần một cạnh giáp nước trống. Cồn đất chặn lối.\n\nBến có 5 chỗ. Ba ghe cùng loại sẽ rời bến, kể cả khi ghe cuối vừa lấp chỗ thứ 5. Dọn hết ghe để thắng. Bến đầy mà chưa đủ bộ thì thua.');
+      this.panel('Cách chơi', 'Chạm ghe mở mắt để đưa về bến. Ghe cần một cạnh giáp nước trống. Cồn đất chặn lối.\n\nBến có 5 chỗ. Ba ghe cùng màu sẽ rời bến, kể cả khi ghe cuối vừa lấp chỗ thứ 5. Dọn hết ghe để thắng. Bến đầy mà chưa đủ bộ thì thua.');
       this.action('Đã hiểu', 'lime', () => dialog.close());
     };
     element('profile').onclick = () => this.profileSummary();
@@ -175,7 +175,7 @@ export class GameUI {
       ['anchor', 'Ván thua', this.captain.losses],
       ['coin', 'Xu Bến', this.coins],
       ['heart', 'Tim', this.captain.hearts + '/' + HEART_MAX],
-      ['portrait', 'Ảnh đại diện', Object.keys(AVATARS).length],
+      ['portrait', 'Ảnh đại diện', profileAvatars(levels, this.captain.seenLevels, this.captain.avatar).length],
     ] as const;
     for (const [kind, caption, value] of rows) {
       const card = document.createElement('div');
@@ -237,7 +237,7 @@ export class GameUI {
     grid.className = 'fleet-grid profile-avatars';
     grid.setAttribute('role', 'group');
     grid.setAttribute('aria-label', 'Ảnh đại diện');
-    for (const id of Object.keys(AVATARS) as Avatar[]) {
+    for (const id of profileAvatars(levels, this.captain.seenLevels, this.captain.avatar)) {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.avatar = id;
