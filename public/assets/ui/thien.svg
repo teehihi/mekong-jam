@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="136" viewBox="0 0 340 136" role="img" aria-labelledby="name">
+  <title id="name">Thiên</title>
+  <defs>
+    <linearGradient id="ivory" x1=".4" y1=".1" x2=".5" y2="1">
+      <stop stop-color="#fffdef"/><stop offset="1" stop-color="#ffdf86"/>
+    </linearGradient>
+    <g id="word" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M26 47C20 34 69 22 136 23M84 32Q58 80 57 105"/>
+      <path d="M72 86Q142 19 131 13C119 7 89 81 86 96C97 75 112 57 121 60C130 64 104 98 126 93C134 91 142 84 148 78"/>
+      <path d="M156 61C150 72 137 100 156 94Q167 92 178 78M165 40L163 44"/>
+      <path d="M178 81C201 81 218 55 200 55C178 56 158 102 193 94Q210 91 224 74M187 43L202 31L213 44"/>
+      <path d="M231 58L216 93C234 70 245 56 254 58C269 62 231 102 268 93C283 89 300 78 315 61"/>
+    </g>
+    <path id="wake" d="M100 117Q166 101 248 112C270 115 282 113 294 107"/>
+  </defs>
+  <use href="#word" stroke="#053e56" stroke-width="15"/><use href="#word" stroke="url(#ivory)" stroke-width="9"/>
+  <use href="#wake" fill="none" stroke="#054557" stroke-width="8" stroke-linecap="round"/>
+  <use href="#wake" fill="none" stroke="#68f6e9" stroke-width="4" stroke-linecap="round"/>
+</svg>

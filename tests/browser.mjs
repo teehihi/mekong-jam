@@ -34,7 +34,7 @@ async function playOnPhone() {
     const href = request.url();
     if (href.startsWith('http') && (offline || !href.startsWith(url))) errors.push(href);
   });
-  page.setDefaultTimeout(4500);
+  page.setDefaultTimeout(12500);
   page.on('pageerror', e => { errors.push(e.message); console.error(e); });
   page.on('response', response => { if (response.status() >= 400) errors.push(response.url()); });
   page.on('requestfailed', request => errors.push(request.url()));
@@ -115,7 +115,7 @@ async function playOnPhone() {
       await shot('level-' + level.id);
       if (level.id === 2) {
         await pick(level, 6);
-        await waitText('#hint', 'Tàu bị kẹt');
+        assert.equal(await page.locator('#hint').count(), 0);
         await waitText('#dock-count', 'Bến 0/7');
         await shot('blocked');
       }
@@ -128,16 +128,16 @@ async function playOnPhone() {
     await action('Chọn màn');
     await choose(5);
     const last = levels.find(l => l.id === 5);
-    const prefix = [10, 11, 12, 18, 17, 16];
+    const prefix = [30, 23, 16, 9, 2, 3];
     await sequence(last, prefix);
     await page.waitForTimeout(560);
     await shot('last-slot');
-    await pick(last, 15);
+    await pick(last, 36);
     await waitText('#title', 'Bến đã đầy!');
     await shot('lost');
     await action('Chơi lại');
     await waitText('#dock-count', 'Bến 0/7');
-    await sequence(last, [...prefix, 9]);
+    await sequence(last, [...prefix, 33]);
     await page.waitForTimeout(700);
     await waitText('#dock-count', 'Bến 4/7');
     assert.equal(await page.locator('#modal').isVisible(), false);

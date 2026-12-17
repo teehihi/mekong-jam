@@ -67,8 +67,8 @@ test('Ba tàu không sát nhau vẫn ghép, giữ thứ tự các tàu còn lạ
 });
 
 for (const [id, prefix, rescue, fail] of [
-  [4, [8, 9, 10, 11, 15, 18], 17, 16],
-  [5, [10, 11, 12, 18, 17, 16], 9, 15]
+  [4, [22, 15, 8, 9, 2, 3], 31, 33],
+  [5, [30, 23, 16, 9, 2, 3], 33, 36]
 ]) {
   test('Màn ' + id + ' · cùng 6 ô đã lấp, lượt thứ 7 có thể cứu bến hoặc thua', () => {
     const level = find(id);
@@ -88,7 +88,7 @@ for (const [id, prefix, rescue, fail] of [
 
 test('Màn 5 · chọn sai thứ tự có thể mất mọi cơ hội ghép dù còn một chỗ', () => {
   const level = find(5);
-  const state = replay(level, [10, 11, 18, 37, 36, 29]);
+  const state = replay(level, [30, 23, 16, 15, 33, 36]);
   const moves = choices(level, state);
   assert.ok(moves.length > 1);
   assert.ok(moves.every(i => collect(level, state, i).next.status === 'lost'));

@@ -7,7 +7,9 @@ export function loadArt(scene: Phaser.Scene) {
   const folder = import.meta.env.BASE_URL + 'assets/';
   const art = document.getElementById('embedded-art')?.textContent;
   const embedded: Record<string, string> = art ? JSON.parse(art) : {};
+  // HTML ngoại tuyến lấy ảnh đã nhúng, bản web lấy ảnh cùng nguồn.
   const image = (key: string, path: string) => scene.load.image(key, embedded[path] ?? folder + path);
+  image('market-bank', 'map/market-bank.webp');
   image('dock', 'map/dock-7.webp');
   image('palm', 'props/palm.svg');
   image('sedge', 'props/sedge.webp');
@@ -23,31 +25,11 @@ export function loadArt(scene: Phaser.Scene) {
   for (const key of tiles) image(key, 'map/tiles/' + key + '.webp');
 }
 
-// Sơn dải mạn trùng với màu mui. Vẫn dùng đúng ảnh cabin và vùng alpha ban đầu.
+/** Khung gốc chung giữ tâm và khoảng xoay của tàu cũ. */
 function drawHullColors(scene: Phaser.Scene) {
-  const rails = {
-    B: ['#ffef38', '#ffb300'], W: ['#92ee28', '#34b530'],
-    O: ['#ff8725', '#fa440c'], D: ['#ff57a7', '#ec0165'],
-  };
-  for (const [fruit, [sun, base]] of Object.entries(rails)) {
+  for (const fruit of Object.keys(FRUITS)) {
     const body = scene.textures.createCanvas('boat-' + fruit, 152, 192)!;
-    const g = body.context;
-    g.drawImage(scene.textures.get(fruit).getSourceImage() as HTMLImageElement, 0, 0);
-    g.globalCompositeOperation = 'source-atop';
-    const paint = g.createLinearGradient(0, 60, 0, 156);
-    paint.addColorStop(0, base);
-    paint.addColorStop(.48, sun);
-    paint.addColorStop(.94, base);
-    g.globalAlpha = .76;
-    g.lineWidth = 6.4;
-    g.strokeStyle = paint;
-    g.beginPath();
-    g.moveTo(50, 52);
-    g.bezierCurveTo(28, 84, 26, 115, 39, 131);
-    g.quadraticCurveTo(53, 148, 76, 156);
-    g.quadraticCurveTo(99, 148, 113, 131);
-    g.bezierCurveTo(126, 115, 124, 84, 102, 52);
-    g.stroke();
+    body.context.drawImage(scene.textures.get(fruit).getSourceImage() as HTMLImageElement, 0, 0);
     body.refresh();
   }
 }
@@ -63,36 +45,24 @@ export function drawDetails(scene: Phaser.Scene) {
     const g = texture.context;
     for (const side of [-1, 1]) {
       g.save();
-      g.translate(40 + side * 17, 13);
-      g.rotate(-side * .24);
-      g.strokeStyle = '#50250e';
-      g.lineWidth = 5;
+      g.translate(40 + side * 15, 14);
+      const look = face === 'right' || face === 'peek' ? 3.5 : face === 'left' ? -3.5 : 0;
+      g.strokeStyle = '#132939';
+      g.fillStyle = '#132939';
       g.lineCap = 'round';
       g.beginPath();
-      if (face === 'closed' || (face === 'peek' && side === -1)) {
-        g.moveTo(-8, -2);
-        g.quadraticCurveTo(0, 8, 8, -2);
-        g.strokeStyle = '#fff5cb';
-        g.lineWidth = 7;
-        g.stroke();
-        g.lineWidth = 4.5;
-        g.strokeStyle = '#392014';
+      if (face === 'closed') {
+        g.moveTo(-6, 2);
+        g.quadraticCurveTo(0, -4, 6, 2);
+        g.lineWidth = 3.7;
         g.stroke();
       } else {
-        const look = face === 'right' ? 3 : face === 'left' ? -3 : 0;
-        if (face === 'peek') g.scale(1, .58);
-        g.ellipse(0, 0, 10.6, 8.7, 0, 0, 2 * Math.PI);
-        g.fillStyle = '#fffff0';
+        const sleepy = face === 'peek';
+        g.ellipse(look, 0, 4.7, sleepy ? 3.4 : 7.2, 0, 0, 2 * Math.PI);
         g.fill();
-        g.lineWidth = 2.6;
-        g.stroke();
-        g.fillStyle = '#321715';
+        g.fillStyle = '#fff9dd';
         g.beginPath();
-        g.arc(look, 0, 5.7, 0, 2 * Math.PI);
-        g.fill();
-        g.beginPath();
-        g.arc(look - 1.5, -2.4, 2, 0, 2 * Math.PI);
-        g.fillStyle = 'white';
+        g.arc(look - 1, sleepy ? -1.1 : -2.7, 1.35, 0, 2 * Math.PI);
         g.fill();
       }
       g.restore();
@@ -101,7 +71,7 @@ export function drawDetails(scene: Phaser.Scene) {
   }
   // Bóng sát vỏ và bóng mờ hơn dưới nước. Chỉ tạo lúc nạp game.
   const shade = scene.textures.createCanvas('hull-shadow', 200, 248)!;
-  const hull = scene.textures.get('B').getSourceImage() as HTMLImageElement;
+  const hull = scene.textures.get('boat-B').getSourceImage() as HTMLCanvasElement;
   const s = shade.context;
   s.shadowColor = 'rgba(0,54,66,.78)';
   s.shadowOffsetY = 13;
@@ -136,7 +106,7 @@ export function drawDetails(scene: Phaser.Scene) {
   for (const side of [-1, 1]) {
     w.save();
     w.translate(76, 0);
-    w.scale(side, 1);
+    w.scale(side * 1.15, 1);
     w.fillStyle = '#f3fffe';
     w.beginPath();
     w.moveTo(52, 91);
@@ -153,12 +123,16 @@ export function drawDetails(scene: Phaser.Scene) {
   }
   wake.refresh();
 
-  const ring = scene.textures.createCanvas('ripple', 134, 64)!;
-  const g = ring.context;
-  g.strokeStyle = '#ebffff';
-  g.lineWidth = 3;
-  g.beginPath();
-  g.ellipse(67, 32, 64, 28, 0, 0, 2 * Math.PI);
-  g.stroke();
-  ring.refresh();
+  // Ánh mật ong mềm khi một bộ ba tan đi. Chỉ cần một texture dùng chung.
+  const flash = scene.textures.createCanvas('match-light', 122, 152)!;
+  const light = flash.context;
+  light.scale(1, 152 / 122);
+  const halo = light.createRadialGradient(61, 61, 0, 61, 61, 61);
+  halo.addColorStop(0, '#fffed5');
+  halo.addColorStop(.36, '#fff5a9ef');
+  halo.addColorStop(.62, '#ffc44496');
+  halo.addColorStop(1, '#ffa22500');
+  light.fillStyle = halo;
+  light.fillRect(0, 0, 122, 122);
+  flash.refresh();
 }

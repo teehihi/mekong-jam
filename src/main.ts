@@ -2,16 +2,30 @@ import Phaser from 'phaser';
 import { GAME_H, GAME_W } from './layout.ts';
 import { RiverScene } from './scene.ts';
 import './style.css';
+import './harbour.css';
+import { opening, showProblem } from './intro.ts';
+import { unlockSound } from './audio.ts';
 
-new Phaser.Game({
-  type: Phaser.CANVAS,
-  parent: 'game',
-  width: GAME_W,
-  height: GAME_H,
-  transparent: true,
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  audio: { noAudio: true },
-  input: { activePointers: 2 },
-  scene: RiverScene,
-  banner: false,
-});
+// iOS cần một thao tác thật. Chạm Chơi cũng có thể mở khóa âm thanh.
+for (const event of ['pointerdown', 'touchend', 'keydown', 'click']) {
+  window.addEventListener(event, unlockSound, { passive: true, capture: true });
+}
+
+async function launch() {
+  await opening();
+
+  new Phaser.Game({
+    type: Phaser.CANVAS,
+    parent: 'game',
+    width: GAME_W,
+    height: GAME_H,
+    transparent: true,
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    audio: { noAudio: true },
+    input: { activePointers: 2 },
+    scene: RiverScene,
+    banner: false,
+  });
+}
+
+void launch().catch(showProblem);

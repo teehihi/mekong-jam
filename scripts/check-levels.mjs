@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { choices, collect, start } from '../src/rules.ts';
+import { waterway } from '../src/navigation.ts';
 import { solve } from '../src/solver.ts';
 
 const names = readdirSync('levels').filter(f => f.endsWith('.json')).sort();
@@ -11,6 +12,11 @@ for (const name of names) {
     let state = start(level);
     if (ids.has(level.id)) throw Error('Trùng ID ' + level.id);
     ids.add(level.id);
+    // Mỗi lần lấy tàu chỉ mở rộng vùng nước hiện có.
+    // Kiểm tất cả ô nước ban đầu để loại túi kín trước khi chạy solver.
+    for (const [i, cell] of [...level.rows.join('')].entries()) {
+      if (cell === '.' && !waterway(level, state, i, 0)) throw Error('Túi nước kín ở ô ' + i);
+    }
     const count = Object.keys(state.boats).length;
     const free = choices(level, state).length;
     const { path, visited, capped } = solve(level);

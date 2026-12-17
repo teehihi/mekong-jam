@@ -6,16 +6,16 @@ import { GAME_H, GAME_W, dockPoint, grid, hitCell, landMask, point } from '../sr
 test('Tọa độ chạm và vị trí vẽ cùng dùng một lưới', () => {
   for (const file of readdirSync('levels').filter(name => name.endsWith('.json'))) {
     const level = JSON.parse(readFileSync('levels/' + file, 'utf8'));
-    const { left, top, columns, rows, size } = grid(level);
-    assert.ok(left >= 0 && left + size * columns <= GAME_W);
-    assert.ok(top > 0 && top + size * rows < dockPoint(0).y - 90);
+    const { left, top, columns, rows, stepX, stepY } = grid(level);
+    assert.ok(left >= 0 && left + stepX * columns <= GAME_W);
+    assert.ok(top > 0 && top + stepY * rows < dockPoint(0).y - 90);
     for (let i = 0; i < columns * rows; i++) {
       const { x, y } = point(level, i);
       assert.equal(hitCell(level, x, y), i);
-      assert.equal(hitCell(level, x + size * .49, y - size * .49), i);
+      assert.equal(hitCell(level, x + stepX * .49, y - stepY * .49), i);
     }
     for (const [x, y] of [[left - .1, top], [left, top - .1],
-      [left + columns * size, top], [left, top + rows * size], [0, 0], [GAME_W, GAME_H]]) {
+      [left + columns * stepX, top], [left, top + rows * stepY], [0, 0], [GAME_W, GAME_H]]) {
       assert.equal(hitCell(level, x, y), -1);
     }
   }
@@ -37,4 +37,22 @@ test('Đủ 16 mặt nạ ghép cồn, mỗi bit khớp cạnh bắc, đông, na
     const key = 'mud-' + String(mask).padStart(2, '0');
     assert.ok(readFileSync('public/assets/map/tiles/' + key + '.webp').length > 0);
   }
+});
+
+test('Hàng/cột trong dữ liệu tự giới hạn kích thước ô, không đổi bến', () => {
+  const shape = (columns, rows) => ({ rows: Array(rows).fill('.'.repeat(columns)) });
+  const normal = grid(shape(7, 7));
+  const wide = grid(shape(9, 7));
+  const tall = grid(shape(7, 10));
+  for (const level of [shape(7, 7), shape(7, 8), shape(9, 7), shape(7, 10)]) {
+    const q = grid(level);
+    assert.ok(q.columns * q.stepX <= GAME_W * .92);
+    assert.ok(q.rows * q.stepY <= 805);
+    assert.ok(q.top + q.rows * q.stepY < dockPoint(0).y - 90);
+    const end = q.rows * q.columns - 1;
+    const { x, y } = point(level, end);
+    assert.equal(hitCell(level, x, y), end);
+  }
+  assert.ok(wide.stepX < normal.stepX);
+  assert.ok(tall.stepY < normal.stepY);
 });

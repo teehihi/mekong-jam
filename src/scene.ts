@@ -1,24 +1,35 @@
 import Phaser from 'phaser';
 import { drawDetails, loadArt } from './assets.ts';
-import { play } from './audio.ts';
-import { dockPoint, hitCell } from './layout.ts';
+import { matchHaptic, play, preloadAudio, resetSounds } from './audio.ts';
+import { hitCell } from './layout.ts';
 import { canCollect, collect, start, type Level, type Move, type State } from './rules.ts';
+import { driftAt, matchPose, planBerth, type BerthPlan } from './berths.ts';
+import { positionAt, reserveTrip, waterway, type Channel, type Trip } from './navigation.ts';
 import { TIMING } from './timing.ts';
+import { artReady, progress, showProblem } from './intro.ts';
 import { GameUI } from './ui.ts';
-import { BoatView, drawTerrain, pop, ripple } from './view.ts';
+import { BoatView, drawTerrain } from './view.ts';
+import { WaterFx } from './waterFx.ts';
 
 type Sprite = Phaser.GameObjects.Container;
 type Accepted = Extract<Move, { accepted: true }>;
 
-interface Flight {
+interface Flight extends Trip {
   sprite: Sprite;
   move: Accepted;
+  picked: number;
+  foam: Phaser.GameObjects.Image;
+  bob: number;
+  plan: BerthPlan;
+  makeRoomAt: number;
+}
+
+interface Slide {
+  boats: Sprite[];
+  from: number;
+  offset: number;
   start: number;
-  end: number;
-  fromX: number;
-  fromY: number;
-  scaleX: number;
-  scaleY: number;
+  duration: number;
 }
 
 export class RiverScene extends Phaser.Scene {
@@ -28,38 +39,53 @@ export class RiverScene extends Phaser.Scene {
   private readonly onWater = new Map<number, BoatView>();
   private readonly flights: Flight[] = [];
   private berths: Sprite[] = [];
+  private slide?: Slide;
+  private settling?: { boat: Sprite; restY: number; start: number };
+  private clearing?: { boats: Sprite[]; restY: number[]; start: number; sounded: boolean };
+  private readonly reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private fx?: WaterFx;
   private clockMs = 0;
-  private nextArrival = 0;
+  private dockFreeAt = 0;
+  private pace = 1;
   private resultAt = Infinity;
   private loadError = false;
 
   preload() {
+    this.load.on('progress', progress);
     this.load.on('loaderror', () => { this.loadError = true; });
     loadArt(this);
   }
 
   create() {
-    if (this.loadError) {
-      document.getElementById('loading')!.textContent = 'Thiếu ảnh. Vui lòng tải lại trang.';
-      return;
-    }
+    if (this.loadError) return showProblem();
     drawDetails(this);
+    preloadAudio();
+    void artReady().then(() => this.connect()).catch(showProblem);
+  }
+
+  private connect() {
     this.ui = new GameUI(level => this.openLevel(level), () => this.resetView());
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (!this.ui.acceptingInput || this.state.status !== 'playing' || p.button > 0) return;
-      this.pick(hitCell(this.level, p.x, p.y));
+      this.pick(hitCell(this.level, p.x, p.y), p);
     });
   }
 
   private resetView() {
     this.resultAt = Infinity;
+    resetSounds();
     this.tweens.killAll();
     // destroy() tự xóa đối tượng khỏi danh sách, nên duyệt trên bản sao.
     for (const child of [...this.children.getChildren()]) child.destroy();
     this.onWater.clear();
     this.berths = [];
     this.flights.length = 0;
-    this.nextArrival = 0;
+    this.slide = undefined;
+    this.clearing = undefined;
+    this.settling = undefined;
+    this.fx = undefined;
+    this.dockFreeAt = 0;
+    this.pace = 1;
   }
 
   private openLevel(level: Level) {
@@ -67,28 +93,36 @@ export class RiverScene extends Phaser.Scene {
     this.level = level;
     this.state = start(level);
     drawTerrain(this, level);
+    this.fx = new WaterFx(this, level);
     for (const [key, fruit] of Object.entries(this.state.boats)) {
       const index = Number(key);
-      this.onWater.set(index, new BoatView(this, level, index, fruit));
+      this.onWater.set(index, new BoatView(this, level, index, fruit, this.reduceMotion));
     }
     this.refresh();
+    this.ui.update(this.state);
   }
 
   private refresh() {
     for (const [i, boat] of this.onWater) boat.setReady(canCollect(this.level, this.state, i));
-    this.ui.update(this.state);
   }
 
-  private pick(index: number) {
+  private pick(index: number, tap: Phaser.Input.Pointer) {
     const boat = this.onWater.get(index);
     if (!boat) return;
     const move = collect(this.level, this.state, index);
     if (!move.accepted) {
       if (move.reason === 'blocked') {
         boat.shake(this.clockMs);
-        this.ui.blocked(this.state);
+        this.fx!.blocked(this.level, this.state, index, tap, this.clockMs);
         play('blocked');
       }
+      return;
+    }
+    const plan = planBerth(this.state.dock, move.fruit);
+    const channel = waterway(this.level, this.state, index, plan.slot);
+    if (!channel) {
+      // Lỗi bố cục khi thử JSON mới. Không bịa đường tắt hay kết quả thắng thua.
+      this.ui.missingChannel(this.level.id, index);
       return;
     }
     // Chốt lượt ngay tại lúc chạm. Chạm lại ô này sẽ không còn tàu.
@@ -96,53 +130,119 @@ export class RiverScene extends Phaser.Scene {
     this.onWater.delete(index);
     this.refresh();
     play('tap');
-    boat.depart();
-    this.sail(boat.sprite, move);
+    this.sail(boat, move, channel, plan);
   }
 
-  private sail(sprite: Sprite, move: Accepted) {
-    // Nhiều tàu được chạy cùng lúc. Giữ thứ tự cập bến và chừa thời gian gỡ bộ ba.
-    const end = Math.max(this.clockMs + TIMING.sail, this.nextArrival);
-    this.nextArrival = end + (move.removed.length ? TIMING.match : TIMING.betweenArrivals);
+  private sail(boat: BoatView, move: Accepted, channel: Channel, plan: BerthPlan) {
+    const { sprite } = boat;
+    const { trip, makeRoomAt, freeAt } = reserveTrip(this.level, channel, plan,
+      move.removed.length > 0, this.clockMs, this.dockFreeAt, this.flights);
     this.flights.push({
-      sprite, move, start: this.clockMs, end,
-      fromX: sprite.x, fromY: sprite.y, scaleX: sprite.scaleX, scaleY: sprite.scaleY,
+      ...trip, sprite, move, plan, makeRoomAt, picked: this.clockMs,
+      foam: boat.depart(), bob: sprite.y - trip.path[0].y,
     });
-    ripple(this, sprite.x, sprite.y);
+    this.dockFreeAt = freeAt;
+    this.fx!.splash('launch', sprite, this.clockMs);
+    this.fx!.sail(trip);
   }
 
   private animateFlight(f: Flight) {
-    const t = Phaser.Math.Clamp((this.clockMs - f.start) / (f.end - f.start), 0, 1);
-    const progress = t * (2 - t);
-    const arc = Math.sin(Math.PI * t);
-    const target = dockPoint(f.move.arrival);
-    const x = Phaser.Math.Linear(f.fromX, target.x, progress);
-    const y = Phaser.Math.Linear(f.fromY, target.y, progress) - 36 * arc;
-    const sizeX = Phaser.Math.Linear(f.scaleX, .63, progress) + arc * .07;
-    const sizeY = Phaser.Math.Linear(f.scaleY, .63, progress) + arc * .07;
-    f.sprite.setPosition(x, y).setScale(sizeX, sizeY);
-    f.sprite.rotation = Math.sign(f.fromX - target.x) * .23 * arc;
+    const p = positionAt(f, this.clockMs);
+    // Bọt sát mạn xác nhận ngay cả khi đang nhường luồng. Giữ nguyên cỡ ghe.
+    f.foam.setVisible(this.clockMs < f.start);
+    const u = Math.min(1, (this.clockMs - f.picked) / TIMING.pushOff);
+    const bob = this.reduceMotion ? 0 : f.bob * (1 - u) - Math.sin(Math.PI * u) * 1.1;
+    f.sprite.setPosition(p.x, p.y + bob).setRotation(p.angle);
   }
 
-  private land({ sprite, move }: Flight) {
-    this.berths.push(sprite.setDepth(9).setRotation(0));
-    if (move.removed.length) {
-      play('match');
-      for (const index of move.removed) pop(this, this.berths[index]);
-      this.berths = this.berths.filter((_, i) => !move.removed.includes(i));
-      this.berths.forEach((boat, i) => {
-        this.tweens.add({ targets: boat, x: dockPoint(i).x, ease: 'Cubic.Out', duration: TIMING.squeeze });
-      });
+  private land({ sprite, move, plan, end }: Flight) {
+    this.berths.splice(plan.slot, 0, sprite.setDepth(9));
+    this.fx!.splash('dock', sprite, end);
+    if (!move.removed.length) {
+      play('dock');
+      if (!this.reduceMotion) this.settling = { boat: sprite, restY: sprite.y, start: end };
     }
-    if (move.next.status !== 'playing') this.resultAt = this.clockMs + TIMING.result;
+    this.ui.update(move.next);
+    if (move.removed.length) {
+      const first = plan.slot - 2;
+      const boats = this.berths.splice(first, 3);
+      const start = end + TIMING.join;
+      this.clearing = { boats, restY: boats.map(boat => boat.y), start, sounded: false };
+      this.fx!.celebrate(boats, start + TIMING.matchLift);
+      if (plan.shiftCount) {
+        this.slide = {
+          boats: this.berths.slice(first), from: first + 3, offset: -3,
+          start: start + TIMING.match, duration: TIMING.squeeze,
+        };
+      }
+    }
+    if (move.next.status !== 'playing') this.resultAt = Math.max(end + TIMING.result, this.dockFreeAt);
+  }
+
+  /** Cả dãy dùng cùng một tiến độ. Không hẹn callback cũ chạy sau khi bấm chơi lại. */
+  private updateBerths() {
+    const contact = this.settling;
+    if (contact) {
+      const t = Math.min(1, (this.clockMs - contact.start) / TIMING.settle);
+      contact.boat.setY(contact.restY - 2.6 * Math.sin(Math.PI * t));
+      if (t === 1) this.settling = undefined;
+    }
+    const clear = this.clearing;
+    if (clear && this.clockMs >= clear.start) {
+      const pose = matchPose(this.clockMs - clear.start, this.reduceMotion);
+      for (const [i, boat] of clear.boats.entries()) {
+        boat.setY(clear.restY[i] - pose.lift).setAlpha(pose.alpha);
+      }
+      if (pose.popped && !clear.sounded) {
+        clear.sounded = true;
+        play('match');
+        if (!this.reduceMotion) matchHaptic();
+        for (const boat of clear.boats) this.fx!.splash('match', boat, this.clockMs);
+      }
+      if (pose.done) {
+        for (const boat of clear.boats) boat.destroy();
+        this.clearing = undefined;
+      }
+    }
+    const slide = this.slide;
+    if (!slide || this.clockMs < slide.start) return;
+    const t = (this.clockMs - slide.start) / slide.duration;
+    slide.boats.forEach((boat, i) => {
+      const from = slide.from + i;
+      const pose = driftAt(from, from + slide.offset, t, this.reduceMotion);
+      boat.setPosition(pose.x, pose.y).setRotation(pose.angle);
+    });
+    if (t >= 1) this.slide = undefined;
   }
 
   update(_time: number, delta: number) {
-    this.clockMs += delta;
+    // Rút ngắn thời gian chờ khi chạm liên tiếp. Dùng chung nhịp với hiệu ứng dồn bến.
+    const target = Math.min(TIMING.maxPace, 1 + Math.max(0, this.flights.length - 1) * TIMING.paceStep);
+    this.pace += (target - this.pace) * Math.min(delta / TIMING.paceRamp, 1);
+    this.tweens.timeScale = this.pace;
+    // Sau khung bị treo, không bỏ qua cả khúc cua hoặc lượt ghép.
+    this.clockMs += Math.min(delta * this.pace, TIMING.maxFrame);
     for (const boat of this.onWater.values()) boat.idle(this.clockMs);
     for (const f of this.flights) this.animateFlight(f);
-    while (this.flights.length && this.flights[0].end <= this.clockMs) {
+    this.updateBerths();
+    while (this.flights.length) {
+      const f = this.flights[0];
+      if (this.clockMs >= f.makeRoomAt) {
+        this.slide = {
+          boats: this.berths.slice(f.plan.slot), from: f.plan.slot, offset: 1,
+          start: f.makeRoomAt, duration: TIMING.makeRoom,
+        };
+        f.makeRoomAt = Infinity;
+        this.updateBerths();
+      }
+      if (this.clockMs < f.end) break;
       this.land(this.flights.shift()!);
+      this.updateBerths();
+    }
+    if (this.fx) {
+      const occupied = this.berths.length;
+      const warn = occupied === this.level.dockCapacity - 1 && !this.slide && !this.flights.length;
+      this.fx.draw(this.clockMs, warn ? occupied : null);
     }
     if (this.clockMs >= this.resultAt) {
       this.resultAt = Infinity;

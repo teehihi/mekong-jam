@@ -17,26 +17,46 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+:root {
+  --vh: 100vh;
+  --cut-top: env(safe-area-inset-top, 0px);
+  --cut-bottom: env(safe-area-inset-bottom, 0px);
+  --cut-left: env(safe-area-inset-left, 0px);
+  --cut-right: env(safe-area-inset-right, 0px);
+  --head-room: min(24px, var(--vh) * .03);
+  --extra-height: var(--vh) - var(--safe-width) * 16 / 9 - var(--cut-bottom);
+  --safe-top: max(var(--cut-top), clamp(0px, var(--extra-height), var(--head-room)));
+  --safe-height: calc(var(--vh) - var(--safe-top) - var(--cut-bottom));
+  --safe-width: calc(100vw - var(--cut-left) - var(--cut-right));
+}
+@supports (height: 100dvh) { :root { --vh: 100dvh; } }
+/* Cả HUD và Phaser lấy cùng một khung. Chỉ trừ phần khuyết ở lớp ngoài. */
 body {
+  height: var(--vh);
+  padding: var(--safe-top) var(--cut-right) var(--cut-bottom) var(--cut-left);
   display: grid; place-items: center;
-  background: #0b8e9e;
+  background: #063d52;
   color: #fffce7;
   font: 900 16px/1.25 'Nunito', system-ui, sans-serif;
   user-select: none; -webkit-user-select: none;
 }
 #app {
-  width: min(100vw, 56.25vh); height: min(100vh, 225vw);
-  width: min(100vw, 56.25dvh); height: min(100dvh, 225vw);
-  position: relative; isolation: isolate; overflow: hidden;
-  container-type: inline-size;
-  background: #12d2d0 url('/assets/background/river.webp') center/100% 100% no-repeat;
+  width: min(var(--safe-width), var(--safe-height) * .5625);
+  height: min(var(--safe-height), var(--safe-width) * 2.25);
+  position: relative; isolation: isolate; container-type: inline-size;
+}
+/* Chỉ tranh nền tràn ra sau camera và thanh điều hướng. */
+#app[data-screen=play]::before {
+  content: ''; position: absolute; pointer-events: none; z-index: -2;
+  inset: calc(-1 * var(--safe-top)) calc(-1 * var(--cut-right)) calc(-1 * var(--cut-bottom)) calc(-1 * var(--cut-left));
+  background: #12d2d0 center/100% 100% no-repeat;
 }
 #game, #hud, #home { position: absolute; inset: 0; }
 #game { touch-action: none; }
 #game canvas { display: block; }
 #hud { pointer-events: none; }
 button {
-  --top: #21e4d0; --bottom: #008ca7; --edge: #005478;
+  --top: #1fdad7; --bottom: #008ca7; --edge: #005478;
   position: relative; pointer-events: auto; cursor: pointer; touch-action: manipulation;
   background: linear-gradient(180deg, #ffffff45, transparent 41%, #00000008 72%, transparent), linear-gradient(var(--top), var(--bottom));
   color: #fffce8; font: inherit; border: .75cqw solid #fff7c4;
@@ -60,42 +80,38 @@ button svg { width: 61%; height: 61%; fill: currentColor; filter: drop-shadow(0 
   border-radius: 50%; width: 12.5cqw; height: 12.5cqw;
   display: grid; place-items: center; font-size: 8.1cqw; line-height: 1;
 }
-#sound, #help, nav { position: absolute; top: max(3.5cqw, env(safe-area-inset-top)); }
+#sound, #help, nav { position: absolute; top: calc(1.65cqw + max(0px, var(--head-room) - var(--safe-top))); }
 #help, nav { left: 4cqw; }
 #sound { right: 4cqw; }
 nav { right: 19cqw; display: flex; justify-content: space-between; align-items: center; }
 #level { width: 40cqw; height: 12.5cqw; display: flex; align-items: center; justify-content: center; gap: 2cqw; font-size: 6cqw; }
 #level svg { width: 6cqw; height: 6cqw; }
-#home { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5cqw; }
-.logo { width: 91%; margin-bottom: 11cqw; filter: drop-shadow(0 1.6cqw .9cqw #00647866); }
 .action {
   display: block; width: 73%; min-height: 16cqw;
   text-transform: uppercase; font-size: 7cqw; letter-spacing: -.03em;
   -webkit-text-stroke: 1.15cqw var(--edge); paint-order: stroke fill;
   text-shadow: 0 .78cqw var(--edge), 0 1cqw .32cqw var(--edge);
 }
-#play { font-size: 9cqw; width: 80%; height: 20cqw; }
-#choose { width: 60%; }
 .pill {
   position: absolute; left: 50%; transform: translate(-50%, -50%);
   background: #014861eb; border: .42cqw solid #a5ffef;
   text-align: center; border-radius: 8cqw; font-size: 4.25cqw;
   margin: 0; padding: 1.8cqw 4cqw; line-height: 1.25;
 }
-#loading { top: 50%; width: max-content; }
-/* Ở tỉ lệ 9:16, kéo dãy quầy lên vừa đủ để lời nhắc luôn nằm trên nước. */
-#app:has(#hud:not([hidden])) {
-  background-position-y: clamp(-6.5dvh, 30dvh - 65vw, 0px);
+/* Trên màn ngắn, giữ mái chợ lùi phía trên vùng chơi. */
+#app[data-screen=play]::before {
+  background-image: linear-gradient(#48c7ed 0 17%, transparent 24%), url('/assets/background/river.webp');
+  background-position: center, center clamp(-10.8dvh, 30dvh - 66vw, -1.9dvh);
 }
 /* Lùi mái chợ về hậu cảnh, giữ ảnh và màu gốc ở trang chủ. */
 #hud::before {
-  content: ''; position: absolute; inset: 0 0 auto; height: 24%; z-index: -1;
-  background: linear-gradient(180deg, #036d8270, #24c5ce36 65%, transparent);
+  content: ''; position: absolute; inset: calc(-1 * var(--safe-top)) 0 auto; height: calc(24% + var(--safe-top)); z-index: -1;
+  background: linear-gradient(180deg, #037bab25, transparent 55%);
 }
 /* Chỉ hiện sàn gỗ dưới lớp Phaser trong màn chơi. Đầu sàn trùng thanh ngang của bến. */
 #hud::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
-  top: calc(50% + 74.7cqw); bottom: 0; left: 0; right: 0;
+  top: calc(50% + 81.1cqw); bottom: calc(-1 * var(--cut-bottom)); left: 0; right: 0;
   background: #f19539 url('/assets/background/pier.svg') center top / 100% auto no-repeat;
 }
 /* Thu gọn phần hình của nút, giữ toàn bộ vùng chạm. */
@@ -128,25 +144,20 @@ nav { right: 19cqw; display: flex; justify-content: space-between; align-items: 
   -webkit-text-stroke: 1cqw var(--ink); paint-order: stroke fill;
   text-shadow: 0 .5cqw var(--ink), 0 1cqw 1.2cqw #005b7677;
 }
-#hint { top: calc(50% - 60.3cqw); font-size: 4.12cqw; }
+/* Bến đã có phao và tàu làm chỉ báo. Vẫn đọc tiến độ qua trợ năng. */
 #hud #stats {
-  --ink: #873712;
-  top: calc(74% + 38.6cqw);
-  font-size: 5.1cqw;
-  display: flex; align-items: center; gap: 4.6cqw;
-  text-shadow: 0 .5cqw var(--ink), 0 .9cqw .8cqw #68200366;
-}
-#stats::before {
-  content: ''; width: 1.65cqw; height: 1.65cqw; order: 1;
-  border-radius: 50%; background: #854118;
-  box-shadow: inset 0 .4cqw .35cqw #572109, 0 .4cqw #ffdd80;
-}
-#goal { order: 2; }
-#hud #hint.warn, #hud #stats.warn {
-  --ink: #aa2516; color: #fff89e; -webkit-text-stroke-width: 1.2cqw;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 dialog {
-  margin: auto; width: 85cqw; max-height: 84dvh; padding: 6cqw 4cqw;
+  inset: var(--safe-top) var(--cut-right) var(--cut-bottom) var(--cut-left);
+  margin: auto; width: 85cqw; max-height: min(84dvh, var(--safe-height) - 24px); padding: 6cqw 4cqw;
   color: #085362; text-align: center;
   background: #fff8de; border: 1.3cqw solid #ffba49; border-radius: 7cqw;
   box-shadow: 0 1.5cqw #b2661a, 0 2cqw 6cqw #02454e75; overflow: auto;

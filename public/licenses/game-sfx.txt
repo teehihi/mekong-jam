@@ -1,0 +1,28 @@
+Mekong Jam · Sound credits for Bình Minh v8
+All sources below are CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Peludo · Water Splash and sand footsteps
+Creator's itch.io page (requested credit) https://rnan.itch.io/
+https://opengameart.org/content/water-splash-and-sand-footsteps
+splash2.wav (splash2_0.wav on the server) → launch.mp3
+splash1.wav (splash1_0.wav on the server) → wake.mp3, dock.mp3 water layer
+
+EZduzziteh · Pop sounds
+https://opengameart.org/content/pop-sounds-0
+pop2.wav → entry.mp3, dock.mp3 contact and match.mp3 pop
+
+Kenney Vleugels · Kenney.nl
+https://kenney.nl/assets/interface-sounds
+https://opengameart.org/content/interface-sounds
+kenney_interfaceSounds.zip / Audio / bong_001.ogg → blocked.mp3
+https://kenney.nl/assets/music-jingles
+https://opengameart.org/content/85-short-music-jingles
+jingleSounds_Kenney.zip / OGG / jingles_STEEL
+jingles_STEEL04.ogg → match.mp3
+jingles_STEEL10.ogg → won.mp3
+jingles_STEEL05.ogg → lost.mp3
+
+All samples were cut, filtered, resampled, faded, levelled and encoded to
+44.1 kHz mono 112 kbps MP3. The dock and match cues combine two sources.
+Playback is local. Original source tracks and unedited archives are excluded.

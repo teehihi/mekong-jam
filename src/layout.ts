@@ -2,37 +2,67 @@ import { width, type Level } from './rules.ts';
 
 export const GAME_W = 720;
 export const GAME_H = 1280;
-export const DOCK = { x: 360, y: 1100, width: 700 };
-const centers = [.122, .254, .382, .507, .632, .753, .879];
+// Phaser đã fit khung này vào vùng an toàn. Bàn dùng tối đa 92% khung ngang.
+export const BOARD_WIDTH_RATIO = .92;
+const BOARD_MAX_HEIGHT = 805;
+const CELL_ASPECT = .87;
+export const DOCK = { x: 360, y: 1138, width: 700, slots: 7, foot: 75 };
+// Tâm các cọc trong ảnh gốc rộng 954 px. Ô neo nằm giữa hai cọc liên tiếp.
+export const PIER_POSTS = [50, 182, 302, 420, 538, 654, 773, 904];
 
 export function grid(level: Level) {
   const columns = width(level);
   const rows = level.rows.length;
-  const size = Math.floor(Math.min(142, 696 / columns, 696 / rows));
-  const left = (GAME_W - size * columns) / 2;
-  const top = 615 - rows * size / 2;
-  return { columns, rows, size, left, top };
+  // Ô chữ nhật theo dáng ghe. Cả hình, tâm chạm và đường đi dùng hai bước này.
+  const maxStepX = Math.floor(GAME_W * BOARD_WIDTH_RATIO / columns);
+  const stepY = Math.floor(Math.min(115, BOARD_MAX_HEIGHT / rows, maxStepX / CELL_ASPECT));
+  const stepX = Math.min(maxStepX, Math.round(stepY * CELL_ASPECT));
+  const left = (GAME_W - stepX * columns) / 2;
+  // Dành 59 px từ chân hàng cuối đến trục cua trước bến ở lưới bảy hàng.
+  const top = 557.5 - rows * stepY / 2;
+  const length = stepY - 4;
+  // Chừa đĩa quay cho cả mũi và đuôi ở sát mép đất.
+  const turnRoom = length / 2 + 3.5;
+  const insetX = turnRoom - stepX / 2;
+  const insetY = turnRoom - stepY / 2;
+  const bankToEdge = left < length + 6;
+  return { columns, rows, stepX, stepY, left, top, length, insetX, insetY, bankToEdge };
 }
 
 export function point(level: Level, index: number) {
   const q = grid(level);
   return {
-    x: q.left + (index % q.columns + .5) * q.size,
-    y: q.top + (Math.floor(index / q.columns) + .5) * q.size,
+    x: q.left + (index % q.columns + .5) * q.stepX,
+    y: q.top + (Math.floor(index / q.columns) + .5) * q.stepY,
   };
+}
+
+/** Chiều dài phần thân nhìn thấy, cố định trên bàn, trong luồng và ở bến. */
+export function hullLength(level: Level) {
+  return grid(level).length;
+}
+
+// Trục nước trước hàng cọc. Hai thân tàu cách nhau ít nhất 9 px theo chiều dọc.
+export function approachY(level: Level) {
+  return DOCK.y - hullLength(level) - 9;
 }
 
 /** Cả ô là vùng chạm. Hình tàu nhún hoặc xoay không làm đổi đích chạm. */
 export function hitCell(level: Level, x: number, y: number) {
   const q = grid(level);
-  const col = Math.floor((x - q.left) / q.size);
-  const row = Math.floor((y - q.top) / q.size);
+  const col = Math.floor((x - q.left) / q.stepX);
+  const row = Math.floor((y - q.top) / q.stepY);
   if (col < 0 || col >= q.columns || row < 0 || row >= q.rows) return -1;
   return row * q.columns + col;
 }
 
+// Bảy chỗ neo cách nhau 100 px. Lưới tàu phía trên có bước riêng.
+export function postX(index: number) {
+  return DOCK.x - DOCK.width / 2 + index * DOCK.width / DOCK.slots;
+}
+
 export function dockPoint(slot: number) {
-  return { x: DOCK.x + DOCK.width * (centers[slot] - .5), y: DOCK.y };
+  return { x: postX(slot + .5), y: DOCK.y };
 }
 
 /** Mã tile bùn theo bốn cạnh ghép nối: bắc 1, đông 2, nam 4, tây 8. */

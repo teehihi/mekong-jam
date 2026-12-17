@@ -8,7 +8,6 @@ const dialog = element('modal') as HTMLDialogElement;
 export class GameUI {
   private level = levels[0];
   private total = 0;
-  private hintTimer = 0;
   private finished = false;
   private readonly completed = new Set<number>();
 
@@ -17,15 +16,14 @@ export class GameUI {
     element('choose').onclick = element('level').onclick = () => this.picker();
     element('home-button').onclick = () => this.home();
     element('retry').onclick = () => this.enter(this.level);
-    element('sound').onclick = () => { toggleSound(); this.soundIcon(); };
+    element('sound').onclick = event => { toggleSound(event); this.soundIcon(); };
     element('help').onclick = () => {
-      this.panel('Cách chơi', 'Chạm tàu mở mắt để đưa vào bến. Tàu chỉ cần một cạnh giáp nước trống. Cồn và gờ đất chặn lối.\n\nBa tàu cùng loại sẽ rời bến. Dọn hết tàu để thắng. Bến đầy mà chưa đủ bộ thì thua.');
+      this.panel('Cách chơi', 'Chạm tàu mở mắt để đưa vào bến. Tàu chỉ cần một cạnh giáp nước trống. Cồn đất chặn lối.\n\nBa tàu cùng loại sẽ rời bến. Dọn hết tàu để thắng. Bến đầy mà chưa đủ bộ thì thua.');
       this.action('Đã hiểu', 'lime', () => dialog.close());
     };
     element('close').onclick = () => dialog.close();
     dialog.oncancel = e => { if (this.finished) e.preventDefault(); };
     this.soundIcon();
-    element('loading').hidden = true;
     element('sound').hidden = false;
     this.home();
   }
@@ -41,25 +39,29 @@ export class GameUI {
   }
 
   private home() {
-    window.clearTimeout(this.hintTimer);
     this.finished = false;
     dialog.close();
     this.clear();
+    element('app').dataset.screen = 'home';
+    element('harbour').hidden = false;
     element('home').hidden = false;
     element('hud').hidden = true;
-    element('play').textContent = this.level === levels[0] ? 'Chơi ngay' : 'Chơi màn ' + this.level.id;
+    element('home-progress').textContent = this.completed.size + '/' + levels.length + ' màn';
+    element('play').textContent = 'Chơi màn ' + this.level.id;
   }
 
   private enter(level: Level) {
-    play('tap');
     this.level = level;
     this.total = level.rows.join('').replace(/[.#]/g, '').length;
     this.finished = false;
     dialog.close();
+    element('app').dataset.screen = 'play';
     element('home').hidden = true;
+    element('harbour').hidden = true;
     element('hud').hidden = false;
     element('level-name').textContent = 'Màn ' + level.id;
     this.start(level);
+    play('entry');
   }
 
   update(state: State) {
@@ -69,23 +71,15 @@ export class GameUI {
     element('dock-count').textContent = `Bến ${occupied}/${this.level.dockCapacity}`;
     element('goal').textContent = `${matched / 3}/${this.total / 3} bộ`;
     element('stats').classList.toggle('warn', risk || state.status === 'lost');
-    if (state.status === 'won') this.hint('Đã dọn sạch luồng!', false);
-    else if (state.status === 'lost') this.hint('Không còn chỗ trống!', true);
-    else this.hint(risk ? 'Còn 1 chỗ! Cần ghép đủ ba.' : this.level.hint, risk);
   }
 
-  private hint(text: string, warning: boolean) {
-    window.clearTimeout(this.hintTimer);
-    element('hint').textContent = text;
-    element('hint').classList.toggle('warn', warning);
-  }
-
-  blocked(state: State) {
-    this.hint('Tàu bị kẹt! Cần một cạnh thoáng.', true);
-    this.hintTimer = window.setTimeout(() => this.update(state), 1300);
+  missingChannel(id: number, index: number) {
+    this.panel('Thiếu đường nước', 'Màn ' + id + ' cần thêm lối ra bến cho ô ' + index + '.');
+    this.action('Chơi lại', 'lime', () => this.enter(this.level));
   }
 
   private panel(title: string, description = '') {
+    delete dialog.dataset.result;
     element('title').textContent = title;
     element('description').textContent = description;
     element('actions').replaceChildren();
@@ -118,8 +112,10 @@ export class GameUI {
     this.panel(won ? 'Thông bến!' : 'Bến đã đầy!',
       won ? `Đã ghép đủ ${this.total / 3} bộ ở màn ${this.level.id}.` :
         'Thử ưu tiên loại đã có hai tàu ở bến.');
+    dialog.dataset.result = won ? 'win' : 'loss';
     if (won && next) this.action('Màn tiếp theo', 'lime', () => this.enter(next));
     this.action('Chơi lại', won && next ? '' : 'lime', () => this.enter(this.level));
     this.action('Chọn màn', 'gold', () => this.picker());
+    if (won && !next) this.action('Trang chủ', '', () => this.home());
   }
 }

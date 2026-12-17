@@ -1,0 +1,255 @@
+/* Bối cảnh tràn màn hình. Nội dung và vùng chạm luôn ở trong vùng an toàn. */
+body::before {
+  content: ''; position: fixed; inset: -48px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, #156780, #05253c 77%);
+}
+body:has(#app:is([data-screen=home],[data-screen=play]))::before {
+  background: linear-gradient(0deg, #0034487f, #1649644f), url('/assets/background/sunrise.webp') center / cover;
+  filter: blur(24px) saturate(.82);
+}
+#opening, #harbour, #problem { position: absolute; inset: 0; }
+#opening {
+  display: grid; place-items: center; background: #07344d;
+  cursor: pointer; touch-action: manipulation;
+  inset: calc(-1 * var(--safe-top)) calc(-1 * var(--cut-right)) calc(-1 * var(--cut-bottom)) calc(-1 * var(--cut-left));
+  overflow: hidden;
+}
+.splash { opacity: 0; z-index: 2; width: 100%; text-align: center; }
+/* Chỉ màn đầu dùng chung một bề rộng cho logo, chữ và khoảng cách. */
+#app[data-screen=credit] {
+  width: min(var(--safe-width), var(--safe-height), 30rem);
+}
+#credit { padding-inline: var(--cut-left) var(--cut-right); }
+#credit .marks {
+  display: grid; justify-items: center; gap: 3cqw;
+  width: 80cqw; margin-inline: auto;
+}
+#credit img { display: block; height: auto; min-width: 0; }
+#vnggames { width: 66%; }
+#launchpad {
+  color: #203753;
+  font: 500 max(.875rem, 4.72cqw)/1.2 system-ui, sans-serif;
+  letter-spacing: .012em;
+}
+#problem { display: grid; align-content: center; justify-items: center; gap: 3cqw; }
+#problem p { font-size: 4.7cqw; }
+#harbour { overflow: visible; }
+#dawn {
+  position: absolute; pointer-events: none;
+  top: calc(-1 * var(--safe-top)); left: calc(-1 * var(--cut-left));
+  width: calc(100% + var(--cut-left) + var(--cut-right));
+  height: calc(100% + var(--safe-top) + var(--cut-bottom));
+  object-fit: cover; z-index: -1;
+}
+#harbour .logo {
+  position: absolute; pointer-events: none; width: 74%; top: 23.5%; left: 50%;
+  transform: translate(-50%, -50%); filter: drop-shadow(0 1.1cqw 1.2cqw #00376155);
+}
+.sky { position: absolute; top: 33.2%; left: 27%; width: 14%; opacity: .74; }
+.sky svg { display: block; width: 100%; }
+/* Cùng một màn: tranh dưới, logo ở trời, tiến độ thật ở mặt sông. */
+#loading {
+  position: absolute; z-index: 4; overflow: hidden;
+  inset: calc(-1 * var(--safe-top)) calc(-1 * var(--cut-right)) calc(-1 * var(--cut-bottom)) calc(-1 * var(--cut-left));
+  background: #087c9e;
+}
+.loading-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.loading-logo {
+  position: absolute; top: calc(var(--safe-top) + 5%); left: 50%; width: 70%; height: auto;
+  transform: translateX(-50%); filter: drop-shadow(0 1.2cqw 1.3cqw #023c6566);
+}
+.loading-meter {
+  position: absolute; left: 50%; bottom: calc(var(--cut-bottom) + 5.25%); width: 69%;
+  transform: translateX(-50%); text-align: center;
+}
+.loading-meter p {
+  margin: 0 0 1.8cqw; display: flex; align-items: baseline; justify-content: space-between;
+  font-size: max(.9rem, 4.5cqw); color: #fffef0;
+  text-shadow: 0 .48cqw #004563, 0 .7cqw 1.5cqw #002a4088;
+  -webkit-text-stroke: .8cqw #004563; paint-order: stroke fill;
+}
+#load-percent { font-variant-numeric: tabular-nums; }
+.track {
+  height: 5.6cqw; padding: .6cqw; background: #03586a;
+  border-radius: 5cqw; border: .67cqw solid #fffee2;
+  box-shadow: 0 1cqw #007379, inset 0 .5cqw 1cqw #002f50, 0 1.4cqw 2cqw #0a4a55aa;
+}
+.fill {
+  width: var(--progress, 0%); height: 100%; border-radius: inherit;
+  background: linear-gradient(#ffff86, #ffc900 55%, #ff9500);
+  box-shadow: inset 0 .4cqw #fffcb7;
+}
+
+/* Sóng và mắt được vẽ riêng để hướng nhìn không phụ thuộc vị trí thân tàu. */
+#mascot {
+  position: absolute; width: 85%; aspect-ratio: 3 / 2; left: 9.5%; top: 56.5%;
+  transform: translateY(-50%); background: none; box-shadow: none; border: none;
+  padding: 0; border-radius: 35%; outline-offset: 1cqw;
+}
+#mascot::before { display: none; }
+#mascot svg, #mascot .hull, #hero, #mascot .droplets {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: none; pointer-events: none;
+}
+#mascot .reflection {
+  position: absolute; width: 84%; height: 24%; left: 9%; bottom: -2%;
+  background: radial-gradient(ellipse, #014a53bd, #00768380 45%, transparent 70%);
+  filter: blur(.8cqw);
+}
+#mascot .hull { transform-origin: 50% 83%; }
+#hero { filter: drop-shadow(0 .9cqw .45cqw #05697544); }
+#mascot .smile { opacity: 0; }
+#mascot.happy .eyes { opacity: 0; }
+#mascot.happy .smile { opacity: 1; }
+.droplets i {
+  position: absolute; width: 2.3cqw; height: 3.5cqw; left: 14%; top: 76%; opacity: 0;
+  background: linear-gradient(105deg, white, #c1fff9 54%, #36dae1);
+  border-radius: 50% 50% 38% 52%; --dx: -7cqw;
+}
+.droplets i:nth-child(2) { left: 20%; --dx: -4cqw; width: 1.4cqw; height: 2.5cqw; }
+.droplets i:nth-child(3) { left: 81%; --dx: 6cqw; }
+.droplets i:nth-child(4) { left: 77%; --dx: 3cqw; width: 1.5cqw; height: 2.5cqw; }
+.sun-flecks { pointer-events: none; position: absolute; width: 100%; top: 46%; height: 38%; }
+.sun-flecks i {
+  display: block; position: absolute; width: 7%; height: .5cqw;
+  background: #fff7bf; border-radius: 100%; opacity: .25;
+  box-shadow: 0 0 1.55cqw .4cqw #fff993; left: 13%; top: 16%;
+}
+.sun-flecks i:nth-child(2) { left: 76%; top: 9%; animation-delay: -2s; }
+.sun-flecks i:nth-child(3) { left: 6%; top: 62%; animation-delay: -1s; }
+.sun-flecks i:nth-child(4) { left: 86%; top: 53%; animation-delay: -2.5s; }
+.sun-flecks i:nth-child(5) { left: 7%; top: 93%; animation-delay: -.75s; }
+.sun-flecks i:nth-child(6) { left: 81%; top: 87%; animation-delay: -1.8s; }
+
+.play-actions {
+  position: absolute; bottom: clamp(12px, 10%, 15cqw); left: 0; right: 0;
+  display: grid; justify-items: center; gap: 4.2cqw;
+}
+#play {
+  width: 70%; height: 17.3cqw; font-size: 7.3cqw; line-height: 1; letter-spacing: -.27cqw;
+  --top: #ceff38; --bottom: #52bd00; --edge: #166511; border: .9cqw solid #fffee7;
+  box-shadow: inset 0 1cqw #f8ff91, inset 0 -1.22cqw .4cqw #389c00, 0 1.6cqw #127228,
+    0 2.4cqw #034e4ca1, 0 2.4cqw 2.7cqw #00455366;
+  color: #fff; text-shadow: 0 .74cqw var(--edge);
+  -webkit-text-stroke: 1.28cqw var(--edge); paint-order: stroke fill;
+  text-transform: none;
+}
+#play::before { width: 9%; top: 14%; height: 9%; left: 6%; }
+#play:active { transform: translateY(1.3cqw); box-shadow: inset 0 -.9cqw #418f00, 0 .55cqw #155710; }
+#choose {
+  border-radius: 7cqw; width: 46%; min-height: max(44px, 11.6cqw); display: flex;
+  align-items: center; justify-content: center; gap: 1.8cqw;
+  --top: #149fd1; --bottom: #067cb1; --edge: #03456b;
+  border-width: .65cqw; font-size: 4.9cqw; text-transform: none; letter-spacing: -.1cqw;
+  -webkit-text-stroke: .76cqw #004365;
+}
+#choose svg { width: 4.6cqw; height: 4.6cqw; }
+#choose::before { display: none; }
+.home-progress {
+  position: absolute; z-index: 2; top: 3cqw; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 1.3cqw; padding: .85cqw 3.8cqw .85cqw .95cqw;
+  min-height: 8.5cqw; border: .55cqw solid #fff6d8; border-radius: 8cqw;
+  color: #74370c; background: linear-gradient(#fffbeb, #ffe1ac);
+  font-size: max(.76rem, 3.8cqw); white-space: nowrap; box-shadow: 0 .8cqw #8e541c, 0 1cqw 1.9cqw #00576355;
+}
+.home-progress svg { width: 6.7cqw; height: 6.7cqw; }
+#app[data-screen=home] :is(#help,#sound) {
+  --top: #29d8ec; --bottom: #0888b4; --edge: #04577a;
+  width: max(42px, 11cqw); height: max(42px, 11cqw); border-width: .65cqw;
+  font-size: 7.1cqw; top: 2.3cqw;
+}
+#app[data-screen=home] #help { left: 3.5cqw; }
+#app[data-screen=home] #sound { right: 3.5cqw; }
+#app[data-screen=home] #sound svg { height: 57%; width: 57%; }
+#badge { display: none; }
+#modal[data-result] #badge {
+  display: block; margin: -.8cqw auto 2cqw; width: 42cqw; height: 17cqw;
+  background: url('/assets/boats/banana.webp') center center/auto 98% no-repeat,
+    url('/assets/boats/watermelon.webp') left 11% bottom 14%/auto 78% no-repeat,
+    url('/assets/boats/dragonfruit.webp') right 11% bottom 14%/auto 78% no-repeat;
+  filter: drop-shadow(0 .75cqw .45cqw #6e3c1f44);
+}
+#modal[data-result=loss] #badge { display: none; }
+#modal[data-result=loss] h2 { color: #ae3f2a; }
+#modal[data-result=win] h2 { color: #238323; }
+#modal[data-result] #description { margin-top: -.75cqw; }
+#modal[data-result] { padding-block: 5cqw; }
+#actions .level-entry { min-height: max(44px,12.5cqw); }
+#actions .level-entry:focus-visible { outline-color: #0d5366; }
+dialog::backdrop { background: #00365199; backdrop-filter: blur(2px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  #dawn { animation: harbour-in .28s ease-out both; }
+  .loading-logo { animation: emerge .34s ease-out both; }
+  #home { animation: emerge .38s ease-out both; }
+  #mascot .hull { animation: float-boat 3.4s ease-in-out infinite; }
+  #mascot .eyes { transform-origin: 415px 226px; animation: look 7.4s ease-in-out infinite; }
+  #mascot .wake { transform-origin: center 87%; animation: tide 3.4s ease-in-out infinite; }
+  #mascot .foam { animation: foam 3.4s ease-in-out infinite; }
+  #mascot .reflection { animation: reflected 3.4s ease-in-out infinite; }
+  #mascot.happy .hull { animation: greeting .8s ease-out both; }
+  #mascot.happy .droplets i { animation: spray .6s ease-out .17s; }
+  #mascot.happy .droplets i:nth-child(even) { animation-delay: .23s; }
+  .sky { animation: swifts 18s linear infinite; }
+  .sun-flecks i { animation-name: fleck; animation-duration: 3.7s; animation-iteration-count: infinite; }
+  #play { animation: first-call .45s cubic-bezier(.2,.9,.4,1.2) both; }
+  #modal[open] { animation: emerge .18s ease-out both; }
+  @keyframes harbour-in { from { opacity: .72; } to { opacity: 1; } }
+  @keyframes emerge { from { opacity: 0; transform: translateY(1.5cqw); } to { opacity: 1; transform: none; } }
+  @keyframes first-call { from { translate: 0 3cqw; } to { translate: 0; } }
+  @keyframes float-boat {
+    0%, 100% { transform: translate(0, 0) rotate(-1.1deg); }
+    48% { transform: translate(.7cqw, -1.35cqw) rotate(1.1deg); }
+  }
+  @keyframes tide {
+    0%, 100% { transform: scale(.97, .91); opacity: .72; }
+    48% { transform: scale(1.1, 1.12); opacity: .98; }
+  }
+  @keyframes reflected { 0%, 100% { opacity: 1; } 48% { opacity: .7; } }
+  @keyframes foam { 0%, 100% { transform: translateY(.4cqw); } 48% { transform: translate(.6cqw,-.6cqw); } }
+  @keyframes look {
+    0%, 13%, 38%, 52%, 90%, 100% { transform: translate(0,0); }
+    16%, 28% { transform: translate(-11px,1px); }
+    30%, 77% { transform: translate(0,0) scaleY(1); }
+    31%, 78% { transform: translate(0,4px) scaleY(.06); }
+    32.4%, 79.4% { transform: translate(0,0) scaleY(1); }
+    56%, 67% { transform: translate(9px,5px); }
+  }
+  @keyframes greeting {
+    0%, 100% { transform: rotate(-1deg); }
+    15% { transform: translateY(.9cqw) rotate(2deg); }
+    44% { transform: translateY(-3.5cqw) rotate(-4deg); }
+    78% { transform: translateY(.45cqw) rotate(1deg); }
+  }
+  @keyframes spray {
+    0% { transform: translate(0,0); opacity: 0; }
+    10% { opacity: 1; }
+    55% { transform: translate(var(--dx), -10cqw) rotate(-17deg); opacity: 1; }
+    100% { transform: translate(calc(var(--dx) * 1.75),1.5cqw) rotate(15deg); opacity: 0; }
+  }
+  @keyframes swifts {
+    0% { transform: translate(-5cqw, -1cqw); opacity: 0; }
+    10% { opacity: .8; }
+    45% { transform: translate(33cqw,-3cqw); opacity: .65; }
+    54%,100% { transform: translate(44cqw,-2cqw); opacity: 0; }
+  }
+  @keyframes fleck {
+    0%, 55%, 100% { transform: translateX(0) scaleX(.28); opacity: .02; }
+    70% { transform: translateX(1.3cqw) scaleX(1); opacity: 1; }
+    90% { transform: translateX(1.9cqw) scaleX(.4); opacity: .03; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-flecks { display: none; }
+  #mascot:active .eyes { opacity: 0; }
+  #mascot:active .smile { opacity: 1; }
+}
+@media (max-height: 620px) {
+  #harbour .logo { width: 70%; top: 24%; }
+  #mascot { width: 78%; left: 13%; top: 55.5%; }
+  .play-actions { bottom: 6%; }
+  #choose { min-height: 44px; }
+  #app[data-screen=home] :is(#help,#sound) { width: 12cqw; height: 12cqw; }
+}
+@media (max-aspect-ratio: 4/9) {
+  #app { height: var(--safe-height); }
+}

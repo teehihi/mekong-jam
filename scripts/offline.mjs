@@ -4,7 +4,7 @@ import { extname, join, resolve } from 'node:path';
 
 const root = resolve('dist');
 const read = name => readFileSync(join(root, name), 'utf8');
-const mime = { '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const mime = { '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 
 function dataURL(path) {
   const type = mime[extname(path)];
@@ -13,7 +13,7 @@ function dataURL(path) {
 }
 
 const art = {};
-for (const folder of ['boats', 'map', 'props']) {
+for (const folder of ['boats', 'map', 'props', 'sfx']) {
   const base = join(root, 'assets', folder);
   for (const file of readdirSync(base, { recursive: true })) {
     if (extname(file) in mime) art[folder + '/' + file.replaceAll('\\', '/')] = dataURL(join(base, file));
@@ -21,11 +21,11 @@ for (const folder of ['boats', 'map', 'props']) {
 }
 const notices = readdirSync(join(root, 'licenses')).map(f => read('licenses/' + f)).join('\n');
 const html = read('index.html')
-  .replace(/(href|src)="(\.\/assets\/[^"]+\.(?:png|webp))"/g, (_, attr, url) =>
+  .replace(/(href|src)="(\.\/assets\/[^"]+\.(?:png|webp|svg))"/g, (_, attr, url) =>
     attr + '="' + dataURL(join(root, url)) + '"')
   .replace(/<link rel="stylesheet"[^>]* href="([^"]+)">/, (_, path) => {
     const css = read(path).replace(/url\(["']?([^"')]+)["']?\)/g, (_, file) =>
-      'url("' + dataURL(resolve(root, 'assets', file)) + '")');
+      'url("' + (file.startsWith('data:') ? file : dataURL(resolve(root, 'assets', file))) + '")');
     return '<style>' + css + '</style>';
   })
   .replace(/<script type="module"[^>]* src="([^"]+)"><\/script>/, (_, path) =>

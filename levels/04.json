@@ -1,20 +1,15 @@
 {
   "id": 4,
   "name": "Luồng hẹp",
-  "hint": "Gờ đất chặn một cạnh. Tìm lối khác!",
+  "hint": "Chọn tàu mở mắt ở hai bên cồn.",
   "dockCapacity": 7,
   "rows": [
-    "..#.#..",
-    "#DBOW.#",
-    "#ODBBB#",
-    ".WWDWD#",
-    "#BOWDB#",
-    ".#WD#..",
-    "...#..."
-  ],
-  "barriers": [
-    [[2,4], [3,4]],
-    [[1,3], [2,3]],
-    [[4,3], [4,4]]
+    "##WDBW#",
+    "#DBOWD#",
+    "#OD##BW",
+    "#WBD#DB",
+    "#.OW#B.",
+    "#...#..",
+    "#......"
   ]
 }
