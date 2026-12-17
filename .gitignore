@@ -1,0 +1,8 @@
+node_modules/
+dist/
+offline/
+.qa/
+tests/output/
+.DS_Store
+*.log
+.env*

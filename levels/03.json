@@ -1,0 +1,17 @@
+{
+  "id": 3,
+  "name": "Phiên chợ sáng",
+  "hint": "Gom bộ ba trước khi hết 7 chỗ.",
+  "dockCapacity": 7,
+  "rows": [
+    "..##..",
+    ".BOD#.",
+    "#ODWW.",
+    "#BDBW#",
+    "..O..."
+  ],
+  "barriers": [
+    [[2,2], [3,2]],
+    [[3,3], [4,3]]
+  ]
+}

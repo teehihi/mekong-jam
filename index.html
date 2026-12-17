@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#12d2d0">
+    <link rel="icon" type="image/webp" href="./assets/boats/banana.webp">
+    <title>Mekong Jam</title>
+  </head>
+  <body>
+    <main id="app" aria-label="Mekong Jam">
+      <div id="game"></div>
+      <p id="loading" class="pill">Đang mở chợ…</p>
+      <section id="home" hidden>
+        <img class="logo" src="./assets/ui/logo.webp" alt="Mekong Jam">
+        <button id="play" class="action lime">Chơi ngay</button>
+        <button id="choose" class="action gold">Chọn màn</button>
+        <button id="help" class="circle" aria-label="Cách chơi">?</button>
+      </section>
+      <section id="hud" hidden>
+        <nav aria-label="Điều khiển">
+          <button id="home-button" class="circle" aria-label="Trang chủ">
+            <svg viewBox="0 0 32 32"><path d="M3 15 16 3l13 12h-4v13h-6v-8h-6v8H7V15Z"/></svg>
+          </button>
+          <button id="level" class="gold" aria-label="Chọn màn">
+            <svg viewBox="0 0 32 32"><rect x="3" y="3" width="11" height="11" rx="2"/><rect x="18" y="3" width="11" height="11" rx="2"/><rect x="3" y="18" width="11" height="11" rx="2"/><rect x="18" y="18" width="11" height="11" rx="2"/></svg>
+            <span id="level-name"></span>
+          </button>
+          <button id="retry" class="circle coral" aria-label="Chơi lại">
+            <svg viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" d="M6 14a10.5 10.5 0 1 1 1.5 8"/><path d="M2 4v13h13Z"/></svg>
+          </button>
+        </nav>
+        <div id="hint" class="pill" role="status"></div>
+        <div id="stats" class="pill" aria-live="polite">
+          <span id="dock-count"></span><span id="goal"></span>
+        </div>
+      </section>
+      <button id="sound" class="circle" aria-label="Tắt âm thanh" hidden>
+        <svg viewBox="0 0 32 32">
+          <path d="M3 11h6l9-8v26l-9-8H3Z"/>
+          <path id="sound-icon" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <dialog id="modal" aria-labelledby="title">
+        <button id="close" class="circle coral" aria-label="Đóng">×</button>
+        <h2 id="title"></h2>
+        <p id="description"></p>
+        <div id="actions"></div>
+      </dialog>
+      <noscript>Hãy bật JavaScript để chơi Mekong Jam.</noscript>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

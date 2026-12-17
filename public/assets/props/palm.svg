@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="240" viewBox="0 0 320 240">
+  <defs>
+    <linearGradient id="back" x1=".3" y1=".9" x2=".5" y2=".1">
+      <stop stop-color="#004735"/><stop offset=".55" stop-color="#108646"/><stop offset="1" stop-color="#b6e02e"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".1" y1=".95" x2=".75" y2=".1">
+      <stop stop-color="#146428"/><stop offset=".35" stop-color="#5fb61d"/><stop offset=".68" stop-color="#c8e927"/><stop offset="1" stop-color="#80bf12"/>
+    </linearGradient>
+    <linearGradient id="cool" x1=".3" y1=".9" x2=".45" y2="0">
+      <stop stop-color="#015c42"/><stop offset=".45" stop-color="#249432"/><stop offset=".9" stop-color="#77c52a"/>
+    </linearGradient>
+    <linearGradient id="spine">
+      <stop stop-color="#dfff77"/><stop offset="1" stop-color="#fbffb3" stop-opacity=".15"/>
+    </linearGradient>
+    <g id="leaf">
+      <path fill="url(#back)" d="M0 0C25-62 94-96 163-82L171-66 168-81C197-76 230-55 243-37 265-12 272 17 273 46 260 29 255 19 237 10L222-15 229 8Q195-6 172 2L163-24 165 4Q132 5 100 3L95-24 91 3C51-1 20 11 0 0Z"/>
+      <path fill="inherit" d="M0 0C29-65 91-96 163-82L171-66 168-81C206-74 232-53 243-37Q273-1 273 46C245-63 124-81 0 0Z"/>
+      <path fill="#e4f761" opacity=".4" d="M36-44Q89-93 154-81C110-81 85-75 36-44M176-77Q220-64 242-35Q214-61 176-77"/>
+      <path fill="#efff91" opacity=".14" d="M30-15Q66-48 109-64L94-37Q77-26 30-15M117-42 136-69 127-44M183-45Q205-38 214-30L196-31Z"/>
+      <path d="M0 1C104-74 243-75 273 46 239-66 104-69 0 1Z" fill="url(#spine)"/>
+      <path d="M80-33 61-4 74-20M146-47 127-4 139-37M210-32 201-7 208-19M240-10 239 3 237-11" fill="#c2ff73" opacity=".2"/>
+    </g>
+  </defs>
+  <g transform="translate(4 140)">
+    <g fill="url(#cool)">
+      <use xlink:href="#leaf" transform="rotate(-36) scale(.64 .57)"/>
+      <use xlink:href="#leaf" transform="rotate(14) scale(.87 .58)"/>
+    </g>
+    <use xlink:href="#leaf" transform="rotate(-15) scale(.95 .72)" fill="url(#cool)"/>
+    <use xlink:href="#leaf" transform="rotate(3) scale(1.1 .73)" fill="url(#face)"/>
+    <use xlink:href="#leaf" transform="rotate(25) scale(.55 .72)" fill="url(#cool)"/>
+    <use xlink:href="#leaf" transform="rotate(14) scale(.81 .78)" fill="url(#face)"/>
+    <use xlink:href="#leaf" transform="rotate(-1) scale(.57 .51)" fill="url(#face)"/>
+  </g>
+</svg>

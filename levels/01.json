@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "name": "Mẻ chuối đầu tiên",
+  "hint": "Chạm 3 tàu chở cùng loại trái cây.",
+  "dockCapacity": 7,
+  "rows": [
+    ".....",
+    ".BBB.",
+    ".....",
+    ".WWW.",
+    "....."
+  ]
+}

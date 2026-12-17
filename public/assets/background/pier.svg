@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="296" viewBox="0 0 720 296">
+  <defs>
+    <linearGradient id="grain" x2="1" y2=".07">
+      <stop stop-color="#f6a64b"/><stop offset=".08" stop-color="#ffbb63"/>
+      <stop offset=".48" stop-color="#ffac4d"/><stop offset=".93" stop-color="#ee8e3c"/><stop offset="1" stop-color="#e27c27"/>
+    </linearGradient>
+    <linearGradient id="light" x1=".5" y1="0" x2=".5" y2="1">
+      <stop stop-color="#73270c" stop-opacity=".64"/><stop offset=".16" stop-color="#d75816" stop-opacity=".04"/>
+      <stop offset=".52" stop-color="#ffe57e" stop-opacity=".19"/><stop offset="1" stop-color="#9a300a" stop-opacity=".3"/>
+    </linearGradient>
+    <radialGradient id="shade">
+      <stop offset=".4" stop-color="#ad4c09" stop-opacity="0"/><stop offset="1" stop-color="#86270a" stop-opacity=".25"/>
+    </radialGradient>
+    <g id="board">
+      <path d="M2 1H54L65 298H0Z" fill="url(#grain)"/>
+      <path d="M3 1H5L3 298H.5Z" fill="#ffe386" opacity=".83"/>
+      <path d="M53 1H55L66 298H62Z" fill="#ac451a" opacity=".67"/>
+      <path fill="#c14b0a" opacity=".21" d="M11 1Q20 81 14 113T12 267Q17 149 19 119T11 1M39 25Q36 81 43 127T48 285Q47 161 45 121T39 25M24 180Q17 225 26 276Q21 208 24 180M50 151Q45 94 46 53Q43 97 50 151"/>
+      <path d="M24 8Q30 77 22 128Q27 74 24 8M36 97Q30 131 37 223Q26 135 36 97M53 194L56 276 58 245Z" fill="#ffe087" opacity=".48"/>
+    </g>
+  </defs>
+  <path fill="#9a3f14" d="M0 0H720V298H0Z"/>
+  <use xlink:href="#board" transform="translate(-5 0) skewX(-12.32)" opacity="0.95"/>
+  <use xlink:href="#board" transform="translate(51 0) skewX(-10.40)" opacity="1"/>
+  <use xlink:href="#board" transform="translate(107 0) skewX(-8.48)" opacity="0.86"/>
+  <use xlink:href="#board" transform="translate(163 0) skewX(-6.56)" opacity="0.98"/>
+  <use xlink:href="#board" transform="translate(219 0) skewX(-4.64)" opacity="1"/>
+  <use xlink:href="#board" transform="translate(275 0) skewX(-2.72)" opacity="0.92"/>
+  <use xlink:href="#board" transform="translate(331 0) skewX(-0.80)" opacity="0.98"/>
+  <use xlink:href="#board" transform="translate(387 0) skewX(1.12)" opacity="0.95"/>
+  <use xlink:href="#board" transform="translate(443 0) skewX(3.04)" opacity="1"/>
+  <use xlink:href="#board" transform="translate(499 0) skewX(4.96)" opacity="0.86"/>
+  <use xlink:href="#board" transform="translate(555 0) skewX(6.88)" opacity="0.98"/>
+  <use xlink:href="#board" transform="translate(611 0) skewX(8.80)" opacity="1"/>
+  <use xlink:href="#board" transform="translate(667 0) skewX(10.72)" opacity="0.92"/>
+  <path d="M0 0H720V296H0Z" fill="url(#light)"/>
+  <path d="M0 0H720V296H0Z" fill="url(#shade)"/>
+  <g fill="#742805" opacity=".14">
+    <path d="M0 182Q28 112 109 142Q72 142 47 166L41 159 42 171Q22 183 0 215M0 218Q68 164 146 197Q111 192 96 201L84 198 89 204Q37 223 0 259M0 241Q65 201 118 249Q91 239 66 244L59 239 59 248Q35 255 0 281Z"/>
+    <path d="M720 103Q673 101 634 145Q639 94 720 71M720 117Q668 105 598 199Q621 182 658 170L661 155 666 165Q687 151 720 149M720 155Q652 165 653 244Q664 223 683 215L684 203 690 211Q703 200 720 198Z"/>
+  </g>
+</svg>

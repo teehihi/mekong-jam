@@ -1,0 +1,30 @@
+{
+  "name": "mekong-jam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Puzzle chợ nổi cho trình duyệt di động",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "levels": "node scripts/check-levels.mjs",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "browser": "node tests/browser.mjs",
+    "offline": "npm run build && node scripts/offline.mjs",
+    "opening": "node scripts/opening.mjs"
+  },
+  "dependencies": {
+    "phaser": "3.90.0",
+    "@fontsource/nunito": "^5.2.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "6.4.1",
+    "playwright": "^1.56.0"
+  }
+}
