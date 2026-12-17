@@ -65,14 +65,15 @@ export class Finale {
     // Khi thắng, chỉ dùng tên màn cho aria-labelledby của hộp thoại.
     heading.hidden = won;
     heading.textContent = (won ? 'Thắng màn ' : 'Màn ') + level;
-    const replay = won && !reward;
-    el('#finish-reward').classList.toggle('claimed', replay);
+    const hasReward = won && reward > 0;
+    const replay = won && !hasReward;
+    el('#finish-reward').hidden = !hasReward;
     el('#finish-summary').textContent = won ? replay ? 'Bạn đã nhận Xu Bến của màn này.' : '+' + reward + ' Xu Bến' :
       'Cả ' + DOCK_CAPACITY + ' chỗ đã kín mà chưa đủ bộ ba.\nƯu tiên loại đã có hai ghe ở bến nhé!';
     el('#finish-praise').textContent = won ? praise[(level - 1) % praise.length] : 'BẾN ĐÃ ĐẦY!';
     el('#session-only').hidden = !sessionOnly;
     const amount = el('#reward-number');
-    amount.textContent = replay ? 'Đã nhận' : '+0';
+    amount.textContent = hasReward ? '+0' : '';
     if (!won) el('#stranded').append(this.hull);
     this.screen.showModal();
     const start = performance.now();
@@ -99,10 +100,12 @@ export class Finale {
           { transform: 'none' },
         ], { duration: at.praise + 80, easing: 'ease-in-out' }));
         this.pop('.finish-ribbon', at.praise, 420, 38, -6);
-        this.pop('#finish-reward', at.coin, 365, 54, -5);
-        this.motions.push(el('.finish-coin').animate([
-          { transform: 'none' }, { transform: 'scale(1.17) rotate(-12deg)' }, { transform: 'none' },
-        ], { delay: at.paid - 32, duration: 286 }));
+        if (hasReward) {
+          this.pop('#finish-reward', at.coin, 365, 54, -5);
+          this.motions.push(el('.finish-coin').animate([
+            { transform: 'none' }, { transform: 'scale(1.17) rotate(-12deg)' }, { transform: 'none' },
+          ], { delay: at.paid - 32, duration: 286 }));
+        }
       } else {
         this.pop('#stranded', 0, 390, -15, 5);
         this.pop('.finish-ribbon', 235, 310, 22);

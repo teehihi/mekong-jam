@@ -10,6 +10,11 @@ try {
   for (const viewport of [{width:390,height:844},{width:375,height:667}]) {
     const page = await browser.newPage({viewport, hasTouch:true,isMobile:true,deviceScaleFactor:2});
     await page.context().setOffline(true);
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('mekong-jam.home.v1')) {
+        localStorage.setItem('mekong-jam.home.v1', JSON.stringify({ completed: [1, 2, 3, 4] }));
+      }
+    });
     const errors=[];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(pathToFileURL(process.cwd()+'/offline/Mekong-Jam-Play.html').href);

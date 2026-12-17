@@ -69,7 +69,6 @@
   -webkit-text-stroke: .96cqw #723307; paint-order: stroke fill;
   text-shadow: 0 .94cqw #d9780d, 0 1.5cqw #6e3307;
 }
-#finish-reward.claimed #reward-number { font-size: 7.2cqw; letter-spacing: -.025em; }
 #finale[data-result=win] #finish-summary {
   width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
 }

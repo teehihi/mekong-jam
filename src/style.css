@@ -169,6 +169,7 @@ dialog {
 }
 dialog::backdrop { background: #00365182; }
 #close { position: absolute; right: 2cqw; top: 2cqw; width: 10cqw; height: 10cqw; }
+#close svg { display: block; width: 48%; height: 48%; margin: auto; }
 h2 { margin: 0 0 3cqw; font-size: 7.4cqw; }
 #description { margin: 3cqw auto; font-size: 4.5cqw; white-space: pre-line; }
 #description:empty { display: none; }

@@ -59,7 +59,7 @@
 
 /* Năm mục nằm trong một hàng, nút Trang chủ nhô lên ở giữa. */
 #home .play-actions { bottom: max(28.5cqw, 17%); }
-#home #play { width: 72%; height: 18.4cqw; font-size: 7.6cqw; }
+#home #play { width: 60%; height: 18.4cqw; font-size: 7.6cqw; }
 #home-dock {
   position: absolute; z-index: 2; inset: auto 0 0;
   height: 19.4cqw; display: grid; grid-template-columns: 1fr 1fr 1.22fr 1fr 1fr;
@@ -137,13 +137,6 @@
 #actions .home-setting { flex-direction: row; justify-content: space-between; padding: 2.6cqw; text-align: left; }
 .home-setting span { background: #526b7a; color: white; padding: 1.2cqw 3cqw; border-radius: 6cqw; }
 .home-setting[aria-checked=true] span { background: #228308; }
-.captain-record {
-  display: grid; width: 92%; gap: 2cqw; text-align: left; font-size: max(.9rem, 4.45cqw);
-  list-style: none; margin: 0 0 1.2cqw; padding: 0;
-}
-.captain-record li { display: flex; align-items: center; gap: 2cqw; }
-.captain-record span { color: #436a7c; font-size: 6cqw; line-height: 1; }
-.captain-record .done span { color: #ffd82c; -webkit-text-stroke: .38cqw #a36200; }
 
 @media (max-height: 610px) {
   #home .play-actions { bottom: 28.7cqw; }

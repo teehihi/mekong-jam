@@ -4,6 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { GAME_W, GAME_H, point } from '../src/layout.ts';
 import { solve } from '../src/solver.ts';
+import { achievementCoins, readAchievementProgress } from '../src/achievements.ts';
+const goldValue = data => data.completed.length * 60 + achievementCoins(readAchievementProgress(data.achievements));
+const formatGold = n => new Intl.NumberFormat('vi-VN').format(n);
 
 const build = pathToFileURL(process.cwd() + '/offline/Mekong-Jam-Play.html').href;
 const load = n => JSON.parse(readFileSync('levels/0' + n + '.json', 'utf8'));
@@ -106,8 +109,14 @@ async function play(viewport, reduced) {
     assert.ok(await page.locator('#background-music').evaluate(media => media.paused));
     await go('#finish-home');
     await waitFor('#play');
-    assert.equal(await page.locator('#home-coins').textContent(), '60');
+    const firstProfile = await wallet();
+    assert.equal(await page.locator('#home-coins').textContent(), formatGold(goldValue(firstProfile)));
     assert.equal(await page.locator('#mascot .hull').count(), 1);
+    // Fixture thua màn cuối: mở tạm các bến tiếp theo, không bỏ khóa ở bản người chơi.
+    await page.evaluate(p => localStorage.setItem('mekong-jam.home.v1',
+      JSON.stringify({ ...p, completed: [1, 2, 3, 4] })), firstProfile);
+    await page.reload();
+    await open();
     await choose(5);
     const prefix = [30, 23, 16, 9];
     await tapRun(last, [...prefix, 22, 2]);
@@ -129,12 +138,15 @@ async function play(viewport, reduced) {
     assert.ok(await page.locator('#mascot.sulking').count());
     assert.equal(await page.locator('#home-hearts').textContent(), '4');
     if (!reduced) {
+      await page.evaluate(p => localStorage.setItem('mekong-jam.home.v1', JSON.stringify(p)), firstProfile);
+      await page.reload();
+      await open();
       await choose(2);
       await tapRun(load(2), solve(load(2)).path);
       await waitFor('#finale[open][data-ready=false]');
       await page.reload();
       await open();
-      assert.equal(await page.locator('#home-coins').textContent(), '120');
+      assert.equal(await page.locator('#home-coins').textContent(), formatGold(goldValue(await wallet())));
       assert.equal((await wallet()).wins, 2);
       assert.deepEqual((await wallet()).completed, [1, 2]);
     }

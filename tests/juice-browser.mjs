@@ -8,6 +8,11 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 try {
   const page = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true, isMobile:true});
   await page.context().setOffline(true);
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('mekong-jam.home.v1')) {
+        localStorage.setItem('mekong-jam.home.v1', JSON.stringify({ completed: [1, 2, 3, 4] }));
+      }
+    });
   await page.addInitScript(() => {
     window.played = [];
     window.haptic = [];

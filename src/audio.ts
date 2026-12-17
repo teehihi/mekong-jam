@@ -10,6 +10,8 @@ const clips = {
   won:     ['won',     .32,  260],
   festival: ['festival', .36,  500],
   lost:    ['lost',    .23,  260],
+  achievementUnlock: ['achievement-unlock', .29, 900],
+  boatUnlock: ['boat-unlock', .26, 900],
 } as const; // Tên tệp, âm lượng, khoảng nghỉ tối thiểu (ms).
 type Sample = keyof typeof clips;
 type Cue = Exclude<Sample, 'wake'>;

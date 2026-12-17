@@ -40,3 +40,6 @@ Music and start cue supplied for Mekong Jam by Nguyễn Nhật Thiên
 music/harbour.mp3, music/gameplay.mp3 and sfx/startingSound.mp3 were
 converted to MP3 for the game. The CC0 notices above do not apply to
 these recordings or to festival.mp3.
+
+achievement-unlock.mp3 and boat-unlock.mp3 are original synthesized
+chimes rendered with scripts/unlock-sounds.py, without imported samples.

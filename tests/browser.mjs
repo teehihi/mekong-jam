@@ -6,6 +6,9 @@ import { pathToFileURL } from 'node:url';
 import { GAME_H, GAME_W, point } from '../src/layout.ts';
 import { collect, start } from '../src/rules.ts';
 import { solve } from '../src/solver.ts';
+import { achievementCoins, readAchievementProgress } from '../src/achievements.ts';
+const goldValue = data => data.completed.length * 60 + achievementCoins(readAchievementProgress(data.achievements));
+const formatGold = n => new Intl.NumberFormat('vi-VN').format(n);
 import { TIMING } from '../src/timing.ts';
 
 const output = process.env.MJ_OUTPUT || 'tests/output';
@@ -45,7 +48,7 @@ async function playOnPhone() {
   const ready = status => page.locator('#finale[open][data-result="' + status + '"][data-ready=true]').waitFor();
   const profile = () => page.evaluate(() => {
     const current = JSON.parse(localStorage.getItem('mekong-jam.home.v1'));
-    return { ...current, coins: current.completed.length * 60 };
+    return { ...current, coins: goldValue(current) };
   });
 
   async function pick(level, index) {
@@ -133,16 +136,16 @@ async function playOnPhone() {
       assert.ok(await page.locator('#hud').evaluate(el => el.inert));
       await page.locator('#finale[open]').waitFor();
       assert.ok(await page.locator('#finish-primary').isDisabled());
-      assert.equal((await profile()).coins, (i + 1) * 60);
+      assert.equal((await profile()).completed.length, i + 1);
       if (i % 2) await tap('#finish-skip');
       await ready('win');
       assert.equal(await page.locator('#reward-number').textContent(), '+60');
       assert.equal(await page.locator('#finish-primary span').textContent(),
         i === levels.length - 1 ? 'HÀNH TRÌNH' : 'NEXT LEVEL');
-      assert.equal(await page.locator('#play-coins').textContent(), String((i + 1) * 60));
+      assert.equal(await page.locator('#play-coins').textContent(), formatGold((await profile()).coins));
       assert.deepEqual((await profile()).completed, levels.slice(0, i + 1).map(l => l.id));
       assert.equal((await profile()).wins, i + 1);
-      assert.equal((await profile()).coins, 60 * (i + 1));
+      assert.ok((await profile()).coins >= 60 * (i + 1));
       console.log('OK · cảm ứng màn', level.id, path.length, 'lượt, xu', (await profile()).coins);
     }
     await shot('won');
@@ -151,6 +154,7 @@ async function playOnPhone() {
     assert.equal(await page.locator('.journey-stop[data-state=done]').count(), levels.length);
     await choose(5);
     const last = levels.find(l => l.id === 5);
+    const beforeLoss = (await profile()).coins;
     const prefix = [30, 23, 16, 9];
     await sequence(last, prefix);
     await page.waitForTimeout(560);
@@ -160,7 +164,7 @@ async function playOnPhone() {
     await waitText('#finish-summary', 'Cả 5 chỗ đã kín');
     assert.ok(await page.locator('#finish-reward').isHidden());
     const failed = await profile();
-    assert.deepEqual([failed.losses, failed.hearts, failed.coins], [1, 4, levels.length * 60]);
+    assert.deepEqual([failed.losses, failed.hearts, failed.coins], [1, 4, beforeLoss]);
     await shot('lost');
     await tap('#finish-primary');
     await waitText('#dock-count', 'Bến 0/5');
@@ -174,22 +178,24 @@ async function playOnPhone() {
     await choose(4);
     await page.locator('#play-settings').tap();
     await page.getByRole('button', { name: 'Về bến', exact: true }).tap();
-    await waitText('#play', 'Chơi màn 4');
+    await waitText('#play', 'Màn 4');
     await tap('#play');
     await waitText('#level-name', 'Màn 4');
     console.log('OK · thua, chơi lại, cứu bến ở lượt 5, chuyển màn và về trang chủ');
     await tap('#play-settings');
     await page.getByRole('button', { name: 'Chọn màn', exact: true }).tap();
     await choose(1);
+    const goldBeforeReplay = (await profile()).coins;
     await sequence(levels[0], solve(levels[0]).path);
     await page.locator('#finale[open]').waitFor();
     // Tải lại ngay khi logo đang nảy, trước khi đồng xu xuất hiện.
-    const gold = levels.length * 60;
-    assert.equal(await page.locator('#reward-number').textContent(), 'Đã nhận');
+    const gold = (await profile()).coins;
+    assert.ok(gold >= goldBeforeReplay); // Huy hiệu mới có thể thưởng, nhưng không thưởng lại tiền màn.
+    assert.ok(await page.locator('#finish-reward').isHidden());
     assert.equal((await profile()).coins, gold);
     await page.reload();
     await page.locator('#play').waitFor();
-    await waitText('#home-coins', String(gold));
+    await waitText('#home-coins', formatGold(gold));
     assert.equal((await profile()).wins, levels.length + 1);
     assert.equal((await profile()).coins, gold);
     assert.equal(await page.locator('#finale').isVisible(), false);

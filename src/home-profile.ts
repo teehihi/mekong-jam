@@ -1,3 +1,5 @@
+import { readAchievementProgress, type AchievementProgress } from './achievements.ts';
+
 const key = 'mekong-jam.home.v1';
 const guest = 'Thuyền trưởng';
 export const AVATARS = {
@@ -14,6 +16,9 @@ export interface HomeProfile {
   name: string;
   avatar: Avatar;
   completed: Set<number>;
+  seenLevels: Set<number>;
+  achievements?: AchievementProgress;
+  unreadFleet?: Avatar[];
   still: boolean;
   wins: number;
   losses: number;
@@ -49,6 +54,7 @@ export function recordResult(profile: HomeProfile, won: boolean, level: number, 
     const firstWin = !profile.completed.has(level);
     profile.wins++;
     profile.completed.add(level);
+    profile.seenLevels.add(level);
     return firstWin ? COINS_PER_LEVEL : 0;
   }
   profile.losses++;
@@ -61,7 +67,7 @@ export function recordResult(profile: HomeProfile, won: boolean, level: number, 
 
 export function loadProfile(validLevels: number[]): HomeProfile {
   const profile: HomeProfile = {
-    name: guest, avatar: 'D', completed: new Set(), still: false,
+    name: guest, avatar: 'D', completed: new Set(), seenLevels: new Set(), still: false,
     wins: 0, losses: 0, hearts: HEART_MAX, nextHeartAt: 0,
   };
   try {
@@ -70,6 +76,13 @@ export function loadProfile(validLevels: number[]): HomeProfile {
     if (typeof stored?.avatar === 'string' && Object.hasOwn(AVATARS, stored.avatar)) profile.avatar = stored.avatar;
     if (Array.isArray(stored?.completed)) {
       profile.completed = new Set(validLevels.filter(id => stored.completed.includes(id)));
+    }
+    const seen: unknown[] = Array.isArray(stored?.seenLevels) ? stored.seenLevels : [];
+    profile.seenLevels = new Set(validLevels.filter(id => profile.completed.has(id) || seen.includes(id)));
+    if (stored?.achievements) profile.achievements = readAchievementProgress(stored.achievements);
+    if (Array.isArray(stored?.unreadFleet)) {
+      profile.unreadFleet = [...new Set<Avatar>(stored.unreadFleet.filter((id: unknown): id is Avatar =>
+        typeof id === 'string' && Object.hasOwn(AVATARS, id)))];
     }
     profile.still = stored?.still === true;
     profile.wins = Math.max(profile.completed.size, count(stored?.wins, 0));
@@ -83,7 +96,7 @@ export function loadProfile(validLevels: number[]): HomeProfile {
 
 export function saveProfile(profile: HomeProfile) {
   try {
-    localStorage.setItem(key, JSON.stringify({ ...profile, completed: [...profile.completed] }));
+    localStorage.setItem(key, JSON.stringify({ ...profile, completed: [...profile.completed], seenLevels: [...profile.seenLevels] }));
     return true;
   } catch { return false; }
 }

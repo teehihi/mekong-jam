@@ -26,6 +26,7 @@
     <main id="app" data-screen="credit" aria-label="Mekong Jam">
       <div id="game"></div>
       <img id="journey-atlas" src="./assets/ui/journey-toy-river.webp" width="888" height="1332" alt="" hidden>
+      <img id="journey-river-art" src="./assets/ui/journey-river-map.webp" alt="" hidden>
       <section id="opening" aria-label="Mở đầu">
         <div id="credit" class="splash">
           <div class="marks">
@@ -130,8 +131,9 @@
             </span>
             <span class="droplets"><i></i><i></i><i></i><i></i></span>
           </button>
+          <div id="progress-notices"></div>
           <div class="play-actions">
-            <button id="play" class="action lime">Chơi màn 1</button>
+            <button id="play" class="action lime" aria-label="Chơi màn 1">Màn 1</button>
           </div>
           <nav id="home-dock" aria-label="Điều hướng chính">
             <button id="choose" aria-label="Chọn màn" aria-haspopup="dialog">
@@ -183,7 +185,7 @@
                 <path fill="none" stroke="#112c49" stroke-width="3.2" d="M27 27v2m10-2v2"/>
                 <path fill="none" stroke="#e0ffff" stroke-width="3" d="M4 51q6-4 13 0m30 0q6-4 13 0"/>
               </svg>
-              <span>Đội tàu</span>
+              <span>Đội ghe</span>
             </button>
             <button id="help" aria-haspopup="dialog">
               <svg viewBox="0 0 64 60" aria-hidden="true">
@@ -219,8 +221,12 @@
         </div>
       </section>
       <dialog id="modal" aria-labelledby="title">
-        <button id="close" class="circle coral" aria-label="Đóng">×</button>
-        <h2 id="title"></h2>
+        <header class="modal-heading">
+          <button id="close" class="circle coral" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/></svg>
+          </button>
+          <h2 id="title"></h2>
+        </header>
         <p id="description"></p>
         <div id="actions"></div>
       </dialog>

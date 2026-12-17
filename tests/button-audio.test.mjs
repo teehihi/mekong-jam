@@ -5,7 +5,7 @@ import { play, playButtonPop, toggleSound, unlockSound } from '../src/audio.ts';
 test('Nút phát một tiếng pop, không phát trên canvas, nút khóa hoặc khi tắt âm', async t => {
   const played = [], cues = [];
   const embedded = Object.fromEntries(
-    ['entry', 'startingSound', 'launch', 'wake', 'blocked', 'dock', 'match', 'won', 'festival', 'lost']
+    ['entry', 'startingSound', 'launch', 'wake', 'blocked', 'dock', 'match', 'won', 'festival', 'lost', 'achievement-unlock', 'boat-unlock']
       .map(name => ['sfx/' + name + '.mp3', 'data:audio/mpeg;base64,' + btoa(name)]),
   );
   class Button {

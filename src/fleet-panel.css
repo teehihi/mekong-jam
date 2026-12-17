@@ -1,0 +1,163 @@
+/* Full character illustrations fill the collectible cards, not a second framed avatar. */
+.fleet-panel {
+  width: 100%; min-width: 0; display: grid; gap: 2.65cqw;
+  color: #123c59; text-align: center;
+}
+.fleet-panel .fleet-summary {
+  position: relative; isolation: isolate; justify-self: center;
+  margin: .6cqw 0 .3cqw; padding: 1.05cqw 4.9cqw;
+  border: max(1.5px,.53cqw) solid #ffd165; border-radius: 999px;
+  background: linear-gradient(#fffdf1 3%, #fff0ba 61%, #ffe096 91%, #ffcf55);
+  box-shadow: inset 0 0 0 1px #fff7d9, 0 .53cqw #ce7a1b, 0 1cqw 1.35cqw #9b541632;
+  font-size: clamp(.8rem, 4.35cqw, 1.18rem); font-weight: 900; line-height: 1.2;
+}
+.fleet-summary::before, .fleet-summary::after {
+  content: ''; position: absolute; z-index: -1; top: 37%; left: -5.1cqw;
+  width: 4.8cqw; height: 2.45cqw; transform: rotate(27deg);
+  border-radius: 3% 95% 9% 95%;
+  background: linear-gradient(170deg,#a8dd4d 0%,#66a320 52%,#3a7b12 56%,#6dae25 100%);
+  box-shadow: .65cqw .9cqw 0 -.15cqw #67a423;
+}
+.fleet-summary::after { left: auto; right: -5.1cqw; transform: scaleX(-1) rotate(27deg); }
+.fleet-count { color: #a84407; font-size: 1.24em; text-shadow: 0 1px #fff7e1; }
+.fleet-board {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  list-style: none; padding: 0; margin: 0; gap: 2.65cqw 2.45cqw; min-width: 0;
+}
+.fleet-slot { min-width: 0; }
+/* Sunlit fruit colors; each open card has its own molded edge. */
+.fleet-panel [data-avatar=B] {
+  --fleet-light: #fff2a1; --fleet-mid: #ffce17; --fleet-color: #f89b05;
+  --fleet-rim: #ffe051; --fleet-edge: #c96a04; --fleet-wash: #ffedb7;
+}
+.fleet-panel [data-avatar=W] {
+  --fleet-light: #e8ff89; --fleet-mid: #a3e320; --fleet-color: #59b90d;
+  --fleet-rim: #c9f743; --fleet-edge: #477d04; --fleet-wash: #ecf8bc;
+}
+.fleet-panel [data-avatar=D] {
+  --fleet-light: #ffd6d9; --fleet-mid: #ff8595; --fleet-color: #ed4263;
+  --fleet-rim: #ffb4b6; --fleet-edge: #af2b4e; --fleet-wash: #ffe0df;
+}
+.fleet-panel [data-avatar=M] {
+  --fleet-light: #efd1ff; --fleet-mid: #ce83ea; --fleet-color: #a74fd1;
+  --fleet-rim: #e1a9f5; --fleet-edge: #753596; --fleet-wash: #f1dcfc;
+}
+#actions .fleet-panel .fleet-card {
+  position: relative; box-sizing: border-box; isolation: isolate; margin: 0; overflow: hidden;
+  display: grid; justify-items: center; align-content: end; width: 100%; padding: 0 .8cqw .92cqw;
+  min-height: 44px; aspect-ratio: .93; border: max(2px,.74cqw) solid var(--fleet-rim);
+  border-radius: 4.15cqw; color: #163f5f; text-shadow: none; -webkit-text-stroke: 0;
+  background: var(--fleet-color);
+  box-shadow: 0 0 0 1px #fff8d7, 0 .62cqw 0 var(--fleet-edge), 0 1.05cqw 1.7cqw #69421554;
+}
+#actions .fleet-panel button.fleet-card { cursor: pointer; transition: translate 120ms ease; }
+#actions .fleet-panel button.fleet-card:active { translate: 0 .46cqw; }
+#actions .fleet-panel .fleet-card::before { display: none; }
+#actions .fleet-panel .fleet-card::after {
+  display: block; content: ''; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; z-index: 1;
+  box-shadow: inset 0 0 0 .45cqw #fff7db, inset 0 -.7cqw #662e2735, inset 0 .65cqw #fffaea38;
+}
+#actions .fleet-panel .fleet-card[data-locked=true] {
+  --fleet-rim: #e1e6e5; --fleet-edge: #7f8888; --fleet-color: #b1b9b9;
+}
+.fleet-portrait {
+  display: block; min-width: 0; width: min(100%, 15.5cqw); aspect-ratio: 1;
+  box-shadow: 0 .45cqw 1cqw #132e3c38;
+}
+.fleet-card .fleet-portrait {
+  position: absolute; isolation: isolate; inset: 0 auto auto 0;
+  width: 100%; height: auto; aspect-ratio: 1; border: 0; border-radius: 0; box-shadow: none;
+  -webkit-mask-image: linear-gradient(#000 0 88%, transparent 100%);
+  mask-image: linear-gradient(#000 0 88%, transparent 100%);
+  filter: saturate(1.12) brightness(1.1);
+}
+.fleet-card[data-locked=true] .fleet-portrait { filter: grayscale(1) contrast(.95) brightness(1.09); opacity: .83; }
+.fleet-label {
+  position: relative; z-index: 2; width: 95%; max-width: 100%; box-sizing: border-box;
+  border: max(1px,.35cqw) solid #fffbea; border-radius: 999px;
+  padding: .46cqw .43cqw .4cqw;
+  background: linear-gradient(#fffcee 9%, #fff1c8 41%, #ffdc95 86%, #ffd172);
+  color: #123a56; box-shadow: 0 .37cqw #97632d9e, 0 .63cqw .69cqw #3c26174d;
+  font-size: clamp(.61rem, 3.35cqw, .94rem); line-height: 1.22; font-weight: 900;
+}
+.fleet-card[data-locked=true] .fleet-label {
+  color: #263f4e; background: linear-gradient(#f9faf7, #e1e8e6);
+  box-shadow: 0 .34cqw #4e636862, 0 .58cqw .64cqw #344a4d32;
+}
+.fleet-icon {
+  display: inline-grid; place-items: center; flex: none; aspect-ratio: 1;
+  color: white; border-radius: 50%; width: 6.35cqw; min-width: 1.1rem;
+  border: max(1px,.36cqw) solid #fffef4; background: linear-gradient(#708495 2%,#405469 58%,#243342);
+  box-shadow: inset 0 .35cqw #c2d0d3a9, 0 .52cqw #17273563;
+}
+.fleet-icon svg { width: 65%; height: 65%; }
+.fleet-icon--tick {
+  background: linear-gradient(#b4f854 1%,#58bc14 50%,#2b8108);
+  box-shadow: inset 0 1px #edffa3, 0 .45cqw #255b12a3;
+}
+.fleet-icon--cup {
+  color: #844001; background: linear-gradient(#ffedac, #ffbe16 66%, #f68a06);
+  box-shadow: inset 0 .3cqw #fff3bc, 0 .5cqw #ad5906a5;
+}
+.fleet-status { position: absolute; top: .82cqw; right: .78cqw; z-index: 3; }
+.fleet-banner {
+  display: flex; align-items: center; gap: 3cqw; text-align: left;
+  padding: 1.45cqw 2.6cqw; border: max(2px,.65cqw) solid #ffdf60;
+  border-radius: 4.6cqw;
+  background:
+    radial-gradient(ellipse at 56% -20%,#fff8cd 8%,transparent 75%),
+    repeating-radial-gradient(ellipse at 100% 165%,#fff4b85c 0 2.3cqw,transparent 2.36cqw 6.2cqw),
+    linear-gradient(123deg,#ffba12,#ffe261 58%,#ffae13);
+  box-shadow: inset 0 0 0 1px #fff7d1, inset 0 -.82cqw #d78b0646,
+    0 .69cqw #c27809, 0 1.15cqw 1.6cqw #78420e46;
+  color: #633616;
+}
+.fleet-banner-emblem { position: relative; display: grid; place-items: center; flex: none; }
+.fleet-banner-emblem .fleet-portrait {
+  width: 10.65cqw; border: .53cqw solid #fff1aa; border-radius: 2.75cqw;
+  transform: rotate(-9deg); box-shadow: 0 0 0 .25cqw #e99916, 0 .86cqw 1cqw #9b500877;
+}
+.fleet-banner-emblem .fleet-icon { position: absolute; right: -.85cqw; top: -.75cqw; width: 5.4cqw; }
+.fleet-banner-copy { display: grid; gap: .28cqw; }
+.fleet-banner-copy strong { font-size: clamp(.72rem,3.75cqw,1.02rem); }
+.fleet-banner-copy span { font-size: clamp(.61rem,2.95cqw,.85rem); line-height: 1.18; }
+#actions .fleet-panel .fleet-back {
+  justify-self: start; width: auto; border: 1px solid #e2a750; border-radius: 999px;
+  background: #fff0c8; padding: .5cqw 3.2cqw; min-height: 44px;
+  box-shadow: 0 .45cqw #dca65988; text-shadow: none; -webkit-text-stroke: 0;
+  font-size: clamp(.76rem,3.8cqw,1.02rem); color: #2f4f62;
+}
+.fleet-detail {
+  display: grid; min-width: 0; gap: 1.7cqw; justify-items: center;
+  background:
+    radial-gradient(ellipse at 50% 6%, var(--fleet-light), transparent 55%),
+    linear-gradient(#fff9eb 46%, var(--fleet-wash));
+  border: max(1px,.55cqw) solid var(--fleet-rim); border-radius: 4cqw;
+  padding: 2.8cqw 2.5cqw; box-shadow: inset 0 0 0 1px #fff6d8, 0 .6cqw var(--fleet-edge);
+}
+#actions .fleet-panel .fleet-stage {
+  display: grid; place-items: center; min-height: 44px; border: 0; border-radius: 48%;
+  background: radial-gradient(ellipse at 50% 89%, #2ac2cf75 0 35%, transparent 37%);
+  padding: 1.4cqw 3cqw 2.5cqw; box-shadow: none; cursor: pointer;
+}
+#actions .fleet-panel .fleet-stage::before,
+#actions .fleet-panel .fleet-back::before { display: none; }
+.fleet-stage .fleet-portrait { width: min(38cqw, 26dvh); animation: fleet-afloat 2.9s ease-in-out infinite; }
+.fleet-detail-title,.fleet-owned,.fleet-personality { margin: 0; }
+.fleet-detail-title { font-size: clamp(1.18rem, 6.4cqw, 1.8rem); color: #103c63; }
+.fleet-owned { display: flex; align-items: center; gap: 1.15cqw; color: #33781f; font-size: clamp(.68rem,3.5cqw,1rem); font-weight: 900; }
+.fleet-personality { font-size: clamp(.75rem,3.65cqw,1.04rem); line-height: 1.32; font-weight: 760; }
+.fleet-facts {
+  display: grid; grid-template-columns: auto 1fr; text-align: start; width: 100%; gap: .8cqw 1.75cqw;
+  margin: 0; padding: 1.2cqw 1.5cqw; border-radius: 2.1cqw; background: #fff8e4;
+  font-size: clamp(.67rem,3.15cqw,.91rem); line-height: 1.25;
+}
+.fleet-facts dt { font-weight: 900; }
+.fleet-facts dd { margin: 0; }
+#actions .fleet-panel .fleet-equip { width: 100%; min-height: 44px; font-size: clamp(.75rem,3.85cqw,1.08rem); }
+@keyframes fleet-afloat { 50% { transform: translateY(-5%) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .fleet-stage .fleet-portrait { animation: none; }
+  #actions .fleet-panel button.fleet-card { transition: none; }
+}

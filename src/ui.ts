@@ -1,5 +1,14 @@
 import { levels } from './levels.ts';
-import { makeJourney } from './journey.ts';
+import { focusJourney, makeJourney } from './journey.ts';
+import { fleetCatalog, newlyDiscoveredBoats } from './fleet.ts';
+import { makeFleetPanel } from './fleet-panel.ts';
+import {
+  ACHIEVEMENTS, achievementCoins, markAchievementsSeen, newAchievementRound, readAchievementProgress,
+  recordAchievementArrival, recordAchievementBump, settleAchievements, trackAchievementChoice, unlockAchievements, unseenAchievementCount,
+  type AchievementId,
+} from './achievements.ts';
+import { createAchievementBadge, renderAchievementCollection } from './achievements-ui.ts';
+import { ProgressNotices } from './progress-notice.ts';
 import { AVATARS, COINS_PER_LEVEL, HEART_MAX, PROFILE_NAME_MAX, displayName, loadProfile, refillHearts, heartCaption, saveProfile, type Avatar } from './home-profile.ts';
 import { hapticAvailable, hapticOn, play, selectMusic, soundOn, toggleHaptic, toggleSound } from './audio.ts';
 import type { Level, State } from './rules.ts';
@@ -18,6 +27,11 @@ export class GameUI {
   private get finished() { return !!this.round.outcome; }
   private readonly captain = loadProfile(levels.map(level => level.id));
   private readonly completed = this.captain.completed;
+  private readonly progress = this.captain.achievements ??= readAchievementProgress(undefined);
+  private achievementRound = newAchievementRound();
+  private animateJourney = false;
+  private readonly notices = new ProgressNotices(element('progress-notices'),
+    () => element('app').dataset.screen === 'home' && !dialog.open && !document.hidden);
   private noteTimer?: number;
   private walletTimer?: number;
 
@@ -46,6 +60,12 @@ export class GameUI {
       if (!this.captain.still) element('mascot').click();
     };
     element('close').onclick = () => dialog.close();
+    dialog.addEventListener('close', () => this.notices.resume());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.notices.pause(); else this.notices.resume();
+    });
+    const migrated = unlockAchievements(this.progress, this.campaign);
+    if (migrated.length) saveProfile(this.captain);
     this.home();
   }
 
@@ -57,6 +77,8 @@ export class GameUI {
     element('profile').dataset.avatar = this.captain.avatar;
     element('profile').setAttribute('aria-label', 'Mở hồ sơ của ' + this.captain.name);
     element('harbour').classList.toggle('still', this.captain.still);
+    element('achievements').toggleAttribute('data-new', unseenAchievementCount(this.progress) > 0);
+    element('fleet').toggleAttribute('data-new', !!this.captain.unreadFleet?.length);
     this.refreshWallet();
   }
 
@@ -69,8 +91,21 @@ export class GameUI {
     }
   }
 
+  private get campaign() {
+    return { completed: this.completed, levelIds: levels.map(level => level.id),
+      levelCoins: this.completed.size * COINS_PER_LEVEL };
+  }
+
   private get coins() {
-    return this.completed.size * COINS_PER_LEVEL;
+    return this.campaign.levelCoins + achievementCoins(this.progress);
+  }
+
+  private announceAchievements(ids: AchievementId[]) {
+    this.notices.enqueue(...ids.flatMap(id => {
+      const goal = ACHIEVEMENTS.find(badge => badge.id === id);
+      return goal ? [{ title: 'Thành tích mới', name: goal.title, reward: goal.coins, rarity: goal.rarity,
+        kind: 'achievement' as const, icon: createAchievementBadge(id) }] : [];
+    }));
   }
 
   private refreshWallet() {
@@ -89,7 +124,7 @@ export class GameUI {
 
   private wallet() {
     this.panel('Xu Bến', 'Lần đầu thắng mỗi màn nhận ' + COINS_PER_LEVEL +
-      ' Xu Bến. Xu được ghi vào hồ sơ, chưa có cửa hàng hay mua bằng tiền thật.');
+      ' Xu Bến. Huy hiệu mới cũng thưởng Xu một lần. Chưa có cửa hàng hay mua bằng tiền thật.');
     this.action('Đã hiểu', 'lime', () => dialog.close());
   }
 
@@ -155,7 +190,18 @@ export class GameUI {
     element('actions').append(identity, title, stats);
   }
 
-  private fleet() { this.editProfile(); }
+  private fleet() {
+    this.panel('Đội ghe');
+    dialog.dataset.collection = 'fleet';
+    this.notices.dismiss('boat');
+    this.captain.unreadFleet = [];
+    this.persist();
+    const panel = makeFleetPanel(fleetCatalog(levels, this.captain.seenLevels), this.captain.avatar, avatar => {
+      this.captain.avatar = avatar;
+      this.persist();
+    });
+    element('actions').append(panel);
+  }
 
   private editProfile() {
     this.panel('Sửa hồ sơ');
@@ -230,24 +276,13 @@ export class GameUI {
   }
 
   private achievements() {
-    this.panel('Thành tích', 'Đã qua ' + this.completed.size + ' màn');
-    const list = document.createElement('ol');
-    list.className = 'captain-record';
-    for (const level of levels) {
-      const row = document.createElement('li');
-      const mark = document.createElement('span');
-      const done = this.completed.has(level.id);
-      mark.textContent = done ? '★' : '☆';
-      mark.setAttribute('role', 'img');
-      mark.setAttribute('aria-label', done ? 'Đã qua' : 'Chưa qua');
-      row.classList.toggle('done', done);
-      row.append(mark, level.id + ' · ' + level.name);
-      list.append(row);
-    }
-    element('actions').append(list);
-    const next = levels.find(level => !this.completed.has(level.id));
-    if (next) this.action('Chơi màn ' + next.id, 'lime', () => this.enter(next));
-    else this.action('Đã hiểu', 'lime', () => dialog.close());
+    this.panel('Thành tích');
+    dialog.dataset.collection = 'achievements';
+    dialog.dataset.achievements = '';
+    this.notices.dismiss('achievement');
+    markAchievementsSeen(this.progress);
+    this.persist();
+    element('actions').append(renderAchievementCollection(this.progress, this.campaign));
   }
 
   private settings(inPlay = false) {
@@ -310,11 +345,27 @@ export class GameUI {
     element('home').hidden = false;
     element('hud').hidden = true;
     this.displayProfile();
-    element('play').textContent = 'Chơi màn ' + this.level.id;
+    const playButton = element('play');
+    playButton.textContent = 'Màn ' + this.level.id;
+    playButton.setAttribute('aria-label', 'Chơi màn ' + this.level.id);
+    this.notices.resume();
   }
 
   private enter(level: Level) {
+    this.notices.pause();
     this.level = level;
+    this.achievementRound = newAchievementRound();
+    if (!this.captain.seenLevels.has(level.id)) {
+      const previous = new Set(this.captain.seenLevels);
+      this.captain.seenLevels.add(level.id);
+      const found = newlyDiscoveredBoats(levels, previous, this.captain.seenLevels);
+      this.captain.unreadFleet = [...new Set([...(this.captain.unreadFleet ?? []), ...found.map(boat => boat.avatar)])];
+      this.persist();
+      // Không hiện thông báo ngay lúc bắt đầu. Chờ khi người chơi trở về sảnh.
+      queueMicrotask(() => this.notices.enqueue(...found.map(boat => ({
+        title: 'Ghe mới!', name: boat.name, kind: 'boat' as const, icon: this.portrait(boat.avatar),
+      }))));
+    }
     this.total = level.rows.join('').replace(/[.#]/g, '').length;
     this.leaveRound();
     element('app').dataset.screen = 'play';
@@ -345,6 +396,9 @@ export class GameUI {
     delete dialog.dataset.settings;
     delete dialog.dataset.profile;
     delete dialog.dataset.journey;
+    delete dialog.dataset.collection;
+    delete dialog.dataset.achievements;
+    this.notices.pause();
     element('title').textContent = title;
     element('description').textContent = description;
     element('actions').replaceChildren();
@@ -367,14 +421,31 @@ export class GameUI {
     const actions = element('actions');
     const map = makeJourney(levels, this.completed, level => this.enter(level));
     actions.append(map);
-    // Hạ lưu là điểm xuất phát: mở bản đồ ở dưới, cuộn lên để đi xa hơn.
-    actions.scrollTop = actions.scrollHeight;
+    focusJourney(actions, map, { animate: this.animateJourney });
+    this.animateJourney = false;
+  }
+
+  achievementChoice(dockBefore: number, matched: boolean) {
+    trackAchievementChoice(this.achievementRound, dockBefore, matched, this.level.dockCapacity);
+  }
+
+  achievementBump() { recordAchievementBump(this.achievementRound); }
+
+  achievementArrival(dockBefore: number, matched: boolean) {
+    recordAchievementArrival(this.progress);
+    if (matched && dockBefore === this.level.dockCapacity - 1) this.progress.comeback = true;
+    this.announceAchievements(unlockAchievements(this.progress, this.campaign));
+    saveProfile(this.captain);
   }
 
   /** Chốt kết quả một lần ngay sau nước đi hợp lệ, trước khi chạy hoạt ảnh. */
   finish(state: State) {
     if (!this.round.commit(state, this.captain, this.level.id)) return;
     element('hud').inert = true;
+    const receipt = this.round.outcome!;
+    this.animateJourney ||= receipt.reward > 0;
+    this.announceAchievements(settleAchievements(this.progress, this.achievementRound,
+      receipt.won, receipt.level, this.campaign));
     // Không đợi đếm xu xong mới lưu. HUD giữ nguyên số cũ cho đến khi chuyển cảnh.
     if (!saveProfile(this.captain)) this.round.sessionOnly = true;
   }

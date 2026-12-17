@@ -5,6 +5,9 @@ import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { point, GAME_W, GAME_H } from '../src/layout.ts';
 import { solve } from '../src/solver.ts';
+import { achievementCoins, readAchievementProgress } from '../src/achievements.ts';
+const goldValue = data => data.completed.length * 60 + achievementCoins(readAchievementProgress(data.achievements));
+const formatGold = n => new Intl.NumberFormat('vi-VN').format(n);
 
 const output = process.env.MJ_OUTPUT || 'tests/output/portrait';
 mkdirSync(output, { recursive: true });
@@ -77,7 +80,7 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
     assert.equal(await find('#finish-level').isHidden(), won);
     if (won) {
       const coin = await box('.finish-coin svg');
-      assert.ok(Math.abs(coin.width - coin.height) < .5);
+      if (coin) assert.ok(Math.abs(coin.width - coin.height) < .5);
       const logo = await box('#brand-reveal');
       assert.ok(Math.abs(logo.width / logo.height - 1.5) < .005);
     }
@@ -97,7 +100,9 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
     assert.equal(await find('dialog[open]').count(), 0);
     assert.equal(await find('#mascot .hull').count(), 1);
     assert.ok(await find('#hud').isHidden() && await find('#game canvas').isHidden());
-    assert.equal(await find('#home-coins').textContent(), String(amount));
+    const current = await stats();
+    assert.equal(current.completed.length * 60, amount);
+    assert.equal(await find('#home-coins').textContent(), formatGold(goldValue(current)));
     const clean = await page.evaluate(() => [...document.querySelectorAll('#game canvas, #finale canvas')].map(c => {
       const pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
       for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) return false;
@@ -138,7 +143,8 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
     await launch(1);
     const frame = await result();
     await screen('Victory');
-    assert.equal(await find('#reward-number').textContent(), saved ? 'Đã nhận' : '+60');
+    assert.equal(await find('#finish-reward').isHidden(), saved);
+    if (!saved) assert.equal(await find('#reward-number').textContent(), '+60');
     const { elapsed, cueStart, cues } = await page.evaluate(() => ({
       elapsed: Math.round(window.paid - window.landed),
       cueStart: Math.round(window.cues[0]?.[2] - window.landed),
@@ -154,7 +160,7 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
     if (saved) {
       await launch(2);
       await result();
-      assert.equal(await find('#reward-number').textContent(), 'Đã nhận');
+      assert.ok(await find('#finish-reward').isHidden());
       await screen('Replay');
       await home(300);
       await screen('Replay-Home');
@@ -181,7 +187,7 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
       await wait('#finale[open][data-ready=false]');
       await page.reload();
       await opening();
-      assert.equal(await find('#home-coins').textContent(), '180');
+      assert.equal(await find('#home-coins').textContent(), formatGold(goldValue(await stats())));
       assert.deepEqual((await stats()).completed, [1, 2, 3]);
       assert.equal((await stats()).wins, 3);
     }

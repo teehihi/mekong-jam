@@ -124,6 +124,7 @@ export class RiverScene extends Phaser.Scene {
     const move = collect(this.level, this.state, index);
     if (!move.accepted) {
       if (move.reason === 'blocked') {
+        this.ui.achievementBump();
         boat.shake(this.clockMs);
         this.fx!.blocked(this.level, this.state, index, tap, this.clockMs);
         play('blocked');
@@ -138,6 +139,7 @@ export class RiverScene extends Phaser.Scene {
       return;
     }
     // Chốt lượt ngay tại lúc chạm. Chạm lại ô này sẽ không còn tàu.
+    this.ui.achievementChoice(this.state.dock.length, move.removed.length > 0);
     this.state = move.next;
     if (move.next.status !== 'playing') this.ui.finish(move.next);
     this.onWater.delete(index);
@@ -176,6 +178,8 @@ export class RiverScene extends Phaser.Scene {
       if (!this.reduceMotion) this.settling = { boat: sprite, restY: sprite.y, start: end };
     }
     this.ui.update(move.next);
+    const before = move.next.dock.length + move.removed.length - 1;
+    this.ui.achievementArrival(before, move.removed.length > 0);
     if (move.removed.length) {
       const first = plan.slot - 2;
       const boats = this.berths.splice(first, 3);

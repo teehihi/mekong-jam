@@ -18,13 +18,15 @@ test('Hồ sơ lưu tên và tàu, mỗi màn chỉ tính một lần, bỏ ID m
     user.avatar = 'M';
     user.still = true;
     user.completed.add(1).add(1).add(6);
+    user.seenLevels.add(1).add(6).add(2);
     user.wins = 2;
     assert.ok(saveProfile(user));
     assert.deepEqual(loadProfile([1, 2, 6]), user);
     assert.deepEqual([...loadProfile([1, 2]).completed], [1]);
+    assert.deepEqual([...loadProfile([1, 2]).seenLevels], [1, 2]);
     json = '{"avatar":"constructor","name":"  ","completed":[1,1,"2",4]}';
     assert.deepEqual(loadProfile([1, 2]), {
-      name: 'Thuyền trưởng', avatar: 'D', still: false, completed: new Set([1]),
+      name: 'Thuyền trưởng', avatar: 'D', still: false, completed: new Set([1]), seenLevels: new Set([1]),
       wins: 1, losses: 0, hearts: 5, nextHeartAt: 0,
     });
     json = '{';
