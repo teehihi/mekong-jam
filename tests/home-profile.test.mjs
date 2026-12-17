@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AVATARS, HEART_INTERVAL, heartCaption, displayName, loadProfile, recordResult, refillHearts, saveProfile } from '../src/home-profile.ts';
 
-test('Tên hiển thị hỗ trợ tiếng Việt, giới hạn 16 ký tự và bỏ khoảng trắng thừa', () => {
-  assert.equal(displayName('  Thiên   Trần  '), 'Thiên Trần');
+test('Tên hiển thị hỗ trợ tiếng Việt, giới hạn 24 ký tự và bỏ khoảng trắng thừa', () => {
+  assert.equal(displayName('  Nguyễn   Nhật   Thiên  '), 'Nguyễn Nhật Thiên');
   assert.equal(displayName(' \u202e  '), '');
-  assert.equal(displayName('a'.repeat(15) + '🌴🌴'), 'a'.repeat(15) + '🌴');
+  assert.equal(displayName('a'.repeat(23) + '🌴🌴'), 'a'.repeat(23) + '🌴');
 });
 
 test('Hồ sơ lưu tên và tàu, mỗi màn chỉ tính một lần, bỏ ID màn đã gỡ', () => {
@@ -14,7 +14,7 @@ test('Hồ sơ lưu tên và tàu, mỗi màn chỉ tính một lần, bỏ ID m
     value: { getItem: () => json, setItem: (_, value) => { json = value; } } });
   try {
     const user = loadProfile([1, 2, 6]);
-    user.name = 'Thiên';
+    user.name = 'Nguyễn Nhật Thiên';
     user.avatar = 'M';
     user.still = true;
     user.completed.add(1).add(1).add(6);

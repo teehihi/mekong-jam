@@ -1,6 +1,6 @@
 import { levels } from './levels.ts';
 import { makeJourney } from './journey.ts';
-import { AVATARS, COINS_PER_LEVEL, HEART_MAX, displayName, loadProfile, refillHearts, heartCaption, saveProfile, type Avatar } from './home-profile.ts';
+import { AVATARS, COINS_PER_LEVEL, HEART_MAX, PROFILE_NAME_MAX, displayName, loadProfile, refillHearts, heartCaption, saveProfile, type Avatar } from './home-profile.ts';
 import { hapticAvailable, hapticOn, play, selectMusic, soundOn, toggleHaptic, toggleSound } from './audio.ts';
 import type { Level, State } from './rules.ts';
 import { profileIcon } from './profile-icons.ts';
@@ -172,7 +172,7 @@ export class GameUI {
     input.setAttribute('autocomplete', 'nickname');
     input.enterKeyHint = 'done';
     input.required = true;
-    input.maxLength = 24;
+    input.maxLength = PROFILE_NAME_MAX;
     const selected = this.portrait(draft);
     const row = document.createElement('div');
     row.className = 'profile-edit-row';

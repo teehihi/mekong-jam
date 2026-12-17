@@ -35,7 +35,7 @@ The boat entrance, nine letter pops, brass and percussion, fireworks,
 praise, coin ticks and payout share one 3.76 s mono mix. No imported
 samples are used in this mix.
 
-Music and start cue supplied for Mekong Jam by Thiên
+Music and start cue supplied for Mekong Jam by Nguyễn Nhật Thiên
 
 music/harbour.mp3, music/gameplay.mp3 and sfx/startingSound.mp3 were
 converted to MP3 for the game. The CC0 notices above do not apply to

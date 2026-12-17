@@ -5,6 +5,7 @@ export const AVATARS = {
   M: 'Măng cụt', R: 'Chôm chôm', L: 'Hoa sen', C: 'Dừa', S: 'Khế',
 } as const;
 export type Avatar = keyof typeof AVATARS;
+export const PROFILE_NAME_MAX = 24;
 export const HEART_MAX = 5;
 export const HEART_INTERVAL = 30 * 60 * 1000;
 export const COINS_PER_LEVEL = 60;
@@ -22,7 +23,7 @@ export interface HomeProfile {
 
 export function displayName(raw: string) {
   return Array.from(raw.normalize('NFC').replace(/[\u202a-\u202e\u2066-\u2069]/g, '')
-    .replace(/\s+/g, ' ').trim()).slice(0, 16).join('');
+    .replace(/\s+/g, ' ').trim()).slice(0, PROFILE_NAME_MAX).join('');
 }
 
 const count = (n: unknown, fallback: number) =>
