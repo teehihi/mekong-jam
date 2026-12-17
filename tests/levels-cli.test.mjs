@@ -42,3 +42,12 @@ test('Hết ngân sách chưa đủ kết luận vô nghiệm', t => {
   assert.match(result.stderr, /Chưa kết luận sau 1 trạng thái/);
   assert.doesNotMatch(result.stderr, /Không có lời giải/);
 });
+
+test('Ghe ở ô 15 có thể mở lối cho vùng nước tạm bị chặn', async () => {
+  const { checkLevel } = await import('../src/check-level.ts');
+  const level = { id: 6, name: 'Chợ sớm', hint: '', dockCapacity: 5,
+    rows: ['.ggg.', '.#b##', '.cbb.', 'c#c..', '.....'] };
+  const result = checkLevel(level);
+  assert.equal(result.path?.length, 9);
+  assert.equal(result.frames.at(-1)?.status, 'won');
+});

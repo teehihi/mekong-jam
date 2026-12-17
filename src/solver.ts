@@ -5,7 +5,8 @@ import { choices, collect, start, type Level, type State } from './rules.ts';
  * Lượt nào cũng lấy đúng một tàu nên mọi lời giải dài bằng số tàu lúc đầu.
  * Nếu hết ngân sách, trả capped = true để phân biệt với màn vô nghiệm.
  */
-export function solve(level: Level, visitLimit = 180_000) {
+export function solve(level: Level, visitLimit = 180_000,
+  navigable: (state: State, index: number) => boolean = () => true) {
   const seen = new Set<string>();
   let capped = false;
 
@@ -22,7 +23,7 @@ export function solve(level: Level, visitLimit = 180_000) {
     seen.add(key);
 
     const priority = (index: number) => state.dock.filter(f => f === state.boats[index]).length;
-    const moves = choices(level, state).sort((a, b) => priority(b) - priority(a));
+    const moves = choices(level, state).filter(index => navigable(state, index)).sort((a, b) => priority(b) - priority(a));
     for (const index of moves) {
       const move = collect(level, state, index);
       if (!move.accepted) continue;
