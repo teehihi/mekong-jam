@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { levels } from './levels.ts';
-import { FRUITS } from './rules.ts';
+import { FRUITS, type Fruit } from './rules.ts';
+import { BLINK_STEPS, drawFace, drawLid, FACE_H, FACE_W, FACES, LID_POSES } from './boat-face.ts';
 import { mudKey } from './layout.ts';
 
 export function loadArt(scene: Phaser.Scene) {
@@ -25,49 +26,74 @@ export function loadArt(scene: Phaser.Scene) {
   for (const key of tiles) image(key, 'map/tiles/' + key + '.webp');
 }
 
+// Ô lấy sáng xanh ngọc nhỏ trên nóc, cùng một thiết kế cho bốn màu ghe.
+const roofY: Record<Fruit, number> = { B: 62, D: 60, W: 57, M: 60 };
+function drawSkylight(ctx: CanvasRenderingContext2D, y: number) {
+  ctx.save();
+  ctx.translate(76, y);
+  const pane = (scale: number, fill: string) => {
+    ctx.save();
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.moveTo(-13, -5);
+    ctx.lineTo(13, -5);
+    ctx.quadraticCurveTo(15, -5, 16, -2);
+    ctx.lineTo(18, 3);
+    ctx.quadraticCurveTo(18, 5, 15, 5);
+    ctx.lineTo(-15, 5);
+    ctx.quadraticCurveTo(-18, 5, -18, 3);
+    ctx.lineTo(-16, -2);
+    ctx.quadraticCurveTo(-15, -5, -13, -5);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.restore();
+  };
+  pane(1.12, '#b87935');
+  pane(.88, '#0c7b83');
+  ctx.beginPath();
+  ctx.moveTo(-11, -3);
+  ctx.lineTo(4, -3);
+  ctx.lineTo(-3, 1);
+  ctx.lineTo(-13, 1);
+  ctx.fillStyle = '#8ef1de';
+  ctx.fill();
+  ctx.restore();
+}
+
 /** Khung gốc chung giữ tâm và khoảng xoay của tàu cũ. */
 function drawHullColors(scene: Phaser.Scene) {
-  for (const fruit of Object.keys(FRUITS)) {
+  for (const fruit of Object.keys(FRUITS) as Fruit[]) {
     const body = scene.textures.createCanvas('boat-' + fruit, 152, 192)!;
     body.context.drawImage(scene.textures.get(fruit).getSourceImage() as HTMLImageElement, 0, 0);
+    drawSkylight(body.context, roofY[fruit]);
     body.refresh();
   }
 }
 
-export type Face = 'open' | 'left' | 'right' | 'closed' | 'peek';
-
-/** Một bộ mắt dùng chung cả bốn loại tàu. Tạo texture một lần. */
+/** Mặt được vẽ lúc tải, không cấp phát texture khi ghe chớp. */
 export function drawDetails(scene: Phaser.Scene) {
   drawHullColors(scene);
-  const faces: Face[] = ['open', 'left', 'right', 'closed', 'peek'];
-  for (const face of faces) {
-    const texture = scene.textures.createCanvas(face, 80, 28)!;
-    const g = texture.context;
-    for (const side of [-1, 1]) {
-      g.save();
-      g.translate(40 + side * 15, 14);
-      const look = face === 'right' || face === 'peek' ? 3.5 : face === 'left' ? -3.5 : 0;
-      g.strokeStyle = '#132939';
-      g.fillStyle = '#132939';
-      g.lineCap = 'round';
-      g.beginPath();
-      if (face === 'closed') {
-        g.moveTo(-6, 2);
-        g.quadraticCurveTo(0, -4, 6, 2);
-        g.lineWidth = 3.7;
-        g.stroke();
-      } else {
-        const sleepy = face === 'peek';
-        g.ellipse(look, 0, 4.7, sleepy ? 3.4 : 7.2, 0, 0, 2 * Math.PI);
-        g.fill();
-        g.fillStyle = '#fff9dd';
-        g.beginPath();
-        g.arc(look - 1, sleepy ? -1.1 : -2.7, 1.35, 0, 2 * Math.PI);
-        g.fill();
-      }
-      g.restore();
+  for (const fruit of Object.keys(FRUITS) as Fruit[]) {
+    for (const face of FACES) {
+      const texture = scene.textures.createCanvas(fruit + '-' + face, FACE_W, FACE_H)!;
+      drawFace(texture.context, fruit, face);
+      texture.refresh();
     }
-    texture.refresh();
+    const lids = scene.textures.createCanvas(fruit + '-lid', FACE_W,
+      FACE_H * (BLINK_STEPS + 1) * LID_POSES.length)!;
+    let index = 0;
+    for (const lean of LID_POSES) {
+      for (let step = 0; step <= BLINK_STEPS; step++) {
+        const y = FACE_H * index;
+        const ctx = lids.context;
+        ctx.save();
+        ctx.translate(0, y);
+        drawLid(ctx, fruit, step / BLINK_STEPS, lean);
+        ctx.restore();
+        lids.add(String(index++), 0, 0, y, FACE_W, FACE_H);
+      }
+    }
+    lids.refresh();
   }
   // Bóng sát vỏ và bóng mờ hơn dưới nước. Chỉ tạo lúc nạp game.
   const shade = scene.textures.createCanvas('hull-shadow', 200, 248)!;

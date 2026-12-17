@@ -42,16 +42,20 @@ async function playOnPhone() {
   const tap = selector => page.locator(selector).tap();
   const waitText = (selector, value) =>
     page.locator(selector).filter({ hasText: value }).waitFor({ state: 'visible' });
-  const action = name => page.locator('#actions button').filter({ hasText: name }).tap();
+  const ready = status => page.locator('#finale[open][data-result="' + status + '"][data-ready=true]').waitFor();
+  const profile = () => page.evaluate(() => {
+    const current = JSON.parse(localStorage.getItem('mekong-jam.home.v1'));
+    return { ...current, coins: current.completed.length * 60 };
+  });
 
   async function pick(level, index) {
-    const box = await page.locator('canvas').boundingBox();
+    const box = await page.locator('#game canvas').boundingBox();
     const p = point(level, index);
     await page.touchscreen.tap(box.x + p.x * box.width / GAME_W, box.y + p.y * box.height / GAME_H);
   }
 
   async function choose(id) {
-    await page.locator('.level-entry').filter({ hasText: new RegExp('^' + id + ' ·') }).tap();
+    await page.getByRole('button', { name: new RegExp('^Màn ' + id + ' ·') }).tap();
     await waitText('#level-name', 'Màn ' + id);
     await waitText('#dock-count', 'Bến 0/');
   }
@@ -75,14 +79,17 @@ async function playOnPhone() {
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.locator('#play').waitFor();
     await shot('home');
-    await tap('#sound');
-    assert.equal(await page.locator('#sound').getAttribute('aria-label'), 'Bật âm thanh');
-    await tap('#sound');
+    await tap('#home-settings');
+    const sound = page.getByRole('switch', { name: 'Âm thanh' });
+    await sound.tap();
+    assert.equal(await sound.getAttribute('aria-checked'), 'false');
+    await sound.tap();
+    await tap('#close');
     await tap('#help');
     await waitText('#title', 'Cách chơi');
     await tap('#close');
     await tap('#choose');
-    assert.equal(await page.locator('.level-entry').count(), levels.length);
+    assert.equal(await page.locator('.journey-stop').count(), levels.length);
     await shot('picker');
     await tap('#close');
     await tap('#play');
@@ -90,65 +97,103 @@ async function playOnPhone() {
     await pick(levels[0], 6);
     await pick(levels[0], 6);
     await page.waitForTimeout(340);
-    await waitText('#dock-count', 'Bến 1/7');
-    await tap('#retry');
-    await waitText('#dock-count', 'Bến 0/7');
+    await waitText('#dock-count', 'Bến 1/5');
+    await page.locator('#play-settings').tap();
+    await page.getByRole('button', { name: 'Chơi lại', exact: true }).tap();
+    await waitText('#dock-count', 'Bến 0/5');
     await sequence(levels[0], [6, 7, 8]);
-    await tap('#retry');
+    await page.locator('#play-settings').tap();
+    await page.getByRole('button', { name: 'Chơi lại', exact: true }).tap();
     await page.waitForTimeout(700);
     await waitText('#goal', '0/2 bộ');
-    await waitText('#dock-count', 'Bến 0/7');
-    // Làm mới sau khi tàu cuối vừa tới, trước khi bảng thắng hiện lên.
-    await sequence(levels[0], solve(levels[0]).path);
-    await page.waitForTimeout(TIMING.sail + 40);
-    await tap('#retry');
-    await page.waitForTimeout(TIMING.sail + TIMING.result + 250);
-    await waitText('#goal', '0/2 bộ');
-    await waitText('#dock-count', 'Bến 0/7');
+    await waitText('#dock-count', 'Bến 0/5');
+    // Xoá chuyến còn đang chạy ở ván chưa kết thúc. Không để lịch hẹn cũ lọt sang ván mới.
+    await pick(levels[0], 16);
+    await pick(levels[0], 17);
+    await tap('#play-settings');
+    await page.getByRole('button', { name: 'Chơi lại', exact: true }).tap();
+    await page.waitForTimeout(TIMING.result + 525);
+    await waitText('#dock-count', 'Bến 0/5');
     assert.equal(await page.locator('#modal').isVisible(), false);
-    console.log('OK · âm thanh, trợ giúp, chọn màn, double tap và reset trước khi hiện kết quả');
+    console.log('OK · âm thanh, trợ giúp, chọn màn, double tap và reset giữa chuyến');
 
     for (const [i, level] of levels.entries()) {
-      if (i > 0) await action('Màn tiếp theo');
+      if (i > 0) await tap('#finish-primary');
       await waitText('#level-name', 'Màn ' + level.id);
       await page.waitForTimeout(220);
       await shot('level-' + level.id);
       if (level.id === 2) {
         await pick(level, 6);
         assert.equal(await page.locator('#hint').count(), 0);
-        await waitText('#dock-count', 'Bến 0/7');
+        await waitText('#dock-count', 'Bến 0/5');
         await shot('blocked');
       }
       const { path } = solve(level);
       assert.equal(await sequence(level, path), 'won');
-      await waitText('#title', 'Thông bến!');
-      console.log('OK · thắng bằng cảm ứng màn', level.id, 'sau', path.length, 'lượt');
+      assert.ok(await page.locator('#hud').evaluate(el => el.inert));
+      await page.locator('#finale[open]').waitFor();
+      assert.ok(await page.locator('#finish-primary').isDisabled());
+      assert.equal((await profile()).coins, (i + 1) * 60);
+      if (i % 2) await tap('#finish-skip');
+      await ready('win');
+      assert.equal(await page.locator('#reward-number').textContent(), '+60');
+      assert.equal(await page.locator('#finish-primary span').textContent(),
+        i === levels.length - 1 ? 'HÀNH TRÌNH' : 'NEXT LEVEL');
+      assert.equal(await page.locator('#play-coins').textContent(), String((i + 1) * 60));
+      assert.deepEqual((await profile()).completed, levels.slice(0, i + 1).map(l => l.id));
+      assert.equal((await profile()).wins, i + 1);
+      assert.equal((await profile()).coins, 60 * (i + 1));
+      console.log('OK · cảm ứng màn', level.id, path.length, 'lượt, xu', (await profile()).coins);
     }
     await shot('won');
-    await action('Chọn màn');
+    await tap('#finish-primary');
+    await waitText('#title', 'Hành trình');
+    assert.equal(await page.locator('.journey-stop[data-state=done]').count(), levels.length);
     await choose(5);
     const last = levels.find(l => l.id === 5);
-    const prefix = [30, 23, 16, 9, 2, 3];
+    const prefix = [30, 23, 16, 9];
     await sequence(last, prefix);
     await page.waitForTimeout(560);
     await shot('last-slot');
-    await pick(last, 36);
-    await waitText('#title', 'Bến đã đầy!');
+    await pick(last, 2);
+    await ready('loss');
+    await waitText('#finish-summary', 'Cả 5 chỗ đã kín');
+    assert.ok(await page.locator('#finish-reward').isHidden());
+    const failed = await profile();
+    assert.deepEqual([failed.losses, failed.hearts, failed.coins], [1, 4, levels.length * 60]);
     await shot('lost');
-    await action('Chơi lại');
-    await waitText('#dock-count', 'Bến 0/7');
-    await sequence(last, [...prefix, 33]);
+    await tap('#finish-primary');
+    await waitText('#dock-count', 'Bến 0/5');
+    await sequence(last, [...prefix, 22]);
     await page.waitForTimeout(700);
-    await waitText('#dock-count', 'Bến 4/7');
-    assert.equal(await page.locator('#modal').isVisible(), false);
+    await waitText('#dock-count', 'Bến 2/5');
+    assert.equal(await page.locator('#finale').isVisible(), false);
     await shot('rescued');
-    await tap('#level');
+    await page.locator('#play-settings').tap();
+    await page.getByRole('button', { name: 'Chọn màn', exact: true }).tap();
     await choose(4);
-    await tap('#home-button');
+    await page.locator('#play-settings').tap();
+    await page.getByRole('button', { name: 'Về bến', exact: true }).tap();
     await waitText('#play', 'Chơi màn 4');
     await tap('#play');
     await waitText('#level-name', 'Màn 4');
-    console.log('OK · thua, chơi lại, cứu bến ở lượt 7, chuyển màn và về trang chủ');
+    console.log('OK · thua, chơi lại, cứu bến ở lượt 5, chuyển màn và về trang chủ');
+    await tap('#play-settings');
+    await page.getByRole('button', { name: 'Chọn màn', exact: true }).tap();
+    await choose(1);
+    await sequence(levels[0], solve(levels[0]).path);
+    await page.locator('#finale[open]').waitFor();
+    // Tải lại ngay khi logo đang nảy, trước khi đồng xu xuất hiện.
+    const gold = levels.length * 60;
+    assert.equal(await page.locator('#reward-number').textContent(), 'Đã nhận');
+    assert.equal((await profile()).coins, gold);
+    await page.reload();
+    await page.locator('#play').waitFor();
+    await waitText('#home-coins', String(gold));
+    assert.equal((await profile()).wins, levels.length + 1);
+    assert.equal((await profile()).coins, gold);
+    assert.equal(await page.locator('#finale').isVisible(), false);
+    console.log('OK · chơi lại không thưởng trùng, tải lại giữa hoạt ảnh không cộng trùng');
     assert.deepEqual(errors, []);
   } catch (error) {
     await shot('failed');

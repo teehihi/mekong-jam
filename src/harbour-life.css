@@ -42,7 +42,6 @@
 #wallet { --counter-art: url('/assets/ui/hud-coins.webp'); }
 #lives { --counter-art: url('/assets/ui/hud-hearts.webp'); }
 .harbour-counter > span { white-space: nowrap; }
-#lives .heart-values { display: flex; align-items: baseline; gap: .7cqw; }
 #heart-caption { font-size: max(.65rem, 2.95cqw); }
 #home-settings { grid-column: 4; }
 #home-note { top: 20cqw; }
@@ -172,8 +171,24 @@
   border: .45cqw solid #effffb; border-radius: 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #mascot:not(.happy) .hull { animation: float-boat 3.4s ease-in-out infinite, notice-fish 19s ease-in-out infinite; }
-  #mascot:not(.happy) .eyes { animation: watch-river 19s ease-in-out infinite; }
+  /* Cùng chu kỳ: ngó luồng hai bên, lấy đà, rướn về trước, rồi nhìn nút Chơi. */
+  #mascot { --ready-loop: 5.4s; }
+  #mascot:not(.sulking) .hull {
+    transform-origin: 31% 62%;
+    animation: float-boat 3.4s ease-in-out infinite, ready-to-go var(--ready-loop) infinite;
+  }
+  #mascot:not(.sulking) .droplets i { animation: eager-spray var(--ready-loop) ease-out infinite; }
+  #mascot:not(.sulking) .wake { animation: tide 3.4s ease-in-out infinite, push-water var(--ready-loop) ease-out infinite; }
+  #mascot:not(.sulking) .eyes { animation: watch-river var(--ready-loop) ease-in-out infinite; }
+  #mascot:not(.sulking) .shut-glass { animation: blink-glass var(--ready-loop) ease-in-out infinite; }
+  @keyframes blink-glass {
+    0%, 13%, 39%, 63%, 84%, 91%, 96%, 100% { transform: none; }
+    8%, 12% { transform: translate(-17px, -3px) rotate(3deg); }
+    21%, 26% { transform: translate(15px, -5px) rotate(-3deg); }
+    34%, 38% { transform: translate(4px, -9px); }
+    68%, 79% { transform: translate(-12px, 7px) rotate(3deg); }
+    93%, 94% { transform: translateY(92px); }
+  }
   /* Các tư thế cánh hòa vào nhau; cả thân vẫn trượt theo đường bay riêng. */
   .sky i > b {
     animation: wing-blend 1.04s linear infinite;
@@ -192,19 +207,30 @@
   }
   #mascot .curious-fish { animation: fish-hop 19s linear infinite; }
   #mascot .fish-ring { animation: fish-ripple 19s ease-out infinite; }
-  @keyframes notice-fish {
-    0%, 43%, 57%, 100% { translate: 0 0; rotate: 0deg; }
-    46% { translate: -.5cqw .3cqw; rotate: -2deg; }
-    50% { translate: 0 -2.7cqw; rotate: 2deg; }
-    54% { translate: 0 .55cqw; rotate: -.5deg; }
+  @keyframes ready-to-go {
+    0%, 27%, 66%, 100% { translate: 0 0; rotate: 0deg; }
+    35% { translate: -3.1cqw -1.3cqw; rotate: -5deg; animation-timing-function: cubic-bezier(.22,.85,.24,1); }
+    41% { translate: 5.2cqw 2.1cqw; rotate: 5.4deg; animation-timing-function: ease-out; }
+    49% { translate: -1.35cqw -.6cqw; rotate: -2deg; animation-timing-function: cubic-bezier(.22,.85,.24,1); }
+    54% { translate: 3.45cqw 1.25cqw; rotate: 3.3deg; animation-timing-function: ease-out; }
+    74%, 79% { rotate: 1.3deg; }
   }
   @keyframes watch-river {
-    0%, 10%, 22%, 42%, 58%, 75%, 100% { transform: none; }
-    12%, 20% { transform: translate(11px, 2px); }
-    43%, 47%, 55% { transform: translate(-16px, 6px); }
-    48%, 50% { transform: translate(-16px, 4px) scale(1.13); }
-    26%, 27.5%, 79%, 80.4% { transform: scaleY(1); }
-    27%, 80% { transform: scaleY(.08); }
+    0%, 13%, 29%, 60%, 85%, 100% { transform: none; }
+    8%, 12% { transform: translate(-31px, -4px) rotate(4deg); }
+    21%, 26% { transform: translate(24px, -7px) rotate(-4deg); }
+    34%, 39% { transform: translate(8px, -13px) scale(1.05); }
+    42%, 47% { transform: translate(12px, 5px); }
+    68%, 79% { transform: translate(-21px, 16px) rotate(3deg); }
+  }
+  @keyframes eager-spray {
+    0%, 37%, 49%, 63%, 100% { opacity: 0; transform: none; }
+    42%, 54% { opacity: .87; transform: translate(calc(var(--dx) * .37), -1.5cqw) scale(.52); }
+    48%, 62% { opacity: 0; transform: translate(calc(var(--dx) * .78), -3.8cqw) scale(.28); }
+  }
+  @keyframes push-water {
+    0%, 36%, 51%, 68%, 100% { scale: 1; }
+    43%, 57% { scale: 1.12 1.04; }
   }
   @keyframes fish-hop {
     0%, 45%, 52%, 100% { opacity: 0; transform: translate(-5cqw,1cqw) rotate(-25deg) scale(.55); }
@@ -228,3 +254,77 @@
   #home .harbour-counter { height: 9cqw; font-size: 4.4cqw; }
   #heart-caption { font-size: 3.1cqw; }
 }
+
+/* Gameplay: chỉ xu, tên màn và cài đặt ngay trên cảnh. */
+#hud .play-hud {
+  inset-inline: 4cqw;
+  display: grid;
+  grid-template-columns: 24cqw minmax(0, 1fr) 24cqw;
+  grid-template-rows: max(44px, 10.6cqw) 5.5cqw;
+  gap: .4cqw 2cqw;
+  align-items: center;
+  pointer-events: none;
+}
+#hud .play-hud button { pointer-events: auto; }
+#hud #play-wallet {
+  grid-area: 1 / 1;
+  width: 100%;
+  --counter-art: url('/assets/ui/hud-coins.webp');
+}
+#hud #play-wallet::after { content: none; }
+#hud #play-wallet::before {
+  inset: 2px 0;
+  width: auto; height: auto;
+}
+#hud #play-settings {
+  grid-area: 1 / 3; justify-self: end; border-radius: 30%;
+  width: max(44px, 11cqw); height: max(44px, 11cqw);
+  --top: #38d6ff; --bottom: #1163d4; --edge: #023f88;
+}
+#hud #play-settings svg { width: 50%; height: 50%; }
+#hud .level-badge {
+  grid-area: 1 / 2 / span 2; align-self: end; justify-self: center;
+  max-width: 100%; padding: 1.1cqw 3cqw;
+  border: .7cqw solid #ffd365; border-radius: 7cqw;
+  background: linear-gradient(#1e8ded, #0b55ad);
+  box-shadow: inset 0 .5cqw #aaf6ff75, 0 .75cqw #754016, 0 1.1cqw 1.8cqw #00395f55;
+  font-size: clamp(.95rem, 5.1cqw, 1.7rem);
+  line-height: 1.1; color: #fffdf1; white-space: nowrap;
+  -webkit-text-stroke: .55cqw #062e66; paint-order: stroke fill;
+  text-shadow: 0 .45cqw #063a79;
+}
+/* Số nằm trên trái tim. Thanh kem chỉ hiện Đầy hoặc đồng hồ hồi tim. */
+#home #lives { padding-inline: 34% 16%; }
+#home-hearts {
+  position: absolute; left: 17%; top: 47%; transform: translate(-50%, -50%);
+  color: #fff9df; -webkit-text-stroke: .44cqw #8b2516; paint-order: stroke fill;
+  font-size: clamp(.83rem, 4.45cqw, 1.32rem); line-height: 1;
+  text-shadow: 0 .26cqw #751b12;
+}
+#heart-caption { flex-shrink: 0; line-height: 1; }
+#mascot:is(.sulking, :active) .eyes {
+  animation: none;
+  transform: translate(3px, 4px) scaleX(1.12);
+}
+
+#modal[data-settings] {
+  color: #fffaf0;
+  background: linear-gradient(#188aef, #0950bb);
+  border-color: #ffe4a2;
+  box-shadow: inset 0 0 0 .65cqw #fdaa2b, 0 1.3cqw #8b4b12, 0 2cqw 6cqw #002e6980;
+}
+#modal[data-settings] #title { color: #fffaf0; text-shadow: 0 .7cqw #092e77; }
+#modal[data-settings] .settings-toggles {
+  width: 98%; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8cqw;
+  padding: 2.5cqw; margin: 0 0 1cqw; border-radius: 4cqw;
+  background: #0034796b;
+}
+#modal[data-settings] .home-setting {
+  width: auto; flex: 1 1 16cqw;
+  white-space: normal; min-height: 44px; text-align: center;
+  display: grid; justify-items: center; gap: .7cqw; padding: 1.5cqw;
+}
+#modal[data-settings] .home-setting[aria-checked=true] {
+  --top: #b3f55c; --bottom: #41ab23; --edge: #215f10;
+}
+#modal[data-settings] .action { min-height: 10cqw; font-size: 4.8cqw; }

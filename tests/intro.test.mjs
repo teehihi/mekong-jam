@@ -5,7 +5,7 @@ test('Giữ loading tới khi atlas Hành trình giải mã xong', async () => {
   let finishAtlas;
   const pendingAtlas = new Promise(resolve => { finishAtlas = resolve; });
   const nodes = new Map();
-  for (const id of ['app', 'hero', 'dawn', 'loading-art', 'journey-atlas', 'load-percent', 'loading', 'mascot']) {
+  for (const id of ['app', 'hero', 'brand-art', 'dawn', 'loading-art', 'journey-atlas', 'load-percent', 'loading', 'mascot']) {
     nodes.set(id, {
       hidden: false,
       decode: () => id === 'journey-atlas' ? pendingAtlas : Promise.resolve(),

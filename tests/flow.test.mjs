@@ -61,11 +61,11 @@ for (const id of [1, 2, 3, 4, 5]) {
 }
 
 test('Tranh ô cuối ở màn 5 · chốt ghép trước khi báo đầy', () => {
-  const board = level(5), taps = [30, 23, 16, 9, 2, 3];
-  const rescue = burst(board, [...taps, 33], 20);
+  const board = level(5), taps = [30, 23, 16, 9];
+  const rescue = burst(board, [...taps, 22], 20);
   assert.equal(rescue.status, 'playing');
-  assert.equal(rescue.dock.length, 4);
-  assert.equal(burst(board, [...taps, 36], 20).status, 'lost');
+  assert.equal(rescue.dock.length, 2);
+  assert.equal(burst(board, [...taps, 2], 20).status, 'lost');
 });
 
 test('Phản hồi gọn khi bến rảnh, kể cả luồng quay đầu', () => {

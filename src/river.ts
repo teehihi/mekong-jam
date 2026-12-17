@@ -115,7 +115,7 @@ function drawMarket(g: Brush, level: Level, image: Art) {
 }
 
 function drawPier(g: Brush, image: Art) {
-  const { x, y, width } = DOCK;
+  const { y } = DOCK;
   const reflection = g.createLinearGradient(0, y - 143, 0, y + 80);
   reflection.addColorStop(0, 'rgba(0,145,159,0)');
   reflection.addColorStop(1, 'rgba(0,113,128,.48)');
@@ -125,7 +125,6 @@ function drawPier(g: Brush, image: Art) {
   for (let i = 0; i < DOCK.slots; i++) drawBerth(g, i);
   const dock = image('dock');
   // Chỉ giữ đầu cọc ở sát dầm. Ghe có thể quay trong ô và dồn ngang sau khi ghép.
-  const unit = width / (PIER_POSTS.at(-1)! - PIER_POSTS[0]);
   const foot = y + DOCK.foot;
   const scale = .57;
   g.strokeStyle = 'rgba(202,255,249,.61)';
@@ -136,10 +135,17 @@ function drawPier(g: Brush, image: Art) {
     g.ellipse(px, foot - 10, 16, 5, 0, -.8, 3.5);
     g.stroke();
     shadow(g, 'rgba(0,55,59,.82)', 8, 5);
-    g.drawImage(dock, post - 33, 0, 66, 70, px - 33 * scale, foot - 69 * scale, 66 * scale, 70 * scale);
+    g.drawImage(dock, post - 33, 34, 66, 56, px - 33 * scale, foot - 55 * scale, 66 * scale, 56 * scale);
   }
+  // Tách dầm ngang và chân cọc để không còn dấu hai ô thừa trong ảnh gốc.
   shadow(g, 'rgba(51,41,26,.66)', 8, 7);
-  g.drawImage(dock, 0, 225, dock.width, dock.height - 225, x - dock.width * unit / 2, foot, dock.width * unit, (dock.height - 225) * unit);
+  for (let slot = 0; slot < DOCK.slots; slot++) {
+    const from = postX(slot), span = postX(slot + 1) - from;
+    g.drawImage(dock, 83, 225, 67, 93, from, foot, span + 1, 76);
+  }
+  for (const [index, post] of PIER_POSTS.entries()) {
+    g.drawImage(dock, post - 34, 225, 68, 93, postX(index) - 25, foot, 50, 76);
+  }
   g.restore();
 }
 
@@ -165,10 +171,4 @@ export function drawTerrain(scene: Phaser.Scene, level: Level) {
   drawIslands(land.context, level, image);
   land.refresh();
   scene.add.image(0, 0, 'banks').setOrigin(0).setDepth(5);
-
-  for (let i = level.dockCapacity; i < 7; i++) {
-    const p = dockPoint(i);
-    scene.add.rectangle(p.x, p.y, 64, 80, 0x0b5062, .66).setDepth(5);
-    scene.add.text(p.x, p.y, '×', { fontSize: '46px', color: '#ffffec' }).setOrigin(.5).setDepth(6);
-  }
 }

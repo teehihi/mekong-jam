@@ -6,8 +6,9 @@ import './harbour.css';
 import './home-dock.css';
 import './harbour-life.css';
 import './journey.css';
+import './finale.css';
 import { opening, showProblem } from './intro.ts';
-import { playButtonPop, unlockSound } from './audio.ts';
+import { playButtonPop, resetSounds, syncMusic, unlockSound } from './audio.ts';
 
 // iOS cần một thao tác thật. Chạm Chơi cũng có thể mở khóa âm thanh.
 for (const event of ['pointerdown', 'touchend', 'keydown', 'click']) {
@@ -16,6 +17,10 @@ for (const event of ['pointerdown', 'touchend', 'keydown', 'click']) {
 
 // Một chỗ cho cả nút chính lẫn nút động, kể cả kích hoạt qua bàn phím.
 document.addEventListener('click', playButtonPop);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) resetSounds();
+  syncMusic();
+});
 
 async function launch() {
   await opening();

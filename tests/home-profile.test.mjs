@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AVATARS, HEART_INTERVAL, displayName, loadProfile, recordResult, refillHearts, saveProfile } from '../src/home-profile.ts';
+import { AVATARS, HEART_INTERVAL, heartCaption, displayName, loadProfile, recordResult, refillHearts, saveProfile } from '../src/home-profile.ts';
 
 test('Tên hiển thị hỗ trợ tiếng Việt, giới hạn 16 ký tự và bỏ khoảng trắng thừa', () => {
   assert.equal(displayName('  Thiên   Trần  '), 'Thiên Trần');
@@ -68,4 +68,12 @@ test('Thua trừ tim, hồi dần theo giờ; hết tim vẫn ghi được ván 
   refillHearts(profile, now + HEART_INTERVAL * 20);
   assert.equal(profile.hearts, 5);
   assert.equal(profile.nextHeartAt, 0);
+});
+
+test('Nền tim chỉ hiện Đầy hoặc thời gian đến tim kế tiếp', () => {
+  const now = 5000;
+  assert.equal(heartCaption(5, 0, now), 'Đầy');
+  assert.equal(heartCaption(3, now + HEART_INTERVAL, now), '30:00');
+  assert.equal(heartCaption(4, now + 63_200, now), '1:04');
+  assert.equal(heartCaption(0, now - 10, now), '0:00');
 });

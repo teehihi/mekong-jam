@@ -86,7 +86,7 @@ for (const level of levels) {
     const piers = PIER_POSTS.map((_, i) => postX(i));
     const s = start(level);
     const seen = new Set();
-    for (const slot of [0, 1, 2, 3, 4, 5, 6]) {
+    for (let slot = 0; slot < DOCK.slots; slot++) {
       for (const from of choices(level, s)) {
         check(from, s, slot);
       }
@@ -97,7 +97,7 @@ for (const level of levels) {
       state = collect(level, state, i).next;
     }
     if (level.id === 5) {
-      for (const taps of [[30, 23, 22, 21, 28, 36, 33], [30, 23, 16, 9, 2, 3, 36]]) {
+      for (const taps of [[30, 23, 22, 21, 33, 28, 36], [30, 23, 16, 9, 2]]) {
         let board = s;
         for (const i of taps) {
           check(i, board, planBerth(board.dock, board.boats[i]).slot);
@@ -107,7 +107,7 @@ for (const level of levels) {
     }
     if (level.id === 4) {
       let board = s;
-      for (const i of [27, 33, 20, 22, 19]) {
+      for (const i of [22, 15, 8, 9, 23]) {
         check(i, board, planBerth(board.dock, board.boats[i]).slot);
         board = collect(level, board, i).next;
       }
@@ -142,7 +142,7 @@ for (const level of levels) {
           return x*x + y*y >= radius*radius || clearSilhouettes(p, q, h / 168, bob);
         };
         for (const q of still) assert.ok(clearOf(q, 1), 'Tàu ' + label);
-        for (let other = 0; other < 7; other++) {
+        for (let other = 0; other < DOCK.slots; other++) {
           if (other === slot) continue;
           assert.ok(clearOf(dockPoint(other), 0), 'Tàu đã đậu ' + label);
         }
@@ -192,7 +192,7 @@ test('Mép cồn liền quanh cụm ô, kể cả góc lõm, đảo chạm góc 
 
 test('Dạt bến đồng thời · các ghe giữ thứ tự, không chạm nhau hay đầu cọc', () => {
   const h = hullLength(level5);
-  for (const [first, shift, count] of [[2, 1, 4], [1, 1, 5], [3, -3, 4], [4, -3, 3]]) {
+  for (const [first, shift, count] of [[2, 1, 2], [1, 1, 3], [3, -3, 2], [4, -3, 1]]) {
     for (let step = 0; step <= 100; step++) {
       let prev = first + Math.min(0, shift) > 0 ? dockPoint(first + Math.min(0, shift) - 1) : null;
       for (let i = first; i < first + count; i++) {

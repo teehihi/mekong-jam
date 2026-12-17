@@ -1,9 +1,11 @@
 import { levels } from './levels.ts';
 import { makeJourney } from './journey.ts';
-import { AVATARS, COINS_PER_LEVEL, HEART_MAX, displayName, loadProfile, recordResult, refillHearts, saveProfile, type Avatar } from './home-profile.ts';
-import { soundOn, toggleSound } from './audio.ts';
+import { AVATARS, COINS_PER_LEVEL, HEART_MAX, displayName, loadProfile, refillHearts, heartCaption, saveProfile, type Avatar } from './home-profile.ts';
+import { hapticAvailable, hapticOn, play, selectMusic, soundOn, toggleHaptic, toggleSound } from './audio.ts';
 import type { Level, State } from './rules.ts';
 import { profileIcon } from './profile-icons.ts';
+import { RoundResult } from './round-result.ts';
+import { Finale } from './finale.ts';
 
 const element = (id: string) => document.getElementById(id)!;
 const dialog = element('modal') as HTMLDialogElement;
@@ -11,27 +13,27 @@ const dialog = element('modal') as HTMLDialogElement;
 export class GameUI {
   private level = levels[0];
   private total = 0;
-  private finished = false;
+  private readonly round = new RoundResult();
+  private readonly finale = new Finale();
+  private get finished() { return !!this.round.outcome; }
   private readonly captain = loadProfile(levels.map(level => level.id));
   private readonly completed = this.captain.completed;
   private noteTimer?: number;
+  private walletTimer?: number;
 
   constructor(private readonly start: (level: Level) => void, private readonly clear: () => void) {
+    this.level = levels.find(level => !this.completed.has(level.id)) ?? levels[0];
     element('play').onclick = () => this.enter(this.level);
-    element('choose').onclick = element('level').onclick = () => this.picker();
-    element('home-button').onclick = () => this.home();
-    element('retry').onclick = () => this.enter(this.level);
-    element('sound').onclick = event => { toggleSound(event); this.soundIcon(); };
+    element('choose').onclick = () => this.picker();
+    element('play-settings').onclick = () => this.settings(true);
+    element('play-wallet').onclick = () => this.wallet();
     element('help').onclick = () => {
-      this.panel('Cách chơi', 'Chạm tàu mở mắt để đưa vào bến. Tàu chỉ cần một cạnh giáp nước trống. Cồn đất chặn lối.\n\nBa tàu cùng loại sẽ rời bến. Dọn hết tàu để thắng. Bến đầy mà chưa đủ bộ thì thua.');
+      this.panel('Cách chơi', 'Chạm ghe mở mắt để đưa về bến. Ghe cần một cạnh giáp nước trống. Cồn đất chặn lối.\n\nBến có 5 chỗ. Ba ghe cùng loại sẽ rời bến, kể cả khi ghe cuối vừa lấp chỗ thứ 5. Dọn hết ghe để thắng. Bến đầy mà chưa đủ bộ thì thua.');
       this.action('Đã hiểu', 'lime', () => dialog.close());
     };
     element('profile').onclick = () => this.profileSummary();
     element('wallet').onclick = () => this.wallet();
     element('lives').onclick = () => this.lives();
-    window.setInterval(() => {
-      if (!document.hidden && element('app').dataset.screen === 'home') this.refreshWallet();
-    }, 15_000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && element('app').dataset.screen === 'home') this.refreshWallet();
     });
@@ -43,24 +45,12 @@ export class GameUI {
       element('play').focus();
       if (!this.captain.still) element('mascot').click();
     };
-    element('close').onclick = () => {
-      if (dialog.hasAttribute('data-journey') && this.finished) this.home();
-      else dialog.close();
-    };
-    dialog.oncancel = e => { if (this.finished) e.preventDefault(); };
-    this.soundIcon();
-    element('sound').hidden = false;
+    element('close').onclick = () => dialog.close();
     this.home();
   }
 
   get acceptingInput() {
     return !element('hud').hidden && !dialog.open && !this.finished;
-  }
-
-  private soundIcon() {
-    element('sound').setAttribute('aria-label', soundOn ? 'Tắt âm thanh' : 'Bật âm thanh');
-    element('sound-icon').setAttribute('d', soundOn ?
-      'M22 11q5 5 0 10M26 6q8 10 0 20' : 'M22 12l7 8m0-8-7 8');
   }
 
   private displayProfile() {
@@ -86,16 +76,19 @@ export class GameUI {
   private refreshWallet() {
     if (refillHearts(this.captain)) saveProfile(this.captain);
     const { hearts, nextHeartAt } = this.captain;
-    element('home-coins').textContent = new Intl.NumberFormat('vi-VN').format(this.coins);
+    const balance = new Intl.NumberFormat('vi-VN').format(this.coins);
+    for (const id of ['home-coins', 'play-coins']) element(id).textContent = balance;
+    element('play-wallet').setAttribute('aria-label', balance + ' Xu Bến');
     element('home-hearts').textContent = String(hearts);
-    element('heart-caption').textContent = hearts === HEART_MAX ? 'Đầy' :
-      Math.max(1, Math.ceil((nextHeartAt - Date.now()) / 60000)) + 'p';
+    const caption = element('heart-caption');
+    const nextCaption = heartCaption(hearts, nextHeartAt);
+    if (caption.textContent !== nextCaption) caption.textContent = nextCaption;
     element('wallet').setAttribute('aria-label', this.coins + ' Xu Bến');
     element('lives').setAttribute('aria-label', hearts + '/' + HEART_MAX + ' tim');
   }
 
   private wallet() {
-    this.panel('Xu Bến', 'Thắng một màn lần đầu nhận ' + COINS_PER_LEVEL +
+    this.panel('Xu Bến', 'Lần đầu thắng mỗi màn nhận ' + COINS_PER_LEVEL +
       ' Xu Bến. Xu được ghi vào hồ sơ, chưa có cửa hàng hay mua bằng tiền thật.');
     this.action('Đã hiểu', 'lime', () => dialog.close());
   }
@@ -257,8 +250,12 @@ export class GameUI {
     else this.action('Đã hiểu', 'lime', () => dialog.close());
   }
 
-  private settings() {
+  private settings(inPlay = false) {
     this.panel('Cài đặt');
+    dialog.dataset.settings = '';
+    const toggles = document.createElement('div');
+    toggles.className = 'settings-toggles';
+    element('actions').append(toggles);
     const option = (label: string, enabled: () => boolean, change: (event: MouseEvent) => void) => {
       const button = document.createElement('button');
       button.className = 'home-setting';
@@ -271,23 +268,44 @@ export class GameUI {
       };
       button.onclick = event => { change(event); update(); };
       button.append(label, value);
-      element('actions').append(button);
+      toggles.append(button);
       update();
     };
-    option('Âm thanh', () => soundOn, event => { toggleSound(event); this.soundIcon(); });
+    option('Âm thanh', () => soundOn, toggleSound);
+    if (hapticAvailable()) option('Rung', () => hapticOn, toggleHaptic);
     option('Giảm chuyển động trang chủ', () => this.captain.still, () => {
       this.captain.still = !this.captain.still;
-      element('mascot').classList.remove('happy');
+      element('mascot').classList.remove('sulking');
       this.persist();
     });
-    this.action('Xong', 'lime', () => dialog.close());
+    if (!inPlay) {
+      this.action('Xong', 'lime', () => dialog.close());
+      return;
+    }
+    this.action('Chơi tiếp', 'lime', () => dialog.close());
+    this.action('Chơi lại', 'gold', () => this.enter(this.level));
+    this.action('Chọn màn', '', () => this.picker());
+    this.action('Về bến', 'coral', () => this.home());
+  }
+
+  private leaveRound() {
+    this.finale.close();
+    window.clearInterval(this.walletTimer);
+    window.clearTimeout(this.noteTimer);
+    element('home-note').textContent = '';
+    this.round.reset();
+    element('hud').inert = false;
+    dialog.close();
   }
 
   private home() {
-    this.finished = false;
-    dialog.close();
+    this.leaveRound();
     this.clear();
+    selectMusic('harbour');
     element('app').dataset.screen = 'home';
+    this.walletTimer = window.setInterval(() => {
+      if (!document.hidden) this.refreshWallet();
+    }, 1000);
     element('harbour').hidden = false;
     element('home').hidden = false;
     element('hud').hidden = true;
@@ -298,14 +316,15 @@ export class GameUI {
   private enter(level: Level) {
     this.level = level;
     this.total = level.rows.join('').replace(/[.#]/g, '').length;
-    this.finished = false;
-    dialog.close();
+    this.leaveRound();
     element('app').dataset.screen = 'play';
     element('home').hidden = true;
     element('harbour').hidden = true;
     element('hud').hidden = false;
     element('level-name').textContent = 'Màn ' + level.id;
     this.start(level);
+    selectMusic('gameplay');
+    play('start');
   }
 
   update(state: State) {
@@ -323,7 +342,7 @@ export class GameUI {
   }
 
   private panel(title: string, description = '') {
-    delete dialog.dataset.result;
+    delete dialog.dataset.settings;
     delete dialog.dataset.profile;
     delete dialog.dataset.journey;
     element('title').textContent = title;
@@ -352,19 +371,32 @@ export class GameUI {
     actions.scrollTop = actions.scrollHeight;
   }
 
-  result(won: boolean) {
-    if (this.finished) return;
-    this.finished = true;
+  /** Chốt kết quả một lần ngay sau nước đi hợp lệ, trước khi chạy hoạt ảnh. */
+  finish(state: State) {
+    if (!this.round.commit(state, this.captain, this.level.id)) return;
+    element('hud').inert = true;
+    // Không đợi đếm xu xong mới lưu. HUD giữ nguyên số cũ cho đến khi chuyển cảnh.
+    if (!saveProfile(this.captain)) this.round.sessionOnly = true;
+  }
+
+  result() {
+    const outcome = this.round.outcome;
+    if (!outcome) return;
     const next = levels[levels.indexOf(this.level) + 1];
-    const reward = recordResult(this.captain, won, this.level.id);
-    this.persist();
-    this.panel(won ? 'Thông bến!' : 'Bến đã đầy!',
-      won ? `Đã ghép đủ ${this.total / 3} bộ ở màn ${this.level.id}.` + (reward ? ' +' + reward + ' Xu Bến.' : '') :
-        'Thử ưu tiên loại đã có hai tàu ở bến.');
-    dialog.dataset.result = won ? 'win' : 'loss';
-    if (won && next) this.action('Màn tiếp theo', 'lime', () => this.enter(next));
-    this.action('Chơi lại', won && next ? '' : 'lime', () => this.enter(this.level));
-    this.action('Chọn màn', 'gold', () => this.picker());
-    if (won && !next) this.action('Trang chủ', '', () => this.home());
+    this.refreshWallet();
+    this.finale.show(outcome, !!next, this.round.sessionOnly, {
+      home: () => {
+        if (outcome.won) this.level = next ?? levels.find(l => !this.completed.has(l.id)) ?? this.level;
+        this.home();
+      },
+      proceed: () => {
+        if (!outcome.won) this.enter(this.level);
+        else if (next) this.enter(next);
+        else {
+          this.home();
+          this.picker();
+        }
+      },
+    });
   }
 }

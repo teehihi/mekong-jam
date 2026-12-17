@@ -98,11 +98,20 @@ body:has(#app:is([data-screen=home],[data-screen=play]))::before {
   background: radial-gradient(ellipse, #014a53bd, #00768380 45%, transparent 70%);
   filter: blur(.8cqw);
 }
+/* Sóng loang phía dưới, không đè lên mạn khi ghe rướn mũi. */
+#mascot .wake {
+  position: absolute; pointer-events: none; inset: 76% 4% -5% 8%;
+  background:
+    radial-gradient(ellipse 44% 43% at 48% 51%, transparent 77%, #fff7bb4f 89%, transparent),
+    radial-gradient(ellipse 50% 48% at 50% 51%, transparent 84%, #edfffd69 93%, transparent);
+  mask-image: linear-gradient(110deg, transparent, black 15%, #0005 45%, black 84%, transparent);
+}
 #mascot .hull { transform-origin: 50% 83%; }
 #hero { filter: drop-shadow(0 .9cqw .45cqw #05697544); }
-#mascot .smile { opacity: 0; }
-#mascot.happy .eyes { opacity: 0; }
-#mascot.happy .smile { opacity: 1; }
+#mascot .shut-glass { transform: translateY(0); transform-origin: 441px 190px; }
+#mascot :is(.sulk-glass, .pout-mouth, .pout-puff) { visibility: hidden; }
+#mascot:is(.sulking, :active) .shut-glass { visibility: hidden; }
+#mascot:is(.sulking, :active) :is(.sulk-glass, .pout-mouth, .pout-puff) { visibility: visible; }
 .droplets i {
   position: absolute; width: 2.3cqw; height: 3.5cqw; left: 14%; top: 76%; opacity: 0;
   background: linear-gradient(105deg, white, #c1fff9 54%, #36dae1);
@@ -163,19 +172,6 @@ body:has(#app:is([data-screen=home],[data-screen=play]))::before {
 #app[data-screen=home] #help { left: 3.5cqw; }
 #app[data-screen=home] #sound { right: 3.5cqw; }
 #app[data-screen=home] #sound svg { height: 57%; width: 57%; }
-#badge { display: none; }
-#modal[data-result] #badge {
-  display: block; margin: -.8cqw auto 2cqw; width: 42cqw; height: 17cqw;
-  background: url('/assets/boats/banana.webp') center center/auto 98% no-repeat,
-    url('/assets/boats/watermelon.webp') left 11% bottom 14%/auto 78% no-repeat,
-    url('/assets/boats/dragonfruit.webp') right 11% bottom 14%/auto 78% no-repeat;
-  filter: drop-shadow(0 .75cqw .45cqw #6e3c1f44);
-}
-#modal[data-result=loss] #badge { display: none; }
-#modal[data-result=loss] h2 { color: #ae3f2a; }
-#modal[data-result=win] h2 { color: #238323; }
-#modal[data-result] #description { margin-top: -.75cqw; }
-#modal[data-result] { padding-block: 5cqw; }
 #actions .level-entry { min-height: max(44px,12.5cqw); }
 #actions .level-entry:focus-visible { outline-color: #0d5366; }
 dialog::backdrop { background: #00365199; backdrop-filter: blur(2px); }
@@ -186,13 +182,11 @@ dialog::backdrop { background: #00365199; backdrop-filter: blur(2px); }
   @keyframes opening-logo-in { from { opacity: 0; scale: .98; } to { opacity: 1; scale: 1; } }
   #home { animation: emerge .38s ease-out both; }
   #mascot .hull { animation: float-boat 3.4s ease-in-out infinite; }
-  #mascot .eyes { transform-origin: 415px 226px; animation: look 7.4s ease-in-out infinite; }
-  #mascot .wake { transform-origin: center 87%; animation: tide 3.4s ease-in-out infinite; }
-  #mascot .foam { animation: foam 3.4s ease-in-out infinite; }
+  #mascot .eyes { transform-origin: 441px 228px; }
+  #mascot .wake { transform-origin: center; animation: tide 3.4s ease-in-out infinite; }
   #mascot .reflection { animation: reflected 3.4s ease-in-out infinite; }
-  #mascot.happy .hull { animation: greeting .8s ease-out both; }
-  #mascot.happy .droplets i { animation: spray .6s ease-out .17s; }
-  #mascot.happy .droplets i:nth-child(even) { animation-delay: .23s; }
+  #mascot.sulking .hull { animation: pout .95s ease-out both; }
+  #mascot.sulking .pout-puff { transform-origin: 564px 222px; animation: huff .88s ease-out both; }
   .sky { animation: river-flight 15s linear infinite; }
   .sun-flecks i { animation-name: fleck; animation-duration: 3.7s; animation-iteration-count: infinite; }
   #play { animation: first-call .45s cubic-bezier(.2,.9,.4,1.2) both; }
@@ -209,20 +203,15 @@ dialog::backdrop { background: #00365199; backdrop-filter: blur(2px); }
     48% { transform: scale(1.1, 1.12); opacity: .98; }
   }
   @keyframes reflected { 0%, 100% { opacity: 1; } 48% { opacity: .7; } }
-  @keyframes foam { 0%, 100% { transform: translateY(.4cqw); } 48% { transform: translate(.6cqw,-.6cqw); } }
-  @keyframes look {
-    0%, 13%, 38%, 52%, 90%, 100% { transform: translate(0,0); }
-    16%, 28% { transform: translate(-11px,1px); }
-    30%, 77% { transform: translate(0,0) scaleY(1); }
-    31%, 78% { transform: translate(0,4px) scaleY(.06); }
-    32.4%, 79.4% { transform: translate(0,0) scaleY(1); }
-    56%, 67% { transform: translate(9px,5px); }
-  }
-  @keyframes greeting {
+  @keyframes pout {
     0%, 100% { transform: rotate(-1deg); }
-    15% { transform: translateY(.9cqw) rotate(2deg); }
-    44% { transform: translateY(-3.5cqw) rotate(-4deg); }
-    78% { transform: translateY(.45cqw) rotate(1deg); }
+    19% { transform: translate(-.65cqw, .42cqw) rotate(-2deg); }
+    39%, 77% { transform: translate(-.25cqw, .18cqw) rotate(-1.6deg); }
+  }
+  @keyframes huff {
+    0% { opacity: 0; transform: scale(.55); }
+    20%, 56% { opacity: .94; transform: scale(.94); }
+    100% { opacity: 0; transform: translate(13px, -9px) scale(1.12); }
   }
   @keyframes spray {
     0% { transform: translate(0,0); opacity: 0; }
@@ -245,8 +234,6 @@ dialog::backdrop { background: #00365199; backdrop-filter: blur(2px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sun-flecks { display: none; }
-  #mascot:active .eyes { opacity: 0; }
-  #mascot:active .smile { opacity: 1; }
 }
 @media (max-height: 620px) {
   #harbour .logo { width: 70%; top: 24%; }

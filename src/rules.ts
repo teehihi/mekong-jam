@@ -1,5 +1,6 @@
 /** Luật thuần TypeScript. Game, kiểm thử và solver gọi chung các hàm này. */
-export const FRUITS = { B: 'banana', W: 'watermelon', D: 'dragonfruit', O: 'orange' } as const;
+export const DOCK_CAPACITY = 5;
+export const FRUITS = { B: 'banana', W: 'watermelon', D: 'dragonfruit', M: 'mangosteen' } as const;
 export type Fruit = keyof typeof FRUITS;
 export type Cell = readonly [row: number, col: number];
 export type Barrier = readonly [Cell, Cell];
@@ -55,16 +56,16 @@ export function validateLevel(level: Level): void {
       typeof level.name !== 'string' || !level.name.trim() || typeof level.hint !== 'string') {
     error('Cần ID nguyên dương, tên và lời gợi ý');
   }
-  if (!Number.isInteger(level.dockCapacity) || level.dockCapacity < 3 || level.dockCapacity > 7) {
-    error('Sức chứa bến phải từ 3 đến 7');
+  if (level.dockCapacity !== DOCK_CAPACITY) {
+    error(`Bến phải có đúng ${DOCK_CAPACITY} chỗ`);
   }
   if (!Array.isArray(level.rows) || !level.rows.length || level.rows.length > 8 ||
       typeof level.rows[0] !== 'string' || !width(level) || width(level) > 7) {
     error('Lưới phải có 1–8 hàng và 1–7 cột');
   }
-  const counts: Record<Fruit, number> = { B: 0, W: 0, D: 0, O: 0 };
+  const counts: Record<Fruit, number> = { B: 0, W: 0, D: 0, M: 0 };
   for (const row of level.rows) {
-    if (typeof row !== 'string' || row.length !== width(level) || /[^.#BWDO]/u.test(row)) {
+    if (typeof row !== 'string' || row.length !== width(level) || /[^.#BWDM]/u.test(row)) {
       error('Ký tự lạ hoặc lưới không chữ nhật');
     }
     for (const ch of row) if (ch in FRUITS) counts[ch as Fruit]++;

@@ -2,14 +2,14 @@
   "id": 5,
   "district": "orchard",
   "name": "Kẹt bến Mekong",
-  "hint": "Tìm tàu thứ ba trước khi gom đôi.",
-  "dockCapacity": 7,
+  "hint": "Giữ chỗ thứ năm cho ghe ghép đủ bộ ba.",
+  "dockCapacity": 5,
   "rows": [
-    "##DWD##",
-    "#BOWBO#",
-    "#DB#OW#",
-    "WOW##BD",
-    "DBO#BWO",
+    "##DBD##",
+    "#BMWWM#",
+    "#DB#MW#",
+    "WMW##BD",
+    "DBM#BWM",
     "#D....#",
     "##.####"
   ]

@@ -18,7 +18,7 @@ test('Vite tự nạp thêm một JSON trong bản sao, màn mới có thể ch�
   const files = readdirSync('levels').filter(file => file.endsWith('.json'));
   const current = files.map(file => JSON.parse(readFileSync(join('levels', file), 'utf8')));
   const id = Math.max(...current.map(l => l.id)) + 1;
-  const extra = { id, name: 'Chợ chiều', hint: '', dockCapacity: 7, rows: ['.BWB.', '.WBW.', '.....'] };
+  const extra = { id, name: 'Chợ chiều', hint: '', dockCapacity: 5, rows: ['.BWB.', '.WBW.', '.....'] };
   writeFileSync(join(root, 'levels', String(id).padStart(2, '0') + '.json'), JSON.stringify(extra), { flag: 'wx' });
   const bundle = await build({
     root, configFile: false, publicDir: false, logLevel: 'silent',

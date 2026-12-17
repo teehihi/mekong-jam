@@ -2,14 +2,14 @@
   "id": 4,
   "district": "orchard",
   "name": "Luồng hẹp",
-  "hint": "Chọn tàu mở mắt ở hai bên cồn.",
-  "dockCapacity": 7,
+  "hint": "Để ý hai lối ra ở hai bên cồn.",
+  "dockCapacity": 5,
   "rows": [
     "##WDBW#",
-    "#DBOWD#",
-    "#OD##BW",
-    "#WBD#DB",
-    "#.OW#B.",
+    "#BBMWD#",
+    "#MD##BW",
+    "#WBD#DD",
+    "#.MW#B.",
     "#...#..",
     "#......"
   ]

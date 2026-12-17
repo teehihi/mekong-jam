@@ -13,7 +13,7 @@ function dataURL(path) {
 }
 
 const art = {};
-for (const folder of ['boats', 'map', 'props', 'sfx']) {
+for (const folder of ['boats', 'map', 'props', 'sfx', 'music']) {
   const base = join(root, 'assets', folder);
   for (const file of readdirSync(base, { recursive: true })) {
     if (extname(file) in mime) art[folder + '/' + file.replaceAll('\\', '/')] = dataURL(join(base, file));

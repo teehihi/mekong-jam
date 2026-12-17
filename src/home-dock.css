@@ -103,7 +103,7 @@
 #home-dock button:focus-visible { outline-offset: -1cqw; border-radius: 2cqw; }
 #home-dock button:active svg { transform: translateY(.5cqw); }
 #harbour.still, #harbour.still * { animation: none !important; }
-#harbour.still #mascot .smile { opacity: 0; }
+#harbour.still #mascot .shut-glass { transform: translateY(0); }
 #harbour.still #mascot .eyes { opacity: 1; }
 
 /* Dùng lại khung hội thoại của trò chơi. */

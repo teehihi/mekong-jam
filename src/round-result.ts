@@ -1,0 +1,31 @@
+import { recordResult, type HomeProfile } from './home-profile.ts';
+import { DOCK_CAPACITY, type State } from './rules.ts';
+
+export interface Outcome {
+  readonly level: number;
+  readonly won: boolean;
+  readonly reward: number;
+}
+
+/** Một lần chốt cho mỗi lượt. Không có bộ đếm hay callback hình ảnh nào được sửa số dư. */
+export class RoundResult {
+  private receipt?: Outcome;
+  sessionOnly = false;
+
+  get outcome() { return this.receipt; }
+
+  commit(state: State, profile: HomeProfile, level: number) {
+    if (this.receipt || state.status === 'playing') return false;
+    const won = state.status === 'won';
+    if (won && (state.dock.length > 0 || Object.keys(state.boats).length > 0)) return false;
+    if (!won && state.dock.length !== DOCK_CAPACITY) return false;
+    const reward = recordResult(profile, won, level);
+    this.receipt = { won, reward, level };
+    return true;
+  }
+
+  reset() {
+    this.receipt = undefined;
+    this.sessionOnly = false;
+  }
+}

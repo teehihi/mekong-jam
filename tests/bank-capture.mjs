@@ -14,9 +14,9 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(pathToFileURL(process.cwd()+'/offline/Mekong-Jam-Play.html').href);
     await page.locator('#choose').tap();
-    await page.locator('.level-entry').filter({hasText:/^5 ·/}).tap();
+    await page.getByRole('button',{name:/^Màn 5 ·/}).tap();
     await page.locator('#level-name').filter({hasText:'Màn 5'}).waitFor();
-    const canvas = page.locator('canvas');
+    const canvas = page.locator('#game canvas');
     const bounds = await canvas.boundingBox();
     const tapBoat = async index => {
       const p=point(level,index);
@@ -24,12 +24,13 @@ try {
     };
     for (const [n,index] of [30,23].entries()) {
       await tapBoat(index);
-      await page.locator('#dock-count').filter({hasText:'Bến '+(n+1)+'/7'}).waitFor();
+      await page.locator('#dock-count').filter({hasText:'Bến '+(n+1)+'/5'}).waitFor();
     }
     await page.waitForTimeout(1050);
     if (viewport.width===390) await page.screenshot({path:'tests/output/Mekong-Jam-Cho-Noi-Man-5.png'});
-    await page.locator('#retry').tap();
-    await page.locator('#dock-count').filter({hasText:'Bến 0/7'}).waitFor();
+    await page.locator('#play-settings').tap();
+    await page.getByRole('button', { name: 'Chơi lại', exact: true }).tap();
+    await page.locator('#dock-count').filter({hasText:'Bến 0/5'}).waitFor();
     assert.deepEqual(errors, []);
     console.log('Offline screenshot, two taps and retry OK at', viewport.width, viewport.height);
     await page.close();

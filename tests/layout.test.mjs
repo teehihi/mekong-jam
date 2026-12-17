@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { GAME_H, GAME_W, dockPoint, grid, hitCell, landMask, point } from '../src/layout.ts';
+import { DOCK, GAME_H, GAME_W, PIER_POSTS, dockPoint, grid, hitCell, landMask, point } from '../src/layout.ts';
 
 test('Tọa độ chạm và vị trí vẽ cùng dùng một lưới', () => {
   for (const file of readdirSync('levels').filter(name => name.endsWith('.json'))) {
@@ -21,8 +21,10 @@ test('Tọa độ chạm và vị trí vẽ cùng dùng một lưới', () => {
   }
 });
 
-test('Bảy chỗ đậu theo thứ tự trái qua phải và nằm trong khung hình', () => {
-  for (let slot = 0; slot < 7; slot++) {
+test('Năm chỗ đậu theo thứ tự trái qua phải và nằm trong khung hình', () => {
+  assert.equal(DOCK.slots, 5);
+  assert.equal(PIER_POSTS.length, DOCK.slots + 1);
+  for (let slot = 0; slot < DOCK.slots; slot++) {
     const { x, y } = dockPoint(slot);
     assert.ok(x > 0 && x < GAME_W && y > 0 && y < GAME_H);
     if (slot) assert.ok(x - dockPoint(slot - 1).x >= 80);

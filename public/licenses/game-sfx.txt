@@ -1,5 +1,6 @@
-Mekong Jam · Sound credits for Bình Minh v8
-All sources below are CC0 1.0 Universal
+Mekong Jam · Sound credits
+
+Eight sound effects from CC0 1.0 Universal sources
 https://creativecommons.org/publicdomain/zero/1.0/
 
 Peludo · Water Splash and sand footsteps
@@ -26,3 +27,16 @@ jingles_STEEL05.ogg → lost.mp3
 All samples were cut, filtered, resampled, faded, levelled and encoded to
 44.1 kHz mono 112 kbps MP3. The dock and match cues combine two sources.
 Playback is local. Original source tracks and unedited archives are excluded.
+
+Original victory music and effects
+
+festival.mp3 was synthesized for Mekong Jam with scripts/festival.mjs.
+The boat entrance, nine letter pops, brass and percussion, fireworks,
+praise, coin ticks and payout share one 3.76 s mono mix. No imported
+samples are used in this mix.
+
+Music and start cue supplied for Mekong Jam by Thiên
+
+music/harbour.mp3, music/gameplay.mp3 and sfx/startingSound.mp3 were
+converted to MP3 for the game. The CC0 notices above do not apply to
+these recordings or to festival.mp3.

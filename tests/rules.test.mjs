@@ -7,7 +7,7 @@ import { solve } from '../src/solver.ts';
 const levels = readdirSync('levels').filter(f => f.endsWith('.json'))
   .map(f => JSON.parse(readFileSync('levels/' + f, 'utf8')));
 const find = id => levels.find(level => level.id === id);
-const sample = (rows, barriers = []) => ({ id: 42, name: 'Test', hint: '', rows, dockCapacity: 7, barriers });
+const sample = (rows, barriers = []) => ({ id: 42, name: 'Test', hint: '', rows, dockCapacity: 5, barriers });
 
 function replay(level, moves) {
   let state = start(level);
@@ -67,19 +67,19 @@ test('Ba tàu không sát nhau vẫn ghép, giữ thứ tự các tàu còn lạ
 });
 
 for (const [id, prefix, rescue, fail] of [
-  [4, [22, 15, 8, 9, 2, 3], 31, 33],
-  [5, [30, 23, 16, 9, 2, 3], 33, 36]
+  [4, [22, 15, 8, 9], 23, 2],
+  [5, [30, 23, 16, 9], 22, 2]
 ]) {
-  test('Màn ' + id + ' · cùng 6 ô đã lấp, lượt thứ 7 có thể cứu bến hoặc thua', () => {
+  test('Màn ' + id + ' · cùng 4 ô đã lấp, lượt thứ 5 có thể cứu bến hoặc thua', () => {
     const level = find(id);
     const before = replay(level, prefix);
-    assert.equal(before.dock.length, 6);
+    assert.equal(before.dock.length, 4);
     const saved = collect(level, before, rescue);
     const lost = collect(level, before, fail);
     assert.equal(saved.next.status, 'playing');
-    assert.equal(saved.next.dock.length, 4);
+    assert.equal(saved.next.dock.length, 2);
     assert.equal(saved.removed.length, 3);
-    assert.equal(lost.next.dock.length, 7);
+    assert.equal(lost.next.dock.length, 5);
     assert.equal(lost.next.status, 'lost');
     assert.equal(collect(level, lost.next, rescue).reason, 'finished');
     assert.deepEqual(start(level).dock, []);
@@ -88,7 +88,7 @@ for (const [id, prefix, rescue, fail] of [
 
 test('Màn 5 · chọn sai thứ tự có thể mất mọi cơ hội ghép dù còn một chỗ', () => {
   const level = find(5);
-  const state = replay(level, [30, 23, 16, 15, 33, 36]);
+  const state = replay(level, [30, 32, 33, 36]);
   const moves = choices(level, state);
   assert.ok(moves.length > 1);
   assert.ok(moves.every(i => collect(level, state, i).next.status === 'lost'));
@@ -97,7 +97,7 @@ test('Màn 5 · chọn sai thứ tự có thể mất mọi cơ hội ghép dù 
 test('Từ chối dữ liệu hỏng ngay lúc đọc', () => {
   const valid = sample(['BBB', '...']);
   for (const patch of [
-    { id: 0 }, { dockCapacity: 8 }, { dockCapacity: 2 }, { rows: [] }, { rows: ['...'] },
+    { id: 0 }, { dockCapacity: 7 }, { dockCapacity: 4 }, { rows: [] }, { rows: ['...'] },
     { rows: ['BB.'] }, { rows: ['BBB?'] }, { rows: ['BBB', '..'] }, { rows: ['BBB.....'] },
     { barriers: [[[0, 0], [1, 1]]] }, { barriers: [[[0, 1], [0, 3]]] },
     { barriers: [[[0, 1], [1, 1]], [[1, 1], [0, 1]]] }, { barriers: [[null]] },
@@ -109,7 +109,7 @@ test('Solver phân biệt vô nghiệm và dừng vì quá giới hạn', () => 
   const impossible = sample(['BBB']);
   assert.deepEqual(solve(impossible), { path: null, visited: 1, capped: false });
   assert.deepEqual(solve(find(1), 1), { path: null, visited: 1, capped: true });
-  const tight = { ...sample(['.BWBWBW']), dockCapacity: 3 };
+  const tight = sample(['.BWDBWD', '######D', '###..BW'], [[[2,4],[2,5]]]);
   assert.equal(solve(tight).path, null);
 });
 

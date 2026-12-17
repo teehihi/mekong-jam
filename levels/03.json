@@ -2,13 +2,13 @@
   "id": 3,
   "district": "orchard",
   "name": "Phiên chợ sáng",
-  "hint": "Gom bộ ba trước khi hết 7 chỗ.",
-  "dockCapacity": 7,
+  "hint": "Có hai bộ chuối. Hãy tìm bộ mở được nhiều lối nhất.",
+  "dockCapacity": 5,
   "rows": [
-    "#DBWB#",
-    "#BO#DW",
-    "DO.#WO",
-    "...#..",
+    "#DBWD#",
+    "#BB#MW",
+    "DBM#WM",
+    "B..#B.",
     "......"
   ]
 }

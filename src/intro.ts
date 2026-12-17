@@ -56,26 +56,28 @@ export function progress(value: number) {
 
 export async function artReady() {
   // Ảnh bản đồ cũng phải giải mã xong trước khi người chơi thấy trang chủ.
-  await Promise.all([decode('hero'), decode('dawn'), decode('journey-atlas'), decode('loading-art').catch(() => {})]);
+  await Promise.all([decode('hero'), decode('brand-art'), decode('dawn'), decode('journey-atlas'), decode('loading-art').catch(() => {})]);
   // Nếu tải từ bộ nhớ đệm, giữ tranh một nhịp ngắn; không giả tiến độ.
   const rest = (reduced.matches ? 0 : 850) - (performance.now() - loadingStartedAt);
   if (rest > 0) await new Promise(resolve => window.setTimeout(resolve, rest));
   progress(1);
   get('loading').hidden = true;
   const mascot = get('mascot');
-  const smile = () => {
-    if (!reduced.matches) mascot.classList.add('happy');
-  };
-  mascot.addEventListener('click', smile);
-  mascot.addEventListener('animationend', event => {
-    if (event.animationName === 'greeting') mascot.classList.remove('happy');
+  let sulkTimer = 0;
+  mascot.addEventListener('click', () => {
+    mascot.classList.add('sulking');
+    window.clearTimeout(sulkTimer);
+    sulkTimer = window.setTimeout(() => mascot.classList.remove('sulking'), 950);
   });
-  mascot.addEventListener('blur', () => mascot.classList.remove('happy'));
+  mascot.addEventListener('blur', () => {
+    window.clearTimeout(sulkTimer);
+    mascot.classList.remove('sulking');
+  });
 }
 
 export function showProblem() {
   app.dataset.screen = 'error';
-  for (const id of ['opening', 'loading', 'harbour', 'hud', 'sound']) get(id).hidden = true;
+  for (const id of ['opening', 'loading', 'harbour', 'hud']) get(id).hidden = true;
   get('problem').hidden = false;
   get('reload').onclick = () => location.reload();
 }

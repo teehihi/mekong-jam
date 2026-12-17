@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { drawDetails, loadArt } from './assets.ts';
-import { matchHaptic, play, preloadAudio, resetSounds } from './audio.ts';
+import { duckMusic, matchHaptic, play, preloadAudio, resetSounds } from './audio.ts';
 import { hitCell } from './layout.ts';
 import { canCollect, collect, start, type Level, type Move, type State } from './rules.ts';
 import { driftAt, matchPose, planBerth, type BerthPlan } from './berths.ts';
@@ -73,6 +73,7 @@ export class RiverScene extends Phaser.Scene {
 
   private resetView() {
     this.resultAt = Infinity;
+    this.cameras.main.setZoom(1);
     resetSounds();
     this.tweens.killAll();
     // destroy() tự xóa đối tượng khỏi danh sách, nên duyệt trên bản sao.
@@ -100,6 +101,7 @@ export class RiverScene extends Phaser.Scene {
     }
     this.refresh();
     this.ui.update(this.state);
+    this.game.loop.wake();
   }
 
   private refresh() {
@@ -127,6 +129,7 @@ export class RiverScene extends Phaser.Scene {
     }
     // Chốt lượt ngay tại lúc chạm. Chạm lại ô này sẽ không còn tàu.
     this.state = move.next;
+    if (move.next.status !== 'playing') this.ui.finish(move.next);
     this.onWater.delete(index);
     this.refresh();
     play('tap');
@@ -244,11 +247,19 @@ export class RiverScene extends Phaser.Scene {
       const warn = occupied === this.level.dockCapacity - 1 && !this.slide && !this.flights.length;
       this.fx.draw(this.clockMs, warn ? occupied : null);
     }
-    if (this.clockMs >= this.resultAt) {
-      this.resultAt = Infinity;
-      const won = this.state.status === 'won';
-      play(won ? 'won' : 'lost');
-      this.ui.result(won);
+    if (this.resultAt < Infinity) {
+      const remaining = Math.max(0, this.resultAt - this.clockMs);
+      const progress = Math.max(0, 1 - remaining / TIMING.result);
+      duckMusic(progress);
+      if (!this.reduceMotion && this.state.status === 'won') {
+        this.cameras.main.setZoom(1 + .018 * Math.sin(progress * Math.PI));
+      }
+      if (remaining === 0 && !this.flights.length && !this.clearing && !this.slide) {
+        this.resultAt = Infinity;
+        // Giữ nguyên khung sông sau màn kết quả. DOM và Web Audio có đồng hồ riêng.
+        this.game.loop.sleep();
+        this.ui.result();
+      }
     }
   }
 }

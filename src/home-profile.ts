@@ -28,6 +28,12 @@ export function displayName(raw: string) {
 const count = (n: unknown, fallback: number) =>
   typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : fallback;
 
+export function heartCaption(hearts: number, nextHeartAt: number, now = Date.now()) {
+  if (hearts >= HEART_MAX) return 'Đầy';
+  const seconds = Math.max(0, Math.ceil((nextHeartAt - now) / 1000));
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+
 export function refillHearts(profile: HomeProfile, now = Date.now()) {
   if (profile.hearts >= HEART_MAX || !profile.nextHeartAt || now < profile.nextHeartAt) return false;
   const gained = 1 + Math.floor((now - profile.nextHeartAt) / HEART_INTERVAL);

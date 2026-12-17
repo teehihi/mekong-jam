@@ -22,6 +22,7 @@
     </style>
   </head>
   <body>
+    <audio id="background-music" preload="none" loop hidden></audio>
     <main id="app" data-screen="credit" aria-label="Mekong Jam">
       <div id="game"></div>
       <img id="journey-atlas" src="./assets/ui/journey-toy-river.webp" width="888" height="1332" alt="" hidden>
@@ -37,7 +38,7 @@
       </section>
       <section id="loading" aria-label="Đang tải Mekong Jam" hidden>
         <img class="loading-art" id="loading-art" src="./assets/background/lotus-crossing.webp" alt="" fetchpriority="high" width="950" height="1352">
-        <img class="loading-logo" src="./assets/ui/sunrise.webp" alt="Mekong Jam" width="900" height="542">
+        <img id="brand-art" class="loading-logo" src="./assets/ui/sunrise.webp" alt="Mekong Jam" width="900" height="530">
         <div class="loading-meter">
           <p>Đang mở chợ… <span id="load-percent" aria-hidden="true">0%</span></p>
           <div class="track" role="progressbar" aria-label="Tải game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -61,7 +62,7 @@
               <span id="home-coins">0</span>
             </button>
             <button id="lives" class="harbour-counter" aria-haspopup="dialog" aria-label="Tim">
-              <span class="heart-values"><b id="home-hearts">5</b><small id="heart-caption">Đầy</small></span>
+              <b id="home-hearts">5</b><small id="heart-caption">Đầy</small>
             </button>
             <button id="home-settings" class="circle" aria-haspopup="dialog" aria-label="Cài đặt">
               <svg viewBox="0 0 36 36" aria-hidden="true">
@@ -74,39 +75,59 @@
           <button id="mascot" aria-label="Chào tàu Chuối">
             <span class="reflection"></span>
             <span class="curious-fish" aria-hidden="true"><i></i></span><span class="fish-ring" aria-hidden="true"></span>
-            <svg class="wake" viewBox="0 0 768 512" aria-hidden="true">
-              <g fill="none" stroke-linecap="round">
-                <ellipse cx="407" cy="463" rx="318" ry="38" stroke="#b3ffff" stroke-width="4" stroke-dasharray="226 102 158 16 49 190"/>
-                <ellipse cx="401" cy="458" rx="257" ry="39" stroke="#fffde1" stroke-width="6" stroke-dasharray="145 69 124 140 222 40"/>
-                <ellipse cx="408" cy="450" rx="327" ry="68" stroke="#fffbd2" stroke-width="3" stroke-dasharray="98 560 84 72"/>
-              </g>
-            </svg>
+            <span class="wake" aria-hidden="true"></span>
             <span class="hull">
               <img id="hero" src="./assets/ui/bo.webp" alt="">
               <svg class="face" viewBox="0 0 768 512" aria-hidden="true">
                 <defs>
-                  <radialGradient id="ink" cx="55%" cy="34%" r="70%">
-                    <stop stop-color="#061d2c"/><stop offset=".7" stop-color="#0a2439"/><stop offset="1" stop-color="#175b80"/>
+                  <path id="windshield" d="M327 179 511 177Q534 177 543 194Q559 222 563 248Q564 260 550 263L291 272Q267 272 268 257Q273 202 307 184Q315 180 327 179Z"/>
+                  <clipPath id="windshield-clip"><use href="#windshield"/></clipPath>
+                  <radialGradient id="eye-gloss" cx="35%" cy="30%" r="74%">
+                    <stop stop-color="#3a8790"/><stop offset=".68" stop-color="#192e38"/><stop offset="1" stop-color="#181c24"/>
                   </radialGradient>
+                  <linearGradient id="face-cream" x2="0" y2="100%">
+                    <stop stop-color="#fff9ec"/><stop offset="1" stop-color="#f3e2c7"/>
+                  </linearGradient>
+                  <linearGradient id="pout-yellow" x1="0" y1="0" x2="100%" y2="23%">
+                    <stop stop-color="#ffc329"/><stop offset=".57" stop-color="#ffca24"/>
+                    <stop offset=".69" stop-color="#ffdf33"/><stop offset="1" stop-color="#eda60b"/>
+                  </linearGradient>
+                  <filter id="pout-edge" x="-15%" width="130%" y="-35%" height="170%">
+                    <feGaussianBlur stdDeviation="2.4"/>
+                  </filter>
                   <g id="pupil">
-                    <ellipse rx="21" ry="29" fill="#087386" opacity=".48" cy="2"/>
-                    <ellipse rx="19" ry="27" fill="url(#ink)"/>
-                    <ellipse cx="-6" cy="-11" rx="7" ry="8" fill="#fff"/>
-                    <circle cx="7" cy="11" r="3.5" fill="#99faff"/>
+                    <ellipse rx="27" ry="31" fill="url(#eye-gloss)" stroke="#294658" stroke-width="1.5"/>
+                    <ellipse cx="-8.5" cy="-10" rx="8" ry="6" fill="#fffaf0"/>
+                    <ellipse cx="10" cy="10" rx="2.5" ry="2" fill="#a6d0cb" opacity=".55"/>
                   </g>
                 </defs>
-                <g class="eyes">
-                  <use href="#pupil" x="361" y="227"/><use href="#pupil" x="474" y="225"/>
+                <path d="M362 144Q357 144 353 150L347 159Q344 165 352 165H450Q458 165 455 159L449 150Q445 144 440 144Z" fill="#b87935"/>
+                <path d="M363 147H439Q442 147 444 151L450 160H353L358 151Q360 147 363 147Z" fill="#0c7b83"/>
+                <path d="M364 149H413L398 154H359Z" fill="#8ef1de"/>
+                <use href="#windshield" fill="url(#face-cream)"/>
+                <g clip-path="url(#windshield-clip)">
+                  <g class="eyes"><use href="#pupil" x="407" y="231"/><use href="#pupil" x="475" y="227"/></g>
+                  <g class="shut-glass">
+                    <path d="M188 70H620V207C550 182 484 169 447 201Q441 208 435 202C403 174 338 191 188 217Z" fill="#f2b731"/>
+                    <path d="M188 217C338 191 403 174 435 202Q441 208 447 201C484 169 550 182 620 207" fill="none" stroke="#9b641d" stroke-opacity=".35" stroke-width="1.7"/>
+                  </g>
+                  <g class="sulk-glass">
+                    <path d="M260 169H570V203Q546 194 530 202C507 212 488 233 455 235Q446 235 443 223Q438 234 428 235C390 231 361 206 338 207Q307 209 260 221Z" fill="#f9c332"/>
+                    <path d="M338 207C361 206 390 231 428 235Q438 234 443 223Q446 235 455 235C488 233 507 212 530 202Q546 194 570 203" fill="none" stroke="#9f5921" stroke-opacity=".72" stroke-width="2.5"/>
+                    <path d="m348 254 6-7m3 8 7-8m3 7 6-7m146 2 6-7m2 7 6-7m2 6 6-7" fill="none" stroke="#f27f57" stroke-width="3.4" stroke-linecap="round" opacity=".84"/>
+                  </g>
                 </g>
-                <path class="smile" d="M339 236Q361 202 383 235M452 233Q474 200 496 232"
-                  fill="none" stroke="#092c42" stroke-linecap="round" stroke-width="12"/>
+                <g class="pout-mouth">
+                  <path d="M418 368Q423 358 439 360Q470 372 495 361Q512 354 528 357Q532 369 520 381Q504 394 484 410L460 413Q437 409 429 394Z" fill="url(#pout-yellow)" filter="url(#pout-edge)"/>
+                  <path d="M449 392Q469 369 491 378Q503 381 507 393" fill="none" stroke="#ffe887" stroke-width="10" stroke-linecap="round" opacity=".74"/>
+                  <path d="M449 390Q469 368 490 376Q502 379 507 391" fill="none" stroke="#8e340c" stroke-width="6" stroke-linecap="round"/>
+                </g>
+                <g class="pout-puff">
+                  <path d="M563 223Q579 211 586 200Q576 190 584 182Q590 177 598 180Q607 170 616 175Q624 179 623 187Q634 188 634 197Q633 208 617 209Q608 218 597 213Q583 218 563 223Z" fill="#fffcf0" stroke="#6e9fa4" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M583 216Q599 208 605 202" fill="none" stroke="#bedadd" stroke-width="4" stroke-linecap="round"/>
+                </g>
               </svg>
             </span>
-            <svg class="foam" viewBox="0 0 768 512" aria-hidden="true">
-              <path fill="#44e7ec" d="M136 411Q209 455 280 452Q356 464 462 490Q537 488 607 411Q633 423 664 397Q617 467 541 490Q441 536 136 411"/>
-              <path fill="#faffea" d="M125 395Q166 422 206 419Q188 422 179 425C235 443 300 453 337 457Q261 458 163 430L174 425Q146 416 125 395M550 470Q588 449 604 413Q621 420 640 408Q627 429 612 426Q595 455 550 470M372 474Q440 501 490 489Q461 511 372 474"/>
-              <g fill="#edffff"><circle cx="119" cy="385" r="6"/><circle cx="146" cy="380" r="3"/><circle cx="660" cy="380" r="7"/><circle cx="637" cy="392" r="4"/></g>
-            </svg>
             <span class="droplets"><i></i><i></i><i></i><i></i></span>
           </button>
           <div class="play-actions">
@@ -182,34 +203,133 @@
         <button id="reload" class="action lime">Tải lại</button>
       </div>
       <section id="hud" hidden>
-        <nav aria-label="Điều khiển">
-          <button id="home-button" class="circle" aria-label="Trang chủ">
-            <svg viewBox="0 0 32 32"><path d="M3 15 16 3l13 12h-4v13h-6v-8h-6v8H7V15Z"/></svg>
+        <nav class="play-hud" aria-label="Điều khiển">
+          <button id="play-wallet" class="harbour-counter" aria-haspopup="dialog" aria-label="Xu Bến">
+            <span id="play-coins">0</span>
           </button>
-          <button id="level" class="gold" aria-label="Chọn màn">
-            <svg viewBox="0 0 32 32"><rect x="3" y="3" width="11" height="11" rx="2"/><rect x="18" y="3" width="11" height="11" rx="2"/><rect x="3" y="18" width="11" height="11" rx="2"/><rect x="18" y="18" width="11" height="11" rx="2"/></svg>
-            <span id="level-name"></span>
-          </button>
-          <button id="retry" class="circle coral" aria-label="Chơi lại">
-            <svg viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" d="M6 14a10.5 10.5 0 1 1 1.5 8"/><path d="M2 4v13h13Z"/></svg>
+          <div class="level-badge" id="level-name"></div>
+          <button id="play-settings" class="circle" aria-haspopup="dialog" aria-label="Cài đặt">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+                <path fill-rule="evenodd" d="m15 1 6 0 1 4 3 1 4-2 4 4-2 4 1 3 4 1v5l-4 1-1 3 2 4-4 4-4-2-3 1-1 4h-6l-1-4-3-1-4 2-4-4 2-4-1-3-4-1v-5l4-1 1-3-2-4 4-4 4 2 3-1ZM18 11a7 7 0 1 0 0 14 7 7 0 1 0 0-14"/>
+              </svg>
           </button>
         </nav>
         <div id="stats" class="pill" aria-live="polite" aria-atomic="true">
           <span id="dock-count"></span> · <span id="goal"></span>
         </div>
       </section>
-      <button id="sound" class="circle" aria-label="Tắt âm thanh" hidden>
-        <svg viewBox="0 0 32 32">
-          <path d="M3 11h6l9-8v26l-9-8H3Z"/>
-          <path id="sound-icon" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>
-      </button>
       <dialog id="modal" aria-labelledby="title">
         <button id="close" class="circle coral" aria-label="Đóng">×</button>
-        <div id="badge" aria-hidden="true"></div>
         <h2 id="title"></h2>
         <p id="description"></p>
         <div id="actions"></div>
+      </dialog>
+      <dialog id="finale" aria-labelledby="finish-level" aria-describedby="finish-summary">
+        <div class="finish-scenery" aria-hidden="true">
+          <div class="finish-rays"></div>
+        </div>
+        <div class="finish-safe">
+          <canvas id="festival-fx" width="720" height="1440" aria-hidden="true"></canvas>
+          <div class="finish-stage">
+            <div class="finish-art">
+              <canvas id="brand-reveal" width="1080" height="720" role="img" aria-label="Mekong Jam"></canvas>
+              <div id="stranded" aria-hidden="true"></div>
+            </div>
+            <div class="finish-ribbon" aria-hidden="true">
+              <svg viewBox="0 0 740 215" fill="none">
+                <defs>
+                  <linearGradient id="rim-gold" x2="0" y2="1">
+                    <stop stop-color="#fffeb5"/><stop offset=".26" stop-color="#ffcd2f"/>
+                    <stop offset=".62" stop-color="#ff8c05"/><stop offset=".82" stop-color="#ffe57b"/>
+                    <stop offset="1" stop-color="#c85c0c"/>
+                  </linearGradient>
+                  <linearGradient id="silk" x2="0" y2="1">
+                    <stop stop-color="var(--silk-light)"/><stop offset=".24" stop-color="var(--silk-mid)"/>
+                    <stop offset=".75" stop-color="var(--silk-base)"/><stop offset="1" stop-color="var(--silk-shadow)"/>
+                  </linearGradient>
+                  <linearGradient id="praise-honey" x2="0" y2="1">
+                    <stop stop-color="white"/><stop offset=".52" stop-color="#fffbd4"/>
+                    <stop offset="1" stop-color="#ffda59"/>
+                  </linearGradient>
+                  <path id="silk-face" d="M81 62Q370 -18 659 62Q673 67 670 83L652 159Q651 177 632 171Q370 106 108 171Q89 177 88 159L70 83Q67 67 81 62Z"/>
+                  <path id="ribbon-wing" d="M99 90Q47 96 9 121L50 151L31 203Q96 177 160 177L152 103Z"/>
+                  <path id="finish-curve" d="M85 142Q370 65 655 142"/>
+                </defs>
+                <g stroke-linejoin="round" stroke-width="7" stroke="url(#rim-gold)" fill="var(--silk-base)">
+                  <use href="#ribbon-wing"/><use href="#ribbon-wing" transform="translate(740) scale(-1 1)"/>
+                </g>
+                <path d="M94 169L156 177L142 129ZM646 169L584 177L598 129Z" fill="var(--silk-shadow)"/>
+                <use href="#silk-face" fill="#713311" stroke="#713311" stroke-width="13" y="4"/>
+                <use href="#silk-face" fill="url(#silk)" stroke="url(#rim-gold)" stroke-width="10"/>
+                <path d="M86 77Q370 0 654 77" stroke="white" stroke-opacity=".42" stroke-width="6" stroke-linecap="round"/>
+                <path d="M101 159Q370 92 639 159" stroke="#ffdb8a" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+                <text dy="4" fill="url(#praise-honey)" stroke="var(--silk-shadow)" stroke-width="13" stroke-linejoin="round" paint-order="stroke fill" text-anchor="middle"><textPath id="finish-praise" href="#finish-curve" startOffset="50%"></textPath></text>
+              </svg>
+            </div>
+            <h2 id="finish-level"></h2>
+            <div id="finish-reward" aria-hidden="true">
+              <img id="finish-badges" src="./assets/ui/profile-badges.webp" alt="" hidden width="512" height="256">
+              <span class="finish-coin">
+                <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="coin-rim" x1="10%" y1="0" x2="70%" y2="100%">
+                      <stop stop-color="#fffed5"/><stop offset=".15" stop-color="#ffdf48"/>
+                      <stop offset=".37" stop-color="#ffe42d"/><stop offset=".6" stop-color="#ff9704"/>
+                      <stop offset=".8" stop-color="#ffc528"/><stop offset="1" stop-color="#ff8107"/>
+                    </linearGradient>
+                    <linearGradient id="coin-edge" x2="1" y2="0">
+                      <stop stop-color="#cf5f05"/><stop offset=".32" stop-color="#ff9904"/>
+                      <stop offset=".47" stop-color="#a54405"/><stop offset=".75" stop-color="#f97d00"/>
+                      <stop offset="1" stop-color="#b94500"/>
+                    </linearGradient>
+                    <radialGradient id="coin-face" cx="42%" cy="24%" r="79%">
+                      <stop stop-color="#fff889"/><stop offset=".55" stop-color="#ffcd20"/><stop offset="1" stop-color="#ff8900"/>
+                    </radialGradient>
+                    <linearGradient id="coin-petal" x2=".35" y2="1">
+                      <stop stop-color="#fff485"/><stop offset=".25" stop-color="#ffab12"/>
+                      <stop offset=".75" stop-color="#ff7205"/><stop offset="1" stop-color="#d34106"/>
+                    </linearGradient>
+                    <path id="lotus-left" d="M33 61Q34 57 39 59Q57 64 61 81Q61 85 56 85Q36 83 33 61Z"/>
+                  </defs>
+                  <circle cx="64" cy="67" r="54" fill="url(#coin-edge)" stroke="#a34304" stroke-width="2.7"/>
+                  <circle cx="64" cy="66" r="53.5" stroke="#ffc433" stroke-opacity=".65" stroke-width="3" stroke-dasharray="2 4" fill="none"/>
+                  <circle cx="64" cy="61" r="54" fill="url(#coin-rim)" stroke="#df7402" stroke-width="1.4"/>
+                  <circle cx="64" cy="61" r="51.3" fill="none" stroke="#fff38d" stroke-dasharray="2.5 3.75" stroke-width="3.6" opacity=".58"/>
+                  <circle cx="64" cy="61" r="47.6" fill="url(#coin-face)" stroke="#fff699" stroke-width="2.5"/>
+                  <circle cx="64" cy="61" r="44.8" fill="none" stroke="#e57b05" stroke-width="2.6"/>
+                  <path d="M21 55A43 43 0 0 1 94 30" fill="none" stroke="#ba4b01" stroke-width="2" opacity=".52"/>
+                  <path d="M14 52A51 51 0 0 1 83 14" fill="none" stroke="#fffde3" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M29 34A44 44 0 0 1 67 19L25 81A41 41 0 0 1 29 34Z" fill="#fff" opacity=".23"/>
+                  <g fill="url(#coin-petal)" stroke="#b84905" stroke-width="2.4" stroke-linejoin="round">
+                    <path d="M64 74C52 66 46 52 61 37Q64 34 67 37C82 52 76 66 64 74Z"/>
+                    <use href="#lotus-left"/><use href="#lotus-left" transform="translate(128) scale(-1 1)"/>
+                  </g>
+                  <path d="M56 54Q56 48 63 41M38 63Q46 65 50 70M74 74Q79 66 89 63" stroke="#ffe596" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <path d="M40 23L43 31L51 34L43 37L40 45L37 37L29 34L37 31Z" fill="white"/>
+                </svg>
+              </span><strong id="reward-number">+0</strong>
+            </div>
+            <p id="finish-summary"></p>
+            <div class="finish-actions">
+              <button id="finish-home" disabled>
+                <svg viewBox="0 0 56 54" aria-hidden="true">
+                  <path d="M9 24L28 8L47 24V46Q47 50 43 50H34V36H22V50H13Q9 50 9 46Z" stroke="#074875" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M4 26L28 5L52 26" stroke="#074875" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <path d="M4 26L28 5L52 26" stroke="#fffcea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+                HOME
+              </button>
+              <button id="finish-primary" class="action lime" disabled>
+                <span></span>
+                <svg viewBox="0 0 36 42" aria-hidden="true">
+                  <path d="M8 4Q8 0 13 3L32 18Q36 21 32 24L13 39Q8 42 8 38Z" stroke="#26760e" stroke-width="4"/>
+                </svg>
+              </button>
+            </div>
+            <small id="session-only" hidden>Chỉ lưu trong lần chơi này</small>
+          </div>
+          <button id="finish-skip" aria-label="Bỏ qua hoạt ảnh" disabled><span>Chạm để bỏ qua</span></button>
+        </div>
       </dialog>
       <noscript>Hãy bật JavaScript để chơi Mekong Jam.</noscript>
     </main>

@@ -1,4 +1,4 @@
-import { width, type Level } from './rules.ts';
+import { DOCK_CAPACITY, width, type Level } from './rules.ts';
 
 export const GAME_W = 720;
 export const GAME_H = 1280;
@@ -6,9 +6,9 @@ export const GAME_H = 1280;
 export const BOARD_WIDTH_RATIO = .92;
 const BOARD_MAX_HEIGHT = 805;
 const CELL_ASPECT = .87;
-export const DOCK = { x: 360, y: 1138, width: 700, slots: 7, foot: 75 };
-// Tâm các cọc trong ảnh gốc rộng 954 px. Ô neo nằm giữa hai cọc liên tiếp.
-export const PIER_POSTS = [50, 182, 302, 420, 538, 654, 773, 904];
+export const DOCK = { x: 360, y: 1138, width: 680, slots: DOCK_CAPACITY, foot: 75 };
+// Chọn sáu đầu cọc từ atlas cũ. Ghép lại dầm theo đúng năm khoảng neo.
+export const PIER_POSTS = [50, 182, 302, 654, 773, 904];
 
 export function grid(level: Level) {
   const columns = width(level);
@@ -56,7 +56,7 @@ export function hitCell(level: Level, x: number, y: number) {
   return row * q.columns + col;
 }
 
-// Bảy chỗ neo cách nhau 100 px. Lưới tàu phía trên có bước riêng.
+// Tâm chỗ neo chia đều dầm cầu, không phụ thuộc lưới ghe phía trên.
 export function postX(index: number) {
   return DOCK.x - DOCK.width / 2 + index * DOCK.width / DOCK.slots;
 }

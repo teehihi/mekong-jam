@@ -2,12 +2,12 @@
   "id": 2,
   "district": "orchard",
   "name": "Qua doi cỏ",
-  "hint": "Chạm tàu mở mắt để mở lối.",
-  "dockCapacity": 7,
+  "hint": "Chạm ghe mở mắt để mở lối cho ghe phía sau.",
+  "dockCapacity": 5,
   "rows": [
     "#BDW#",
-    "#WDW#",
-    "DB..B",
+    "#WBD#",
+    "DB..W",
     "...##",
     "....."
   ]

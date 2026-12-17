@@ -25,7 +25,7 @@ function play(id, taps) {
     const dock = dockPoint(slot);
     assert.equal(path.at(-1).x, dock.x);
     visible.splice(slot, 0, move.fruit);
-    assert.ok(visible.length <= 7);
+    assert.ok(visible.length <= board.dockCapacity);
     const joined = visible.join('');
     if (move.removed.length) assert.deepEqual(visible.splice(slot - 2, 3), Array(3).fill(move.fruit));
     state = move.next;
@@ -35,8 +35,8 @@ function play(id, taps) {
   return steps;
 }
 
-test('Màn 4 · sau BBWW, ghe B phải vào ô 3, hai W nhường chỗ và ở lại', () => {
-  const steps = play(4, [27, 33, 20, 22, 19]);
+test('Màn 1 · sau BBWW, ghe B phải vào ô 3, hai W nhường chỗ và ở lại', () => {
+  const steps = play(1, [6, 7, 16, 17, 8]);
   assert.equal(steps[3].after, 'BBWW');
   assert.deepEqual(steps[4], { slot: 2, shiftCount: 2, joined: 'BBBWW', after: 'WW', result: 'playing' });
 });
@@ -47,25 +47,25 @@ test('Thứ tự xen kẽ và nhóm đã ghép ra khỏi bến', () => {
   assert.equal(steps.at(-1).result, 'won');
 });
 
-test('Màn 5 · chỉ xét đầy sau khi thử ghép ở lượt 7', () => {
-  const first = [30, 23, 16, 9, 2, 3];
-  const rescue = play(5, [...first, 33]);
-  assert.equal(rescue[5].after, 'OOWWBD');
-  assert.deepEqual(rescue[6], { slot: 4, shiftCount: 2, joined: 'OOWWWBD', after: 'OOBD', result: 'playing' });
-  const full = play(5, [...first, 36]);
-  assert.equal(full[6].after, 'OOWWBDD');
-  assert.equal(full[6].result, 'lost');
+test('Màn 5 · chỉ xét đầy sau khi thử ghép ở lượt 5', () => {
+  const first = [30, 23, 16, 9];
+  const rescue = play(5, [...first, 22]);
+  assert.equal(rescue[3].after, 'MMWB');
+  assert.deepEqual(rescue[4], { slot: 2, shiftCount: 2, joined: 'MMMWB', after: 'WB', result: 'playing' });
+  const full = play(5, [...first, 2]);
+  assert.equal(full[4].after, 'MMWBD');
+  assert.equal(full[4].result, 'lost');
 });
 
 test('Mọi chuỗi bến chưa đầy · so vị trí chèn với thứ tự nhóm xuất hiện đầu tiên', () => {
   function tryGroup(dock) {
     const grouped = [...new Set(dock)].flatMap(f => dock.filter(c => c === f));
-    for (const fruit of 'BWDO') {
+    for (const fruit of 'BWDM') {
       const { slot, shiftCount } = planBerth(dock, fruit);
       const same = grouped.lastIndexOf(fruit);
       assert.equal(slot, same === -1 ? grouped.length : same + 1);
       assert.equal(shiftCount, grouped.length - slot);
-      if (dock.length < 6 && dock.filter(f => f === fruit).length < 2) tryGroup([...dock, fruit]);
+      if (dock.length < 4 && dock.filter(f => f === fruit).length < 2) tryGroup([...dock, fruit]);
     }
   }
   tryGroup([]);
