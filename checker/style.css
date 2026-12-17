@@ -95,3 +95,9 @@ header button{min-width:auto;font-size:14px;padding:7px 10px}
 #publish-form{display:block;margin-top:14px}
 #publish-form button{margin-top:12px}
 #publish-confirm{background:#00675f;color:white;border:none}
+#published{margin-top:16px;padding:12px;text-align:left;background:#eff9f5;box-shadow:none}
+#published h2{font-size:16px}
+#published-refresh,#published-list button{min-height:38px;padding:4px 9px;font-size:13px}
+#published-list>div{display:grid;grid-template-columns:1fr auto auto;gap:5px;align-items:center;margin-top:8px}
+button.danger{color:#8f2426;background:#fff0ee;border-color:#e5a3a4}
+#publish-confirm.danger{background:#a4222d;color:white}

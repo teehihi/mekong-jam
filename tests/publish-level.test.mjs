@@ -38,3 +38,25 @@ test('Xuất bản JSON hợp lệ đúng một file, đúng nhánh, có SHA ch�
   assert.equal(body.sha, 'file-sha');
   assert.deepEqual(JSON.parse(Buffer.from(body.content, 'base64').toString()), level);
 });
+
+test('Xoá chỉ màn online đúng bản đã chọn và giữ SHA cho GitHub', async () => {
+  const remove = data => new Request(origin + '/api/publish-level', {
+    method: 'DELETE', headers: { Origin: origin, Authorization: 'Bearer ' + secrets.key },
+    body: JSON.stringify(data),
+  });
+  assert.equal((await publishLevel(remove({ ...level, id: 5 }), secrets, never)).status, 409);
+  const mockGithub = saved => async (_url, options) => {
+    if (!options.method) return Response.json({
+      sha: 'version-before-delete', content: Buffer.from(JSON.stringify(saved)).toString('base64'),
+    });
+    assert.equal(saved, level, 'Không được xoá phiên bản đã đổi sau khi mở tool');
+    assert.equal(options.method, 'DELETE');
+    const data = JSON.parse(options.body);
+    assert.equal(data.branch, 'mekong-level-studio');
+    assert.equal(data.sha, 'version-before-delete');
+    assert.equal(data.content, undefined);
+    return Response.json({ commit: { html_url: 'https://github.com/teehihi/mekong-jam/commit/delete' } });
+  };
+  assert.equal((await publishLevel(remove(level), secrets, mockGithub({ ...level, name: 'Bản sửa mới' }))).status, 409);
+  assert.equal((await publishLevel(remove(level), secrets, mockGithub(level))).status, 200);
+});

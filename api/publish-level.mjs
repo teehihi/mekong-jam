@@ -8,3 +8,5 @@ export function POST(request) {
     githubToken: process.env.LEVELS_GITHUB_TOKEN,
   });
 }
+
+export const DELETE = POST;

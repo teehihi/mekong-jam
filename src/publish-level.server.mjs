@@ -20,17 +20,21 @@ export async function publishLevel(request, secrets, github = fetch) {
   if (!timingSafeEqual(digest(key), digest('Bearer ' + secrets.key))) {
     return reply(401, 'Mã xuất bản không đúng.');
   }
+  const remove = request.method === 'DELETE';
   const text = await request.text();
   if (text.length > 12_000) return reply(413, 'File màn quá lớn.');
 
   // Server kiểm lại luật và lời giải, không tin kết quả do trình duyệt gửi lên.
   let level;
   try {
-    [level] = readLevelFeed({ version: 1, levels: [JSON.parse(text)] }, []);
-    if (level.id <= LAST_BUNDLED) return reply(409, 'Chỉ xuất bản từ Màn 6 trở đi.');
-    const checked = checkLevel(level, 180_000);
-    if (!checked.path) {
-      return reply(422, checked.capped ? 'Chưa xác nhận có đường giải trong giới hạn kiểm.' : 'Màn không có lời giải.');
+    const data = JSON.parse(text);
+    [level] = readLevelFeed({ version: 1, levels: [data] }, []);
+    if (level.id <= LAST_BUNDLED) return reply(409, 'Không thể đổi hoặc xoá Màn 1–5.');
+    if (!remove) {
+      const checked = checkLevel(level, 180_000);
+      if (!checked.path) {
+        return reply(422, checked.capped ? 'Chưa xác nhận có đường giải trong giới hạn kiểm.' : 'Màn không có lời giải.');
+      }
     }
   } catch {
     return reply(422, 'Màn không hợp lệ hoặc đường giải không thể chơi trong game.');
@@ -47,13 +51,22 @@ export async function publishLevel(request, secrets, github = fetch) {
   try {
     const existing = await github(url + '?ref=' + BRANCH, { headers, signal: AbortSignal.timeout(5000) });
     if (!existing.ok && existing.status !== 404) return reply(502, 'Không đọc được nhánh xuất bản trên GitHub.');
-    const sha = existing.ok ? (await existing.json()).sha : undefined;
+    const saved = existing.ok ? await existing.json() : null;
+    if (remove && !saved?.sha) return reply(404, 'Màn này không còn trên GitHub.');
+    const serialize = value => JSON.stringify(value, null, 2);
+    if (remove) {
+      const stored = JSON.parse(Buffer.from(saved.content, 'base64').toString('utf8'));
+      const [normalized] = readLevelFeed({ version: 1, levels: [stored] }, []);
+      if (serialize(normalized) !== serialize(level)) {
+        return reply(409, 'Màn đã thay đổi. Làm mới danh sách rồi xác nhận xoá lại.');
+      }
+    }
     const response = await github(url, {
-      method: 'PUT', headers, signal: AbortSignal.timeout(5000),
+      method: remove ? 'DELETE' : 'PUT', headers, signal: AbortSignal.timeout(5000),
       body: JSON.stringify({
-        branch: BRANCH, sha,
-        message: 'Publish Mekong Jam level ' + level.id,
-        content: Buffer.from(JSON.stringify(level, null, 2) + '\n').toString('base64'),
+        branch: BRANCH, sha: saved?.sha,
+        message: (remove ? 'Remove' : 'Publish') + ' Mekong Jam level ' + level.id,
+        ...(remove ? {} : { content: Buffer.from(serialize(level) + '\n').toString('base64') }),
       }),
     });
     if (response.status === 409 || response.status === 422) {
@@ -61,7 +74,9 @@ export async function publishLevel(request, secrets, github = fetch) {
     }
     if (!response.ok) return reply(502, 'Không ghi được màn lên GitHub. Kiểm tra quyền Contents.');
     const { commit } = await response.json();
-    return reply(200, 'Đã lưu Màn ' + level.id + ' lên GitHub. Chờ Vercel cập nhật danh sách màn.', commit?.html_url);
+    const message = remove ? 'Đã xoá Màn ' + level.id + ' trên GitHub. Vercel sẽ cập nhật danh sách.' :
+      'Đã lưu Màn ' + level.id + ' lên GitHub. Chờ Vercel cập nhật danh sách màn.';
+    return reply(200, message, commit?.html_url);
   } catch {
     return reply(502, 'GitHub chưa phản hồi. Kiểm tra nhánh trước khi thử lại.');
   }

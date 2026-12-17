@@ -23,7 +23,7 @@ export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text:
   let valid = false;
   let endpoints = new Set<number>();
   const json = () => JSON.stringify(draft, null, 2);
-  const publishing = onlinePublishing(() => draft);
+  const publishing = onlinePublishing(() => draft, open);
 
   function remember() {
     history.push(structuredClone(draft));
