@@ -2,7 +2,7 @@ import { readLevelFeed } from '../src/level-feed.ts';
 import type { Level } from '../src/rules.ts';
 
 type Actions = { edit: (level: Level) => void; inspect: (level: Level) => void; create: (id: number) => void; saved: (level: Level) => void };
-export function onlinePublishing(current: () => Level, actions: Actions) {
+export function onlinePublishing(current: () => Level, builtIn: Level[], actions: Actions) {
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const button = $<HTMLButtonElement>('publish');
   $('tabPublished').hidden = button.hidden = location.protocol !== 'https:';
@@ -43,48 +43,52 @@ export function onlinePublishing(current: () => Level, actions: Actions) {
     return merged;
   }
 
-  function paintList() {
-    const merged = listedLevels();
-    list.replaceChildren();
-    for (const [id, level] of [...merged].sort(([a], [b]) => a - b)) {
-      const row = document.createElement('div');
-      const name = document.createElement('b');
-      const inspectButton = document.createElement('button');
-      const editButton = document.createElement('button');
-      const removeButton = document.createElement('button');
-      const details = document.createElement('div');
-      name.textContent = 'Màn ' + id + ' · ' + level.name;
-      const summary = document.createElement('p');
-      const district = (level as Level & {district?: string}).district;
-      const districts: Record<string,string> = { orchard:'Bến Vườn', market:'Chợ Nổi', junction:'Ngã Ba Mekong' };
-      summary.textContent = (districts[district ?? 'orchard'] ?? 'Bến Vườn') + ' · ' +
-        level.rows.length + ' hàng × ' + level.rows[0].length + ' cột';
-      details.append(name, summary);
-      inspectButton.textContent = 'Xem';
-      inspectButton.setAttribute('aria-label', 'Xem màn ' + id);
-      inspectButton.onclick = () => actions.inspect(level);
-      editButton.textContent = 'Sửa';
-      editButton.setAttribute('aria-label', 'Sửa màn ' + id);
-      editButton.onclick = () => actions.edit(level);
-      removeButton.textContent = 'Xoá';
-      removeButton.className = 'danger';
-      removeButton.setAttribute('aria-label', 'Xoá màn ' + id);
-      removeButton.onclick = () => ask(level, true);
-      const controls = document.createElement('div');
-      controls.className = 'manage-actions';
-      controls.append(inspectButton, editButton, removeButton);
-      row.append(details, controls);
-      list.append(row);
+  function makeRow(level: Level, editable: boolean) {
+    const { id } = level;
+    const row = document.createElement('div');
+    const details = document.createElement('div');
+    const name = document.createElement('b');
+    name.textContent = 'Màn ' + id + ' · ' + level.name;
+    const summary = document.createElement('p');
+    const district = (level as Level & { district?: string }).district;
+    const districts: Record<string, string> = { orchard: 'Bến Vườn', market: 'Chợ Nổi', junction: 'Ngã Ba Mekong' };
+    summary.textContent = (districts[district ?? 'orchard'] ?? 'Bến Vườn') + ' · ' +
+      level.rows.length + ' hàng × ' + level.rows[0].length + ' cột';
+    details.append(name, summary);
+    const controls = document.createElement('div');
+    controls.className = 'manage-actions';
+    function addButton(label: string, click: () => void, danger = false) {
+      const button = document.createElement('button');
+      button.textContent = label;
+      button.setAttribute('aria-label', label + ' màn ' + id);
+      button.classList.toggle('danger', danger);
+      button.onclick = click;
+      controls.append(button);
     }
+    addButton('Xem', () => actions.inspect(level));
+    if (editable) {
+      addButton('Sửa', () => actions.edit(level));
+      addButton('Xoá', () => ask(level, true), true);
+    }
+    row.append(details, controls);
+    return row;
+  }
+
+  const builtInIds = new Set(builtIn.map(level => level.id));
+  $('built-in-list').replaceChildren(...builtIn.map(level => makeRow(level, false)));
+
+  function paintList() {
+    const online = [...listedLevels().values()].sort((a, b) => a.id - b.id);
+    list.replaceChildren(...online.map(level => makeRow(level, true)));
     listState.textContent = pending.size ? 'Đang đồng bộ thay đổi lên game…' :
-      merged.size ? 'Chỉ quản lý màn online. Màn 1–5 không đổi.' : 'Chưa có màn online.';
+      online.length ? online.length + ' màn đã xuất bản.' : 'Chưa có màn online.';
   }
 
   async function refresh() {
     try {
       const response = await fetch('/levels.json', { cache: 'no-store' });
       if (!response.ok) throw Error();
-      live = readLevelFeed(await response.json(), []).filter(level => level.id > 5);
+      live = readLevelFeed(await response.json(), []).filter(level => level.id > 5 && !builtInIds.has(level.id));
       $<HTMLButtonElement>('published-new').disabled = false;
       for (const [id, value] of pending) {
         if (JSON.stringify(live.find(level => level.id === id) ?? null) === JSON.stringify(value)) pending.delete(id);
@@ -127,7 +131,7 @@ export function onlinePublishing(current: () => Level, actions: Actions) {
   button.onclick = () => ask(current(), false);
   $('published-refresh').onclick = refresh;
   $('published-new').onclick = () => {
-    const next = Math.max(5, ...listedLevels().keys()) + 1;
+    const next = Math.max(5, ...builtInIds, ...listedLevels().keys()) + 1;
     actions.create(next);
   };
   $('publish-cancel').onclick = () => dialog.close();

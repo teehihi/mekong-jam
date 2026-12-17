@@ -72,12 +72,20 @@
 <main id="published" hidden>
   <section class="manage-card">
     <div class="manage-header">
-      <div><h1>Quản lý màn</h1><p>Các màn online của Mekong Jam. Màn 1–5 nằm sẵn trong game.</p></div>
+      <div><h1>Quản lý màn</h1><p>Xem toàn bộ màn chơi của Mekong Jam ở một chỗ.</p></div>
       <div class="manage-actions"><button id="published-refresh" type="button">Làm mới</button>
       <button id="published-new" type="button" disabled>Tạo màn mới</button></div>
     </div>
-    <p id="published-state" aria-live="polite"></p>
-    <div id="published-list"></div>
+    <section class="manage-group" aria-labelledby="online-heading">
+      <h2 id="online-heading">Màn đã thêm</h2>
+      <p id="published-state" aria-live="polite">Đang tải danh sách online…</p>
+      <div id="published-list" class="manage-list"></div>
+    </section>
+    <section class="manage-group" aria-labelledby="built-in-heading">
+      <h2 id="built-in-heading">Màn gốc</h2>
+      <p>Màn có sẵn trong bản game. Chỉ xem tại đây, không sửa hoặc xoá.</p>
+      <div id="built-in-list" class="manage-list"></div>
+    </section>
   </section>
 </main>
 <dialog id="publish-dialog" aria-labelledby="publish-title">

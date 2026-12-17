@@ -180,7 +180,7 @@ function verifyDraft(text: string, hash = '#kiem-man') {
   run();
 }
 const editor = setupEditor(boat, verifyDraft, ready => publishing?.setEnabled(ready));
-publishing = onlinePublishing(editor.current, {
+publishing = onlinePublishing(editor.current, levels, {
   edit(level) {
     if (editor.open(level, true)) showPage('draw', '#chinh-sua/' + level.id);
   },
@@ -215,7 +215,8 @@ async function restorePage() {
   const match = /^(chinh-sua|xem)\/(\d+)$/.exec(route);
   if (location.protocol === 'https:' && match) {
     showPage('published');
-    const level = await publishing.find(Number(match[2]));
+    const id = Number(match[2]);
+    const level = (match[1] === 'xem' ? levels.find(level => level.id === id) : undefined) ?? await publishing.find(id);
     if (location.hash !== '#' + route) return;
     if (level && match[1] === 'chinh-sua' && editor.open(level, true)) showPage('draw');
     else if (level && match[1] === 'xem') verifyDraft(JSON.stringify(level, null, 2), location.hash);
