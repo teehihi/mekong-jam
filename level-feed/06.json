@@ -1,0 +1,14 @@
+{
+  "id": 6,
+  "name": "hello",
+  "hint": "test",
+  "rows": [
+    ".bbb.",
+    ".bbb.",
+    ".bbb.",
+    ".....",
+    "....."
+  ],
+  "dockCapacity": 5,
+  "district": "orchard"
+}
