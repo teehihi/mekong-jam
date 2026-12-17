@@ -1,0 +1,230 @@
+/* Thanh tài nguyên giống bố cục game mobile, không chứa tên hay chữ trang trí. */
+.captain-bar {
+  grid-template-columns: auto 1fr 1fr auto;
+  gap: 2.8cqw; inset: 3cqw 3.8cqw auto;
+}
+#profile {
+  justify-self: start; padding: 0; box-shadow: none; border: none; background: none;
+  width: max(44px, 14.5cqw); height: max(44px, 14.5cqw); border-radius: 32%;
+}
+#profile .portrait { width: 100%; height: 100%; margin: 0; }
+.portrait {
+  background: url('/assets/ui/captain-avatars.webp') var(--avatar-position, 50% 0)/300% 300% no-repeat;
+  border-radius: 28%;
+}
+.portrait::before, .portrait::after { display: none; }
+[data-avatar=B] { --avatar-position: 0 0; }
+[data-avatar=D] { --avatar-position: 50% 0; }
+[data-avatar=W] { --avatar-position: 100% 0; }
+[data-avatar=O] { --avatar-position: 0 50%; }
+[data-avatar=M] { --avatar-position: 50% 50%; }
+[data-avatar=R] { --avatar-position: 100% 50%; }
+[data-avatar=L] { --avatar-position: 0 100%; }
+[data-avatar=C] { --avatar-position: 50% 100%; }
+[data-avatar=S] { --avatar-position: 100% 100%; }
+.harbour-counter {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-width: 0; height: max(44px, 10.5cqw);
+  border: 0; background: transparent; isolation: isolate;
+  border-radius: 4cqw; box-shadow: none; color: #713818;
+  font-size: clamp(.83rem, 3.8cqw, 1.35rem); text-shadow: none;
+  /* Phần bo bên trái đã chứa icon trong ảnh; số nằm giữa khoảng trống còn lại. */
+  padding: 0 6% .4cqw 31%;
+  font-variant-numeric: tabular-nums;
+}
+/* Giữ tỷ lệ hai mép ảnh, chỉ kéo giãn đoạn nền trống ở giữa. */
+.harbour-counter::before {
+  content: ''; display: block; position: absolute; inset: 2px 0; z-index: -1;
+  width: auto; height: auto; transform: none; border: 1px solid transparent;
+  border-radius: 0; background: none; pointer-events: none;
+  border-image: var(--counter-art) 0 10% 0 22% fill / 0 16% 0 34% stretch;
+}
+#wallet { --counter-art: url('/assets/ui/hud-coins.webp'); }
+#lives { --counter-art: url('/assets/ui/hud-hearts.webp'); }
+.harbour-counter > span { white-space: nowrap; }
+#lives .heart-values { display: flex; align-items: baseline; gap: .7cqw; }
+#heart-caption { font-size: max(.65rem, 2.95cqw); }
+#home-settings { grid-column: 4; }
+#home-note { top: 20cqw; }
+#mascot { top: 55%; }
+
+/* Hồ sơ đóng mở riêng. Chỉ màn này dùng lớp xanh và thẻ màu kem. */
+#modal[data-profile] {
+  width: 93cqw; max-height: calc(100% - 6cqw); overflow-y: auto; overscroll-behavior: contain;
+  padding: 2.3cqw 3cqw 4cqw; border: .85cqw solid #fff2d0; border-radius: 6cqw;
+  color: #fff6e7; background: linear-gradient(#1b73fb,#084cbc 48%,#073a93);
+  box-shadow: 0 0 0 .8cqw #e9a42a, 0 1.9cqw #003270, 0 2cqw 5cqw #002f6680,
+    inset 0 1cqw 1.8cqw #87d6ff7a;
+}
+#modal[data-profile] #title {
+  width: max-content; max-width: 76%; padding: 1.25cqw 4cqw; margin: 0 auto 2.2cqw;
+  border: .5cqw solid #fff3d1; border-radius: 0 0 4cqw 4cqw;
+  background: linear-gradient(#63bbff,#145cdc 70%); box-shadow: 0 .6cqw #06327a;
+  color: #fff; font-size: max(1.08rem, 6.6cqw); text-shadow: 0 .6cqw #05275d;
+}
+#modal[data-profile] #close {
+  position: absolute; z-index: 2; top: 2.3cqw; right: 2.3cqw;
+  width: max(32px, 9cqw); height: max(32px, 9cqw); font-size: max(1.15rem, 6cqw);
+}
+#modal[data-profile] #actions { padding: 0; gap: 2.3cqw; }
+.profile-identity {
+  width: 100%; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 2.6cqw;
+  align-items: center; text-align: left; padding: 2.25cqw; border: .55cqw solid #9bd8ff;
+  border-radius: 4.4cqw; background: linear-gradient(#408efc,#1268da);
+  box-shadow: inset 0 .6cqw #89d9ff66, 0 .7cqw #032e86;
+}
+.profile-identity .portrait { width: 18cqw; }
+#actions .profile-edit-trigger {
+  position: relative; flex: none; width: auto; min-height: 44px; padding: 0;
+  border: 0; border-radius: 30%; background: transparent; box-shadow: none;
+}
+#actions .profile-edit-trigger::before { display: none; }
+.edit-pencil {
+  position: absolute; inset-inline-start: -.9cqw; bottom: -.7cqw; display: grid; place-items: center;
+  width: max(19px, 6.6cqw); aspect-ratio: 1; border-radius: 50%;
+  border: .48cqw solid #fff4d6; background: linear-gradient(#f472c5,#ce2492);
+  box-shadow: 0 0 0 .35cqw #8c236a, inset 0 .3cqw #ffa8dc, 0 .65cqw .6cqw #123a8280;
+}
+.edit-pencil::before {
+  content: ''; display: block; width: 60%; aspect-ratio: 1; background: #fff7f2;
+  clip-path: polygon(5% 95%, 12% 66%, 57% 21%, 81% 45%, 35% 90%);
+}
+.edit-pencil::after {
+  content: ''; position: absolute; inset: 20%; background: #fff7f2;
+  clip-path: polygon(63% 15%, 73% 5%, 82% 6%, 95% 19%, 95% 29%, 87% 39%);
+}
+.profile-identity bdi { font-size: max(.93rem,5cqw); overflow-wrap: anywhere; text-shadow: 0 .5cqw #05275d; }
+.profile-level {
+  background: linear-gradient(#ee75f6,#9b2acf); border: .43cqw solid #ffd476;
+  border-radius: 2.3cqw; padding: .9cqw 1.75cqw;
+  font-size: max(.72rem,3.7cqw); white-space: nowrap; text-shadow: 0 .4cqw #651285;
+}
+.profile-section {
+  width: 100%; margin: .8cqw 0 0; border-radius: 3cqw;
+  background: linear-gradient(#3b94ed,#1663d5); text-shadow: 0 .42cqw #083578;
+  padding: .8cqw; font-size: max(.91rem,4.8cqw);
+}
+.profile-stats {
+  margin: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2.25cqw; width: 100%;
+}
+.profile-stats > div {
+  padding: 1.45cqw .8cqw; background: #fff5e7; color: #723c28;
+  border-radius: 3.3cqw; border: .5cqw solid #ffe1b0; box-shadow: 0 .64cqw #0b2a6c;
+}
+.profile-stats dt { font-size: max(.74rem,3.75cqw); }
+.profile-stat-icon {
+  display: block; width: 9.5cqw; height: 9.5cqw; margin: 0 auto .5cqw;
+  background: url('/assets/ui/profile-badges.webp') no-repeat 0 0 / 400% 200%;
+}
+.profile-stats dd {
+  margin: .8cqw auto 0; padding: .4cqw 1cqw; width: 62%;
+  background: #f1d8bb; border-radius: 2.5cqw; font-size: max(.85rem,4.5cqw);
+}
+#modal[data-profile] .captain-form { width: 100%; }
+.profile-edit-row {
+  display: flex; align-items: center; gap: 2.8cqw; background: #fff4df;
+  border-radius: 3.5cqw; padding: 2.1cqw; color: #6c3520;
+}
+.profile-avatar-preview { display: grid; gap: 1.35cqw; place-items: center; flex: none; width: 22cqw; }
+.profile-avatar-preview .portrait { width: 20cqw; }
+.profile-avatar-preview small { font-size: max(.65rem, 3.2cqw); line-height: 1; text-align: center; }
+.profile-edit-row > span:last-child { flex: 1; min-width: 0; }
+.profile-edit-row label { display: block; margin-bottom: .55cqw; }
+#actions .captain-form .profile-avatars {
+  grid-template-columns: repeat(3,minmax(0,1fr)); width: 100%; gap: 2.15cqw;
+  background: #fff4df; border: .5cqw solid #ffd6a6; border-radius: 4cqw; padding: 2.3cqw;
+}
+#actions .profile-avatars button {
+  position: relative; min-height: 0; aspect-ratio: 1; display: block; border: .45cqw solid #ffc66c;
+  border-radius: 3.5cqw; padding: .65cqw; box-shadow: 0 .42cqw #ae703d;
+}
+#actions .profile-avatars button .portrait {
+  position: absolute; inset: .65cqw; width: auto; height: auto; border: 0; box-shadow: none; border-radius: 2.7cqw;
+}
+#actions .profile-avatars button[aria-pressed=true] { border-color: #5fc710; background: #a9e850; }
+#actions .profile-avatars button[aria-pressed=true]::after { right: .05cqw; top: auto; bottom: -.3cqw; }
+#actions .captain-form > button { margin-inline: auto; }
+
+.sky {
+  top: 26%; left: 15%; width: 25%; height: 8cqw; opacity: .88; pointer-events: none;
+}
+.sky i > b, #mascot .curious-fish i {
+  display: block; position: absolute; aspect-ratio: 1;
+  background: url('/assets/ui/river-wildlife.webp') no-repeat 0 var(--frame-row, 0%) / 400% 200%;
+}
+.sky > i { position: absolute; aspect-ratio: 1; width: 35%; top: 1cqw; left: 0; --wing-phase: 0s; }
+.sky i > b { inset: 0; --frame-row: 100%; opacity: 0; }
+.sky i > b:first-child { opacity: 1; }
+.sky i > b:nth-child(2) { background-position-x: 33.333%; --frame-delay: -.78s; }
+.sky i > b:nth-child(3) { background-position-x: 66.667%; --frame-delay: -.52s; }
+.sky i > b:nth-child(4) { background-position-x: 100%; --frame-delay: -.26s; }
+.sky i:nth-child(2) { top: -1.6cqw; left: 31%; width: 31%; --wing-phase: -.16s; }
+.sky i:nth-child(3) { top: 2.2cqw; left: 64%; width: 27%; --wing-phase: -.37s; }
+#harbour.still .sky, #harbour.still .sky i { animation: none; }
+#harbour.still .curious-fish, #harbour.still .curious-fish i, #harbour.still .fish-ring { animation: none; }
+
+/* Đứng chờ: ghe ngó cá nhảy cạnh mạn rồi nhún; mọi thứ im nếu tắt chuyển động. */
+#mascot .curious-fish, #mascot .fish-ring { position: absolute; opacity: 0; pointer-events: none; }
+#mascot .curious-fish { left: 5%; bottom: 15%; width: 15%; aspect-ratio: 1; z-index: 2; }
+#mascot .curious-fish i { inset: 0; }
+#mascot .fish-ring {
+  bottom: 11%; left: 3%; width: 16%; height: 5%;
+  border: .45cqw solid #effffb; border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mascot:not(.happy) .hull { animation: float-boat 3.4s ease-in-out infinite, notice-fish 19s ease-in-out infinite; }
+  #mascot:not(.happy) .eyes { animation: watch-river 19s ease-in-out infinite; }
+  /* Các tư thế cánh hòa vào nhau; cả thân vẫn trượt theo đường bay riêng. */
+  .sky i > b {
+    animation: wing-blend 1.04s linear infinite;
+    animation-delay: calc(var(--wing-phase) + var(--frame-delay, 0s));
+  }
+  @keyframes wing-blend {
+    0%, 7%, 100% { opacity: 1; }
+    25%, 82% { opacity: 0; }
+  }
+  #mascot .curious-fish i { animation: wildlife-frames .34s steps(1) infinite; }
+  @keyframes wildlife-frames {
+    0% { background-position-x: 0%; }
+    25% { background-position-x: 33.333%; }
+    50% { background-position-x: 66.667%; }
+    75% { background-position-x: 100%; }
+  }
+  #mascot .curious-fish { animation: fish-hop 19s linear infinite; }
+  #mascot .fish-ring { animation: fish-ripple 19s ease-out infinite; }
+  @keyframes notice-fish {
+    0%, 43%, 57%, 100% { translate: 0 0; rotate: 0deg; }
+    46% { translate: -.5cqw .3cqw; rotate: -2deg; }
+    50% { translate: 0 -2.7cqw; rotate: 2deg; }
+    54% { translate: 0 .55cqw; rotate: -.5deg; }
+  }
+  @keyframes watch-river {
+    0%, 10%, 22%, 42%, 58%, 75%, 100% { transform: none; }
+    12%, 20% { transform: translate(11px, 2px); }
+    43%, 47%, 55% { transform: translate(-16px, 6px); }
+    48%, 50% { transform: translate(-16px, 4px) scale(1.13); }
+    26%, 27.5%, 79%, 80.4% { transform: scaleY(1); }
+    27%, 80% { transform: scaleY(.08); }
+  }
+  @keyframes fish-hop {
+    0%, 45%, 52%, 100% { opacity: 0; transform: translate(-5cqw,1cqw) rotate(-25deg) scale(.55); }
+    46% { opacity: 1; transform: translate(-3cqw,-1cqw) rotate(-18deg) scale(.82); }
+    48% { opacity: 1; transform: translate(0,-8cqw) rotate(15deg) scale(1); }
+    50% { opacity: 1; transform: translate(2.5cqw,-4cqw) rotate(40deg) scale(.92); }
+    51.8% { opacity: 0; transform: translate(4cqw,1cqw) rotate(95deg) scale(.65); }
+  }
+  @keyframes fish-ripple {
+    0%, 51%, 58%, 100% { opacity: 0; transform: scale(.6); }
+    52% { opacity: .85; transform: scale(.7); }
+    57.8% { opacity: 0; transform: scale(1.7); }
+  }
+}
+@media (max-width: 340px) {
+  #heart-caption { font-size: .62rem; }
+}
+@media (max-height: 470px) {
+  #home .captain-bar { grid-template-columns: auto 1fr 1fr auto; }
+  #home #profile { width: 12cqw; height: 12cqw; }
+  #home .harbour-counter { height: 9cqw; font-size: 4.4cqw; }
+  #heart-caption { font-size: 3.1cqw; }
+}

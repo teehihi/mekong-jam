@@ -46,17 +46,20 @@ body:has(#app:is([data-screen=home],[data-screen=play]))::before {
   transform: translate(-50%, -50%); filter: drop-shadow(0 1.1cqw 1.2cqw #00376155);
 }
 .sky { position: absolute; top: 33.2%; left: 27%; width: 14%; opacity: .74; }
-.sky svg { display: block; width: 100%; }
 /* Cùng một màn: tranh dưới, logo ở trời, tiến độ thật ở mặt sông. */
 #loading {
   position: absolute; z-index: 4; overflow: hidden;
   inset: calc(-1 * var(--safe-top)) calc(-1 * var(--cut-right)) calc(-1 * var(--cut-bottom)) calc(-1 * var(--cut-left));
-  background: #087c9e;
+  background: linear-gradient(180deg, #259fe4 0%, #32aae5 20%, #068c9b 78%, #008494 100%);
 }
-.loading-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.loading-art {
+  position: absolute; left: 0; top: 50%; width: 100%; height: auto;
+  max-height: 100%; object-fit: contain; transform: translateY(-50%);
+  mask-image: linear-gradient(transparent, #000 9%, #000 90%, transparent);
+}
 .loading-logo {
-  position: absolute; top: calc(var(--safe-top) + 5%); left: 50%; width: 70%; height: auto;
-  transform: translateX(-50%); filter: drop-shadow(0 1.2cqw 1.3cqw #023c6566);
+  position: absolute; inset-inline: 0; top: calc(var(--safe-top) + 5%); margin-inline: auto;
+  width: 72%; height: auto; filter: drop-shadow(0 1.2cqw 1.3cqw #023c6566);
 }
 .loading-meter {
   position: absolute; left: 50%; bottom: calc(var(--cut-bottom) + 5.25%); width: 69%;
@@ -179,7 +182,8 @@ dialog::backdrop { background: #00365199; backdrop-filter: blur(2px); }
 
 @media (prefers-reduced-motion: no-preference) {
   #dawn { animation: harbour-in .28s ease-out both; }
-  .loading-logo { animation: emerge .34s ease-out both; }
+  .loading-logo { animation: opening-logo-in .34s ease-out both; }
+  @keyframes opening-logo-in { from { opacity: 0; scale: .98; } to { opacity: 1; scale: 1; } }
   #home { animation: emerge .38s ease-out both; }
   #mascot .hull { animation: float-boat 3.4s ease-in-out infinite; }
   #mascot .eyes { transform-origin: 415px 226px; animation: look 7.4s ease-in-out infinite; }
@@ -189,7 +193,7 @@ dialog::backdrop { background: #00365199; backdrop-filter: blur(2px); }
   #mascot.happy .hull { animation: greeting .8s ease-out both; }
   #mascot.happy .droplets i { animation: spray .6s ease-out .17s; }
   #mascot.happy .droplets i:nth-child(even) { animation-delay: .23s; }
-  .sky { animation: swifts 18s linear infinite; }
+  .sky { animation: river-flight 15s linear infinite; }
   .sun-flecks i { animation-name: fleck; animation-duration: 3.7s; animation-iteration-count: infinite; }
   #play { animation: first-call .45s cubic-bezier(.2,.9,.4,1.2) both; }
   #modal[open] { animation: emerge .18s ease-out both; }
@@ -226,11 +230,12 @@ dialog::backdrop { background: #00365199; backdrop-filter: blur(2px); }
     55% { transform: translate(var(--dx), -10cqw) rotate(-17deg); opacity: 1; }
     100% { transform: translate(calc(var(--dx) * 1.75),1.5cqw) rotate(15deg); opacity: 0; }
   }
-  @keyframes swifts {
-    0% { transform: translate(-5cqw, -1cqw); opacity: 0; }
-    10% { opacity: .8; }
-    45% { transform: translate(33cqw,-3cqw); opacity: .65; }
-    54%,100% { transform: translate(44cqw,-2cqw); opacity: 0; }
+  @keyframes river-flight {
+    0% { transform: translate(-33cqw, 2cqw) rotate(-4deg); opacity: 0; }
+    13% { opacity: .88; }
+    40% { transform: translate(13cqw,-2cqw) rotate(0deg); opacity: .88; }
+    65% { opacity: .82; }
+    77%, 100% { transform: translate(88cqw,-4cqw) rotate(-4deg); opacity: 0; }
   }
   @keyframes fleck {
     0%, 55%, 100% { transform: translateX(0) scaleX(.28); opacity: .02; }

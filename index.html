@@ -35,7 +35,7 @@
         </div>
       </section>
       <section id="loading" aria-label="Đang tải Mekong Jam" hidden>
-        <img class="loading-art" id="loading-art" src="./assets/background/boat-parade.webp" alt="" fetchpriority="high" width="900" height="1600">
+        <img class="loading-art" id="loading-art" src="./assets/background/lotus-crossing.webp" alt="" fetchpriority="high" width="950" height="1352">
         <img class="loading-logo" src="./assets/ui/sunrise.webp" alt="Mekong Jam" width="900" height="542">
         <div class="loading-meter">
           <p>Đang mở chợ… <span id="load-percent" aria-hidden="true">0%</span></p>
@@ -47,21 +47,32 @@
       <section id="harbour" aria-label="Chợ nổi" hidden>
         <img id="dawn" src="./assets/background/sunrise.webp" alt="" fetchpriority="high">
         <div class="sky" aria-hidden="true">
-          <svg viewBox="0 0 124 40" fill="none" stroke="#235471" stroke-linecap="round">
-            <path stroke-width="3" d="M5 17Q16 14 23 23Q29 14 42 15"/>
-            <path stroke-width="2.5" d="M61 7Q71 6 76 12Q81 5 91 5"/>
-            <path stroke-width="2" d="M95 28Q100 27 107 31Q112 25 119 25"/>
-          </svg>
+          <i><b></b><b></b><b></b><b></b></i>
+          <i><b></b><b></b><b></b><b></b></i>
+          <i><b></b><b></b><b></b><b></b></i>
         </div>
-        <img class="logo" src="./assets/ui/sunrise.webp" alt="Mekong Jam">
         <section id="home" hidden>
-          <div class="home-progress">
-            <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffe456" stroke="#b45c08" stroke-width="2" d="m16 2 4.3 8.7 9.6 1.4-7 6.8 1.7 9.6-8.6-4.5-8.6 4.5 1.7-9.6-7-6.8 9.6-1.4z"/></svg>
-            <span id="home-progress">0/5 màn</span>
-          </div>
+          <header class="captain-bar">
+            <button id="profile" aria-haspopup="dialog" aria-label="Mở hồ sơ">
+              <span class="portrait" aria-hidden="true"></span>
+            </button>
+            <button id="wallet" class="harbour-counter" aria-haspopup="dialog" aria-label="Xu Bến">
+              <span id="home-coins">0</span>
+            </button>
+            <button id="lives" class="harbour-counter" aria-haspopup="dialog" aria-label="Tim">
+              <span class="heart-values"><b id="home-hearts">5</b><small id="heart-caption">Đầy</small></span>
+            </button>
+            <button id="home-settings" class="circle" aria-haspopup="dialog" aria-label="Cài đặt">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <path fill-rule="evenodd" d="m15 1 6 0 1 4 3 1 4-2 4 4-2 4 1 3 4 1v5l-4 1-1 3 2 4-4 4-4-2-3 1-1 4h-6l-1-4-3-1-4 2-4-4 2-4-1-3-4-1v-5l4-1 1-3-2-4 4-4 4 2 3-1ZM18 11a7 7 0 1 0 0 14 7 7 0 1 0 0-14"/>
+              </svg>
+            </button>
+          </header>
+          <p id="home-note" role="status"></p>
           <div class="sun-flecks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <button id="mascot" aria-label="Chào tàu Chuối">
             <span class="reflection"></span>
+            <span class="curious-fish" aria-hidden="true"><i></i></span><span class="fish-ring" aria-hidden="true"></span>
             <svg class="wake" viewBox="0 0 768 512" aria-hidden="true">
               <g fill="none" stroke-linecap="round">
                 <ellipse cx="407" cy="463" rx="318" ry="38" stroke="#b3ffff" stroke-width="4" stroke-dasharray="226 102 158 16 49 190"/>
@@ -99,12 +110,70 @@
           </button>
           <div class="play-actions">
             <button id="play" class="action lime">Chơi màn 1</button>
-            <button id="choose" class="action">
-              <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3"/><rect x="18" y="2" width="12" height="12" rx="3"/><rect x="2" y="18" width="12" height="12" rx="3"/><rect x="18" y="18" width="12" height="12" rx="3"/></svg>
-              Chọn màn
-            </button>
           </div>
-          <button id="help" class="circle" aria-label="Cách chơi">?</button>
+          <nav id="home-dock" aria-label="Điều hướng chính">
+            <button id="choose" aria-label="Chọn màn" aria-haspopup="dialog">
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path fill="#ffd655" d="M3 15 22 8l18 7 16-7 5 40-19 8-20-7-18 7Z"/>
+                <path fill="#fff0a8" stroke="none" d="m6 17 15-6v35L6 52zm35 0 13-6 4 34-16 7Z"/>
+                <path fill="none" stroke="#ce7832" stroke-width="3" d="m22 11 1 35M40 16l1 36"/>
+                <path fill="none" stroke="#ad6729" stroke-width="3" stroke-dasharray="3 5" d="M13 43q-3-9 5-12 5-2 11 5 5 8 20 2"/>
+                <path fill="#ff6150" d="M30 15a12 12 0 1 1 24 0q0 7-12 19Q30 22 30 15Z"/>
+                <circle cx="42" cy="15" r="5" fill="#fff6ce" stroke="none"/>
+              </svg>
+              <span>Màn chơi</span>
+            </button>
+            <button id="achievements" aria-haspopup="dialog">
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path fill="#ffbc0b" d="M17 9H3q0 25 20 25l3-8Q12 26 11 16h8zm30 0h14q0 25-20 25l-3-8q14 0 15-10h-8Z"/>
+                <path fill="#ffbb10" d="M27 32h10v12l8 2v6H19v-6l8-2Z"/>
+                <path fill="#ffd936" d="M14 5h36q1 32-18 32T14 5Z"/>
+                <path fill="#fff89b" stroke="none" d="M17 8h30v5H22l2 14q-5-5-7-19Z"/>
+                <path fill="#ff9b08" stroke="none" d="M47 12q0 22-16 22-6 0-11-7 22 4 27-15Z"/>
+                <path fill="#fff7a4" stroke="#d88010" stroke-width="1.6" d="m32 12 3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1Z"/>
+                <rect x="14" y="45" width="36" height="11" rx="4" fill="#c66930"/>
+                <rect x="23" y="48" width="18" height="5" rx="1" fill="#ffe484" stroke="none"/>
+              </svg>
+              <span>Thành tích</span>
+            </button>
+            <button id="home-tab" aria-label="Trang chủ" aria-current="page">
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path fill="#ffbd41" d="M11 27 32 8l21 19v25H11Z"/>
+                <path fill="#fff1ac" stroke="none" d="M14 29h36v19H14Z"/>
+                <path fill="#ff6140" d="M4 25 28 5q4-3 8 0l24 20q3 7-6 7L32 14 10 32q-9 0-6-7Z"/>
+                <path stroke="#ffb67b" stroke-width="3" fill="none" d="m8 25 22-18q2-2 5 0l14 12"/>
+                <path fill="#31b9de" d="M24 51V36a8 8 0 0 1 16 0v15Z"/>
+                <circle cx="35" cy="41" r="2.4" fill="#fffdb1" stroke="none"/>
+                <path fill="#a05c30" d="M9 49h46v6H9Z"/>
+                <path stroke="#fffcc1" stroke-width="2" d="M13 50h37"/>
+              </svg>
+              <span>Trang chủ</span>
+            </button>
+            <button id="fleet" aria-haspopup="dialog">
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path fill="#81dd2d" d="M27 17Q11 16 12 2q15 0 16 10Q35 0 47 4q0 11-20 13Z"/>
+                <circle cx="43" cy="19" r="11" fill="#ff6084"/>
+                <circle cx="22" cy="20" r="12" fill="#ffb121"/>
+                <path fill="#fff8c9" d="m9 34 5-16h36l5 16Z"/>
+                <path fill="#63ebf3" d="m17 33 3-10h24l3 10Z" stroke-width="2"/>
+                <path fill="#ff6149" d="M4 31q26 10 56 0-3 22-28 27Q7 53 4 31Z"/>
+                <path fill="none" stroke="#ffdd75" stroke-width="4" d="M10 39q22 13 44 0"/>
+                <path fill="none" stroke="#112c49" stroke-width="3.2" d="M27 27v2m10-2v2"/>
+                <path fill="none" stroke="#e0ffff" stroke-width="3" d="M4 51q6-4 13 0m30 0q6-4 13 0"/>
+              </svg>
+              <span>Đội tàu</span>
+            </button>
+            <button id="help" aria-haspopup="dialog">
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path fill="#bd6938" d="M4 10q13-4 28 4 15-8 28-4v41q-14-3-28 4-14-7-28-4Z"/>
+                <path fill="#fff0b0" d="M8 6q15-2 24 5 10-7 24-5v39q-15-2-24 4-10-6-24-4Z"/>
+                <path fill="none" stroke="#e19747" d="M32 12v32M12 15l10 1m-10 8 8 1m22 12 10-1"/>
+                <path fill="#47daff" d="M16 23a16 16 0 1 1 32 0 16 16 0 0 1-32 0Z"/>
+                <path fill="none" stroke="#fffef4" stroke-width="5" d="M26 19a6 5 0 1 1 9 4q-3 1-3 4m0 5v.2"/>
+              </svg>
+              <span>Cách chơi</span>
+            </button>
+          </nav>
         </section>
       </section>
       <div id="problem" role="alert" hidden>

@@ -3,6 +3,8 @@ import { GAME_H, GAME_W } from './layout.ts';
 import { RiverScene } from './scene.ts';
 import './style.css';
 import './harbour.css';
+import './home-dock.css';
+import './harbour-life.css';
 import { opening, showProblem } from './intro.ts';
 import { unlockSound } from './audio.ts';
 

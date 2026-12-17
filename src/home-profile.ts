@@ -1,0 +1,82 @@
+const key = 'mekong-jam.home.v1';
+const guest = 'Thuyền trưởng';
+export const AVATARS = {
+  B: 'Chuối', D: 'Thanh long', W: 'Dưa hấu', O: 'Quýt',
+  M: 'Măng cụt', R: 'Chôm chôm', L: 'Hoa sen', C: 'Dừa', S: 'Khế',
+} as const;
+export type Avatar = keyof typeof AVATARS;
+export const HEART_MAX = 5;
+export const HEART_INTERVAL = 30 * 60 * 1000;
+export const COINS_PER_LEVEL = 60;
+
+export interface HomeProfile {
+  name: string;
+  avatar: Avatar;
+  completed: Set<number>;
+  still: boolean;
+  wins: number;
+  losses: number;
+  hearts: number;
+  nextHeartAt: number;
+}
+
+export function displayName(raw: string) {
+  return Array.from(raw.normalize('NFC').replace(/[\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/\s+/g, ' ').trim()).slice(0, 16).join('');
+}
+
+const count = (n: unknown, fallback: number) =>
+  typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : fallback;
+
+export function refillHearts(profile: HomeProfile, now = Date.now()) {
+  if (profile.hearts >= HEART_MAX || !profile.nextHeartAt || now < profile.nextHeartAt) return false;
+  const gained = 1 + Math.floor((now - profile.nextHeartAt) / HEART_INTERVAL);
+  profile.hearts = Math.min(HEART_MAX, profile.hearts + gained);
+  profile.nextHeartAt = profile.hearts === HEART_MAX ? 0 : profile.nextHeartAt + gained * HEART_INTERVAL;
+  return true;
+}
+
+export function recordResult(profile: HomeProfile, won: boolean, level: number, now = Date.now()) {
+  refillHearts(profile, now);
+  if (won) {
+    const firstWin = !profile.completed.has(level);
+    profile.wins++;
+    profile.completed.add(level);
+    return firstWin ? COINS_PER_LEVEL : 0;
+  }
+  profile.losses++;
+  if (profile.hearts > 0) {
+    profile.hearts--;
+    if (!profile.nextHeartAt) profile.nextHeartAt = now + HEART_INTERVAL;
+  }
+  return 0;
+}
+
+export function loadProfile(validLevels: number[]): HomeProfile {
+  const profile: HomeProfile = {
+    name: guest, avatar: 'D', completed: new Set(), still: false,
+    wins: 0, losses: 0, hearts: HEART_MAX, nextHeartAt: 0,
+  };
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || '{}');
+    if (typeof stored?.name === 'string') profile.name = displayName(stored.name) || guest;
+    if (typeof stored?.avatar === 'string' && Object.hasOwn(AVATARS, stored.avatar)) profile.avatar = stored.avatar;
+    if (Array.isArray(stored?.completed)) {
+      profile.completed = new Set(validLevels.filter(id => stored.completed.includes(id)));
+    }
+    profile.still = stored?.still === true;
+    profile.wins = Math.max(profile.completed.size, count(stored?.wins, 0));
+    profile.losses = count(stored?.losses, 0);
+    profile.hearts = Math.min(HEART_MAX, count(stored?.hearts, HEART_MAX));
+    profile.nextHeartAt = profile.hearts < HEART_MAX ? count(stored?.nextHeartAt, 0) || Date.now() + HEART_INTERVAL : 0;
+    refillHearts(profile);
+  } catch { /* Nếu không lưu được, hồ sơ vẫn dùng được trong phiên. */ }
+  return profile;
+}
+
+export function saveProfile(profile: HomeProfile) {
+  try {
+    localStorage.setItem(key, JSON.stringify({ ...profile, completed: [...profile.completed] }));
+    return true;
+  } catch { return false; }
+}
