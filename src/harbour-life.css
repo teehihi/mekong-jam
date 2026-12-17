@@ -39,7 +39,18 @@
   border-radius: 0; background: none; pointer-events: none;
   border-image: var(--counter-art) 0 10% 0 22% fill / 0 16% 0 34% stretch;
 }
-#wallet { --counter-art: url('/assets/ui/hud-coins.webp'); }
+/* Cắt phần kem dư ở giữa ảnh 576 × 112. Hai đầu luôn dùng cùng chiều cao và tỉ lệ gốc. */
+#wallet, #hud #play-wallet {
+  --counter-art: url('/assets/ui/hud-coins.webp');
+  padding-inline: 36% 4%;
+}
+:is(#wallet, #hud #play-wallet)::before, :is(#wallet, #hud #play-wallet)::after {
+  content: ''; position: absolute; inset: 0 50% 0 0; margin-block: auto; z-index: -1;
+  width: auto; height: min(100% - 4px, 9.5cqw); pointer-events: none;
+  border: 0; border-radius: 0; box-shadow: none;
+  background: var(--counter-art) left center / auto 100% no-repeat;
+}
+:is(#wallet, #hud #play-wallet)::after { inset-inline: 50% 0; background-position: right center; }
 #lives { --counter-art: url('/assets/ui/hud-hearts.webp'); }
 .harbour-counter > span { white-space: nowrap; }
 #heart-caption { font-size: max(.65rem, 2.95cqw); }
@@ -269,12 +280,7 @@
 #hud #play-wallet {
   grid-area: 1 / 1;
   width: 100%;
-  --counter-art: url('/assets/ui/hud-coins.webp');
-}
-#hud #play-wallet::after { content: none; }
-#hud #play-wallet::before {
-  inset: 2px 0;
-  width: auto; height: auto;
+  padding-inline-start: 40%;
 }
 #hud #play-settings {
   grid-area: 1 / 3; justify-self: end; border-radius: 30%;

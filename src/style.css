@@ -28,7 +28,11 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
   --safe-top: max(var(--cut-top), clamp(0px, var(--extra-height), var(--head-room)));
   --safe-height: calc(var(--vh) - var(--safe-top) - var(--cut-bottom));
   --safe-width: calc(100vw - var(--cut-left) - var(--cut-right));
+  /* Phần chơi, sảnh và hộp kết quả ở lớp trên cùng dùng chung một khung dọc. */
+  --frame-width: min(var(--safe-width), var(--safe-height) * .5625);
+  --frame-height: min(var(--safe-height), var(--safe-width) * 2.25);
 }
+@media (max-aspect-ratio: 4/9) { :root { --frame-height: var(--safe-height); } }
 @supports (height: 100dvh) { :root { --vh: 100dvh; } }
 /* Cả HUD và Phaser lấy cùng một khung. Chỉ trừ phần khuyết ở lớp ngoài. */
 body {
@@ -41,8 +45,7 @@ body {
   user-select: none; -webkit-user-select: none;
 }
 #app {
-  width: min(var(--safe-width), var(--safe-height) * .5625);
-  height: min(var(--safe-height), var(--safe-width) * 2.25);
+  width: var(--frame-width); height: var(--frame-height);
   position: relative; isolation: isolate; container-type: inline-size;
 }
 /* Chỉ tranh nền tràn ra sau camera và thanh điều hướng. */
@@ -53,6 +56,8 @@ body {
 }
 #game, #hud, #home { position: absolute; inset: 0; }
 #game { touch-action: none; }
+/* Giữ kích thước cho Phaser khi đổi màn, không để lớp chơi vẽ đè hoặc bắt chạm ở sảnh. */
+#app:not([data-screen=play]) #game { visibility: hidden; pointer-events: none; }
 #game canvas { display: block; }
 #hud { pointer-events: none; }
 button {

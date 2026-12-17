@@ -56,7 +56,8 @@ async function play(viewport, reduced) {
     }
     const safe = reduced ? [0, 0] : [59, 34];
     async function checkSafeArea() {
-      for (const id of ['#finish-home', '#finish-primary', '#finish-level', '.finish-ribbon']) {
+      assert.ok(await page.locator('#finish-level').isHidden());
+      for (const id of ['#finish-home', '#finish-primary', '.finish-ribbon']) {
         const box = await page.locator(id).boundingBox();
         assert.ok(box.y >= safe[0] && box.y + box.height <= viewport.height - safe[1], id + ' safe area');
         assert.ok(box.x >= 0 && box.x + box.width <= viewport.width, id + ' horizontal clearance');

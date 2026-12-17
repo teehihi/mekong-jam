@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { playButtonPop, toggleSound, unlockSound } from '../src/audio.ts';
+import { play, playButtonPop, toggleSound, unlockSound } from '../src/audio.ts';
 
 test('Nút phát một tiếng pop, không phát trên canvas, nút khóa hoặc khi tắt âm', async t => {
-  const played = [];
+  const played = [], cues = [];
   const embedded = Object.fromEntries(
     ['entry', 'startingSound', 'launch', 'wake', 'blocked', 'dock', 'match', 'won', 'festival', 'lost']
       .map(name => ['sfx/' + name + '.mp3', 'data:audio/mpeg;base64,' + btoa(name)]),
@@ -17,13 +17,19 @@ test('Nút phát một tiếng pop, không phát trên canvas, nút khóa hoặc
     currentTime = 0;
     destination = {};
     resume() { this.state = 'running'; return Promise.resolve(); }
-    async decodeAudioData(data) { return new TextDecoder().decode(data); }
-    createGain() { return { connect() {}, disconnect() {}, gain: {} }; }
+    async decodeAudioData(data) { return { name: new TextDecoder().decode(data), duration: 3.76 }; }
+    createGain() {
+      return { connect() {}, disconnect() {}, gain: { setValueAtTime() {}, linearRampToValueAtTime() {} } };
+    }
     createBufferSource() {
       return {
         connect(gain) { return gain; },
         disconnect() {},
-        start() { played.push(this.buffer); this.onended(); },
+        start(when, offset, length) {
+          played.push(this.buffer.name);
+          cues.push({ when, offset, length });
+          this.onended();
+        },
       };
     }
   }
@@ -60,4 +66,16 @@ test('Nút phát một tiếng pop, không phát trên canvas, nút khóa hoặc
   playButtonPop(click);
   await new Promise(setImmediate);
   assert.deepEqual(played, ['entry', 'entry']);
+
+  await t.test('Khung đầu chậm 210 ms vẫn khớp nhạc thắng và cắt trước đoạn xu khi chơi lại', async sub => {
+    let now = 1200;
+    sub.mock.method(performance, 'now', () => now);
+    play('festival', 2.25);
+    now += 210;
+    await new Promise(setImmediate);
+    assert.equal(played.at(-1), 'festival');
+    const { offset, length } = cues.at(-1);
+    assert.equal(offset, .21);
+    assert.equal(offset + length, 2.25);
+  });
 });

@@ -113,8 +113,8 @@ export class BrandReveal {
 
   draw(ctx: Brush, ms: number) {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    const entry = phase(ms, FINALE.boat, 450);
-    const cheer = Math.sin(Math.PI * phase(ms, FINALE.burst - 65, 385));
+    const entry = phase(ms, FINALE.boat, 360);
+    const cheer = Math.sin(Math.PI * (1 - phase(ms, FINALE.burst, 336)) ** 2);
     const scale = 1 - (1 - entry) ** 3 * Math.cos(6.7 * entry) + .045 * cheer;
     const squash = Math.sin(entry * Math.PI * 2) * .11 + .04 * cheer;
     ctx.save();
@@ -123,15 +123,15 @@ export class BrandReveal {
     ctx.scale(scale * (1 - squash), scale * (1 + squash));
     ctx.translate(-450, -345);
     // Hết chuyển động từng chữ, dùng ảnh gốc để giữ nguyên cả bóng tiếp xúc giữa các mép chữ.
-    if (ms >= letterTime(letters.length - 1) + 254) ctx.drawImage(this.art, 0, 0);
+    if (ms >= FINALE.burst) ctx.drawImage(this.art, 0, 0);
     else this.assemble(ctx, ms);
-    blink(ctx, Math.sin(Math.PI * phase(ms, 215, 155)) + Math.sin(Math.PI * phase(ms, 1620, 155)));
+    blink(ctx, Math.sin(Math.PI * phase(ms, 165, 135)) + Math.sin(Math.PI * phase(ms, FINALE.burst + 104, 155)));
     ctx.restore();
   }
 
   private assemble(ctx: Brush, ms: number) {
     ctx.drawImage(this.deck, 130, 208);
-    const back = phase(ms, 305, 275);
+    const back = phase(ms, 165, 155);
     if (back > 0) {
       ctx.save();
       ctx.translate(0, 115 * (1 - back) ** 2);
@@ -175,10 +175,14 @@ export class BrandReveal {
     }
     ctx.drawImage(this.hull, 0, 188);
     for (const [i, item] of this.glyphs.entries()) {
-      const t = phase(ms, letterTime(i), 254);
+      // Chữ đến đúng vị trí ở nhịp gõ. Chữ cuối nhập vào cú nảy chung của logo.
+      const hit = letterTime(i);
+      const t = phase(ms, hit - FINALE.letterLead, FINALE.letterLead);
       if (!t) continue;
-      const lift = (1 - t) ** 3;
-      const pop = 1 - lift * Math.cos(t * 7.8);
+      const lift = (1 - t) ** 2;
+      const rebound = phase(ms, hit, 128);
+      const bounce = Math.sin(Math.PI * rebound) * (1 - rebound) * phase(FINALE.burst - ms, 0, 55);
+      const pop = Math.sin(t * Math.PI / 2) + .19 * bounce;
       ctx.save();
       ctx.translate(item.x + 55 * item.tilt * lift, item.y + (i < 6 ? -150 : 118) * lift);
       ctx.rotate(item.tilt * .37 * lift);

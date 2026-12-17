@@ -3,6 +3,8 @@
 import { execFileSync } from 'node:child_process';
 import { FINALE as at, letterTime } from '../src/finale-timing.ts';
 
+// Nhạc nhấn khi ruy băng gần dừng hẳn. Giữ đúng bản thu trước khi đổi nhịp vào của chữ.
+const praiseHit = 1880;
 const hz = 44100, tau = 2 * Math.PI;
 const samples = new Float32Array(Math.ceil(hz * (at.ready + 240) / 1000));
 const tone = midi => 440 * 2 ** ((midi - 69) / 12);
@@ -64,20 +66,21 @@ function thump(ms, strength) {
 // Lấy đà ở La trưởng, sau đó là chín tiếng gõ theo từng chữ.
 thump(0, .25);
 mix(0, .31, .15, (t, u) => wave(127 * t + 288 * t * t) * (1 - u) ** 2);
-[57, 64, 69, 73, 76].forEach((n, i) => pluck(32 + i * 65, n, .245, .39));
-chime(316, 88, .065);
-[69, 73, 76, 78, 76, 73, 71, 75, 80].forEach((n, i) => {
+[57, 64, 69, 73, 76].forEach((n, i) => pluck(32 + i * 49, n, .245, .31));
+chime(letterTime(0) - at.letterLead, 88, .065, .24);
+[69, 73, 76, 78, 76, 73, 76, 80, 81].forEach((n, i) => {
   const ms = letterTime(i);
-  pluck(ms, n, .24);
+  const gap = ms === at.burst ? 100 : letterTime(i + 1) - ms;
+  pluck(ms, n, .24, gap * .0026);
   // Tiếng bật ngắn như bong bóng nổi trên mặt nước.
-  mix(ms, .079, .09, (t, u) => wave(tone(n + 9) * t * (.84 + .63 * u)) * (1 - u) ** 2, .001);
+  mix(ms, gap * .0008, .09, (t, u) => wave(tone(n + 9) * t * (.84 + .63 * u)) * (1 - u) ** 2, .001);
   if (i % 2 === 0) chime(ms, n + 12, .038, .19);
 });
 for (const [ms, root, harmony] of [
-  [50, 45, [57, 64, 73]], [480, 42, [54, 61, 69]],
-  [880, 38, [57, 62, 66]], [1080, 40, [56, 59, 64]],
-  [1280, 47, [56, 64, 68]], [at.burst, 45, [57, 64, 69, 73]],
-  [at.praise, 38, [54, 57, 62, 69]], [at.praise + 194, 40, [56, 59, 64]],
+  [50, 45, [57, 64, 73]], [letterTime(0), 42, [54, 61, 69]],
+  [letterTime(3), 38, [57, 62, 66]], [letterTime(6), 47, [56, 64, 68]],
+  [at.burst, 45, [57, 64, 69, 73]], [at.burst + 416, 52, [57, 64, 69]],
+  [praiseHit, 38, [54, 57, 62, 69]], [praiseHit + 194, 40, [56, 59, 64]],
   [at.coin, 45, [57, 61, 64]], [2650, 40, [56, 62, 64]],
   [at.paid, 45, [57, 61, 64, 69]],
 ]) {
@@ -88,13 +91,16 @@ for (const [ms, root, harmony] of [
   fizz(ms + 100, .1, .07, .48);
 }
 
+// Tiếng ngân theo cú nhún của ghe, dẫn vào lời khen ở đúng nhịp cũ.
+[85, 88, 93].forEach((n, i) => chime(at.burst + 418 + i * 117, n, .057 - i * .008, .38));
+
 // Hai chùm pháo và đuôi giấy lách tách.
 for (const ms of [at.burst, at.burst + 185]) {
   thump(ms, .19);
   fizz(ms, .355, .28, .32);
   for (let i = 0; i < 12; i++) fizz(ms + 34 + i * 21 + noise() * 9, .035, .105, .58);
 }
-for (const [ms, n] of [[at.burst, 81], [at.praise, 78], [at.praise + 180, 80], [at.coin, 81]]) {
+for (const [ms, n] of [[at.burst, 81], [praiseHit, 78], [praiseHit + 180, 80], [at.coin, 81]]) {
   horn(ms, n - 12, .23, .083);
   chime(ms, n, .092);
   pluck(ms, n, .17, .31);

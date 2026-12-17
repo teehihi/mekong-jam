@@ -48,6 +48,7 @@ export class RiverScene extends Phaser.Scene {
   private dockFreeAt = 0;
   private pace = 1;
   private resultAt = Infinity;
+  private winClockOrigin?: number;
   private loadError = false;
 
   preload() {
@@ -73,11 +74,20 @@ export class RiverScene extends Phaser.Scene {
 
   private resetView() {
     this.resultAt = Infinity;
+    this.winClockOrigin = undefined;
     this.cameras.main.setZoom(1);
     resetSounds();
     this.tweens.killAll();
     // destroy() tự xóa đối tượng khỏi danh sách, nên duyệt trên bản sao.
     for (const child of [...this.children.getChildren()]) child.destroy();
+    // Sau kết quả, Phaser đã ngủ nên sẽ không có lượt preRender để xóa ảnh cũ.
+    // Dọn ngay bộ đệm dùng chung trước khi hiện sảnh hoặc mở màn khác.
+    const canvas = this.game.canvas;
+    const context = canvas.getContext('2d')!;
+    context.save();
+    context.resetTransform();
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.restore();
     this.onWater.clear();
     this.berths = [];
     this.flights.length = 0;
@@ -180,6 +190,8 @@ export class RiverScene extends Phaser.Scene {
       }
     }
     if (move.next.status !== 'playing') this.resultAt = Math.max(end + TIMING.result, this.dockFreeAt);
+    // Từ lúc ghe cuối cập bến, dùng cùng đồng hồ với phần đếm xu, kể cả khi máy vẽ chậm.
+    if (move.next.status === 'won') this.winClockOrigin = performance.now() - this.clockMs;
   }
 
   /** Cả dãy dùng cùng một tiến độ. Không hẹn callback cũ chạy sau khi bấm chơi lại. */
@@ -224,7 +236,8 @@ export class RiverScene extends Phaser.Scene {
     this.pace += (target - this.pace) * Math.min(delta / TIMING.paceRamp, 1);
     this.tweens.timeScale = this.pace;
     // Sau khung bị treo, không bỏ qua cả khúc cua hoặc lượt ghép.
-    this.clockMs += Math.min(delta * this.pace, TIMING.maxFrame);
+    if (this.winClockOrigin === undefined) this.clockMs += Math.min(delta * this.pace, TIMING.maxFrame);
+    else this.clockMs = performance.now() - this.winClockOrigin;
     for (const boat of this.onWater.values()) boat.idle(this.clockMs);
     for (const f of this.flights) this.animateFlight(f);
     this.updateBerths();

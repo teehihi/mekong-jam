@@ -242,6 +242,3 @@ dialog::backdrop { background: #00365199; backdrop-filter: blur(2px); }
   #choose { min-height: 44px; }
   #app[data-screen=home] :is(#help,#sound) { width: 12cqw; height: 12cqw; }
 }
-@media (max-aspect-ratio: 4/9) {
-  #app { height: var(--safe-height); }
-}

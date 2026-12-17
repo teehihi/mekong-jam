@@ -157,7 +157,10 @@ export function play(cue: Cue, duration?: number) {
   void Promise.all([decoded.get(key), resumed]).then(([buffer]) => {
     if (!buffer || !soundOn || document.hidden || generation !== session || audio.state !== 'running') return;
     const now = performance.now();
-    if (now - requested > (cue === 'start' ? 500 : cue === 'button' ? 180 : 125)) return;
+    const lag = now - requested;
+    if (lag > (cue === 'start' || cue === 'festival' ? 500 : cue === 'button' ? 180 : 125)) return;
+    // Nếu khung đầu mất nhiều thời gian dựng, vào đúng phách đang hiện trên màn hình.
+    const offset = cue === 'festival' ? lag / 1000 : 0;
     if (now - (lastPlayed.get(cue) ?? -Infinity) < cooldown) return;
     let when = audio.currentTime;
     if (voices.size >= MAX_VOICES) {
@@ -176,10 +179,11 @@ export function play(cue: Cue, duration?: number) {
     voices.add(voice);
     source.onended = () => { voices.delete(voice); source.disconnect(); gain.disconnect(); };
     if (duration && duration < buffer.duration) {
-      gain.gain.setValueAtTime(volume, when + duration - .075);
-      gain.gain.linearRampToValueAtTime(0, when + duration);
-      source.start(when, 0, duration);
-    } else source.start(when);
+      const length = duration - offset;
+      gain.gain.setValueAtTime(volume, when + length - .075);
+      gain.gain.linearRampToValueAtTime(0, when + length);
+      source.start(when, offset, length);
+    } else source.start(when, offset);
   }).catch(() => {});
 }
 

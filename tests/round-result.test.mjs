@@ -45,8 +45,19 @@ test('Bến chưa đầy không trừ tim, thông báo thua lặp chỉ mất m�
   assert.deepEqual([user.hearts, user.losses, user.completed.size], [4, 1, 0]);
 });
 
-test('Tách chín nhịp chữ, sau đó pháo hoa, lời khen, đếm xu và mở nút sau 3–5 giây', () => {
-  assert.ok(letterTime(0) > FINALE.boat && letterTime(8) < FINALE.burst);
+test('Chín chữ dồn nhịp, pháo hoa trùng chữ cuối và có thời gian đọc lời khen trước khi đếm xu', () => {
+  const hits = Array.from({ length: 9 }, (_, index) => letterTime(index));
+  const gaps = hits.slice(1).map((hit, i) => hit - hits[i]);
+  const firstLetter = hits[0] - FINALE.letterLead;
+  assert.ok(firstLetter > FINALE.boat && firstLetter <= 250);
+  assert.ok(gaps[0] < 100 && gaps.at(-1) <= 50);
+  assert.ok(gaps.every((gap, i) => gap > 0 && (i === 0 || gap < gaps[i - 1])));
+  assert.equal(hits.at(-1), FINALE.burst);
+  assert.ok(FINALE.burst <= 1000);
+  assert.deepEqual([FINALE.praise, FINALE.coin, FINALE.count, FINALE.paid, FINALE.navigation, FINALE.ready],
+    [1500, 2250, 2420, 3050, 3170, 3520]);
+  assert.ok(FINALE.coin - FINALE.praise >= 600);
+  assert.ok(FINALE.paid + TIMING.result >= 3000 && FINALE.paid + TIMING.result <= 4000);
   assert.ok(FINALE.burst < FINALE.praise && FINALE.praise < FINALE.coin);
   assert.ok(FINALE.coin < FINALE.count && FINALE.paid < FINALE.navigation);
   assert.ok(FINALE.ready + TIMING.result >= 3000 && FINALE.ready + TIMING.result <= 5000);

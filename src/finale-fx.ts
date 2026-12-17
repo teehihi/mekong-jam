@@ -31,7 +31,7 @@ function star(g: Brush, x: number, y: number, r: number) {
 
 function firework(g: Brush, x: number, y: number, age: number, color: string) {
   const t = phase(age, 0, 745);
-  if (t <= 0 || t >= 1) return;
+  if (age < 0 || t >= 1) return;
   g.save();
   g.translate(x, y);
   g.lineCap = 'round';
@@ -87,7 +87,7 @@ function coins(g: Brush, image: HTMLImageElement, ms: number) {
     g.translate(from + dx * t, y + (814 - y) * t ** 2);
     g.rotate((t - .5) * 1.4);
     const scale = .52 + .52 * Math.sin(pi * t);
-    g.scale(scale * (.3 + .7 * Math.abs(Math.cos(t * pi * 2))), scale);
+    g.scale(scale, scale);
     g.drawImage(image, 384, 0, 128, 128, -42, -42, 84, 84);
     g.restore();
   }
@@ -100,7 +100,8 @@ export function festivalFx(g: Brush, badges: HTMLImageElement, ms: number, earne
   const age = ms - FINALE.burst;
   if (age >= 0) {
     for (const [x, y, delay, color] of fireworks) firework(g, x, y, age - delay, color);
-    confetti(g, age);
+    // Giấy đã vượt qua hai mép màn hình ngay khi chữ M cuối chạm đích.
+    confetti(g, age + 140);
     if (earned) {
       coins(g, badges, ms);
       if (ms > FINALE.paid) confetti(g, ms - FINALE.paid, 42);

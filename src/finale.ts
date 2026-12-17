@@ -31,14 +31,20 @@ export class Finale {
     this.screen.oncancel = null;
     if (!this.screen.open) return;
     this.screen.close();
+    for (const canvas of this.screen.querySelectorAll('canvas')) {
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    }
     if (this.hull.parentElement?.id === 'stranded') el('#mascot .droplets').before(this.hull);
   }
 
   private pop(selector: string, delay: number, duration: number, lift: number, tilt = 0) {
+    // Giữ nguyên mặt tròn của đồng xu cả khi bảng thưởng bật lên và nảy lại.
+    const [entry, peak, settle] = selector === '#finish-reward'
+      ? ['.55', '1.1', '.98'] : ['.45,.65', '1.09,1.12', '1.03,.95'];
     const motion = el(selector).animate([
-      { opacity: 0, transform: 'translateY(' + lift + '%) scale(.45,.65) rotate(' + tilt + 'deg)' },
-      { opacity: 1, transform: 'translateY(-5%) scale(1.09,1.12) rotate(' + (-tilt * .18) + 'deg)', offset: .56 },
-      { opacity: 1, transform: 'translateY(2%) scale(1.03,.95)', offset: .79 },
+      { opacity: 0, transform: 'translateY(' + lift + '%) scale(' + entry + ') rotate(' + tilt + 'deg)' },
+      { opacity: 1, transform: 'translateY(-5%) scale(' + peak + ') rotate(' + (-tilt * .18) + 'deg)', offset: .56 },
+      { opacity: 1, transform: 'translateY(2%) scale(' + settle + ')', offset: .79 },
       { opacity: 1, transform: 'none' },
     ], { duration, delay, fill: 'backwards', easing: 'ease-out' });
     this.motions.push(motion);
@@ -55,7 +61,10 @@ export class Finale {
     this.primary.disabled = this.home.disabled = this.skip.disabled = true;
     this.skip.hidden = !won || reduced;
     el('#finish-primary span').textContent = label;
-    el('#finish-level').textContent = won ? 'Hoàn thành màn ' + level : 'Màn ' + level;
+    const heading = el('#finish-level');
+    // Khi thắng, chỉ dùng tên màn cho aria-labelledby của hộp thoại.
+    heading.hidden = won;
+    heading.textContent = (won ? 'Thắng màn ' : 'Màn ') + level;
     const replay = won && !reward;
     el('#finish-reward').classList.toggle('claimed', replay);
     el('#finish-summary').textContent = won ? replay ? 'Bạn đã nhận Xu Bến của màn này.' : '+' + reward + ' Xu Bến' :
@@ -90,7 +99,6 @@ export class Finale {
           { transform: 'none' },
         ], { duration: at.praise + 80, easing: 'ease-in-out' }));
         this.pop('.finish-ribbon', at.praise, 420, 38, -6);
-        this.pop('#finish-level', at.praise + 105, 330, 52);
         this.pop('#finish-reward', at.coin, 365, 54, -5);
         this.motions.push(el('.finish-coin').animate([
           { transform: 'none' }, { transform: 'scale(1.17) rotate(-12deg)' }, { transform: 'none' },
