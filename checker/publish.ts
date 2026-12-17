@@ -1,18 +1,18 @@
 import { readLevelFeed } from '../src/level-feed.ts';
 import type { Level } from '../src/rules.ts';
 
-export function onlinePublishing(current: () => Level, edit: (level: Level) => boolean) {
+type Actions = { edit: (level: Level) => void; inspect: (level: Level) => void; create: (id: number) => void; saved: (level: Level) => void };
+export function onlinePublishing(current: () => Level, actions: Actions) {
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const button = $<HTMLButtonElement>('publish');
-  const panel = $('published');
-  panel.hidden = button.hidden = location.protocol !== 'https:';
-  if (button.hidden) return () => {};
+  $('tabPublished').hidden = button.hidden = location.protocol !== 'https:';
+  if (button.hidden) return { setEnabled() {}, async refresh() {}, async find() { return undefined; } };
 
   const dialog = $<HTMLDialogElement>('publish-dialog');
   const key = $<HTMLInputElement>('publish-key');
   const confirm = $<HTMLButtonElement>('publish-confirm');
   const error = $('publish-error');
-  const toast = $('publish-toast');
+  const toast = $<HTMLDialogElement>('publish-toast');
   const list = $('published-list');
   const listState = $('published-state');
   let chosen: Level | undefined;
@@ -34,27 +34,46 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
     dialog.showModal();
   }
 
-  function paintList() {
+  function listedLevels() {
     const merged = new Map(live.map(level => [level.id, level]));
     for (const [id, value] of pending) {
       if (value) merged.set(id, value);
       else merged.delete(id);
     }
+    return merged;
+  }
+
+  function paintList() {
+    const merged = listedLevels();
     list.replaceChildren();
     for (const [id, level] of [...merged].sort(([a], [b]) => a - b)) {
       const row = document.createElement('div');
       const name = document.createElement('b');
+      const inspectButton = document.createElement('button');
       const editButton = document.createElement('button');
       const removeButton = document.createElement('button');
+      const details = document.createElement('div');
       name.textContent = 'Màn ' + id + ' · ' + level.name;
+      const summary = document.createElement('p');
+      const district = (level as Level & {district?: string}).district;
+      const districts: Record<string,string> = { orchard:'Bến Vườn', market:'Chợ Nổi', junction:'Ngã Ba Mekong' };
+      summary.textContent = (districts[district ?? 'orchard'] ?? 'Bến Vườn') + ' · ' +
+        level.rows.length + ' hàng × ' + level.rows[0].length + ' cột';
+      details.append(name, summary);
+      inspectButton.textContent = 'Xem';
+      inspectButton.setAttribute('aria-label', 'Xem màn ' + id);
+      inspectButton.onclick = () => actions.inspect(level);
       editButton.textContent = 'Sửa';
       editButton.setAttribute('aria-label', 'Sửa màn ' + id);
-      editButton.onclick = () => edit(level);
+      editButton.onclick = () => actions.edit(level);
       removeButton.textContent = 'Xoá';
       removeButton.className = 'danger';
       removeButton.setAttribute('aria-label', 'Xoá màn ' + id);
       removeButton.onclick = () => ask(level, true);
-      row.append(name, editButton, removeButton);
+      const controls = document.createElement('div');
+      controls.className = 'manage-actions';
+      controls.append(inspectButton, editButton, removeButton);
+      row.append(details, controls);
       list.append(row);
     }
     listState.textContent = pending.size ? 'Đang đồng bộ thay đổi lên game…' :
@@ -66,6 +85,7 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
       const response = await fetch('/levels.json', { cache: 'no-store' });
       if (!response.ok) throw Error();
       live = readLevelFeed(await response.json(), []).filter(level => level.id > 5);
+      $<HTMLButtonElement>('published-new').disabled = false;
       for (const [id, value] of pending) {
         if (JSON.stringify(live.find(level => level.id === id) ?? null) === JSON.stringify(value)) pending.delete(id);
       }
@@ -74,9 +94,7 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
   }
 
   function notify(title: string, detail: string, done: boolean) {
-    toast.hidden = false;
     toast.dataset.done = String(done);
-    $('publish-toast-icon').textContent = done ? '✓' : '…';
     $('publish-toast-title').textContent = title;
     $('publish-toast-detail').textContent = detail;
     $('publish-toast-play').hidden = !done;
@@ -87,26 +105,31 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
     const subject = 'Màn ' + level.id + ' · ' + level.name;
     notify(remove ? 'Đã lưu lệnh xoá' : 'Đã lưu ' + subject,
       remove ? subject + ' đang được gỡ khỏi game.' : 'Đang đồng bộ lên game. Không cần tải lại bản build.', false);
-    for (let i = 0; i < 10 && notice === id && !toast.hidden; i++) {
+    toast.showModal();
+    for (let i = 0; i < 10 && notice === id; i++) {
       await new Promise(resolve => setTimeout(resolve, 3500));
-      if (notice !== id || toast.hidden) return;
+      if (notice !== id) return;
       await refresh();
-      if (notice !== id || toast.hidden) return;
+      if (notice !== id) return;
       if (!pending.has(level.id)) {
-        notify((remove ? 'Đã xoá ' : 'Đã xuất bản ') + subject,
+        if (toast.open) notify((remove ? 'Đã xoá ' : 'Đã xuất bản ') + subject,
           remove ? 'Màn không còn trong danh sách online. Mở lại game để thấy thay đổi.' :
             'Màn đã có trong danh sách online. Mở lại game để cập nhật.', true);
         return;
       }
     }
-    if (notice === id && !toast.hidden) {
+    if (notice === id && toast.open) {
       notify('Đã lưu ' + subject, 'Game chưa nhận bản mới. Bấm Làm mới trong danh sách để kiểm tra lại.', false);
     }
   }
 
-  $('publish-toast-close').onclick = () => { toast.hidden = true; };
+  $('publish-toast-close').onclick = () => toast.close();
   button.onclick = () => ask(current(), false);
   $('published-refresh').onclick = refresh;
+  $('published-new').onclick = () => {
+    const next = Math.max(5, ...listedLevels().keys()) + 1;
+    actions.create(next);
+  };
   $('publish-cancel').onclick = () => dialog.close();
   dialog.addEventListener('close', () => { key.value = ''; });
   $<HTMLFormElement>('publish-form').onsubmit = async event => {
@@ -126,6 +149,7 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
       if (!response.ok) { error.textContent = result.message; return; }
       pending.set(level.id, remove ? null : readLevelFeed({ version: 1, levels: [level] }, [])[0]);
       paintList();
+      if (!remove) actions.saved(level);
       dialog.close();
       void watchUpdate(level, remove);
     } catch {
@@ -135,8 +159,12 @@ export function onlinePublishing(current: () => Level, edit: (level: Level) => b
     }
   };
   void refresh();
-  return (solved: boolean) => {
-    button.disabled = !solved || current().id < 6;
-    button.title = current().id < 6 ? 'Màn 1–5 nằm sẵn trong game.' : 'Cần kiểm có lời giải trước khi xuất bản.';
+  return {
+    refresh,
+    async find(id: number) { await refresh(); return listedLevels().get(id); },
+    setEnabled(solved: boolean) {
+      button.disabled = !solved || current().id < 6;
+      button.title = current().id < 6 ? 'Màn 1–5 nằm sẵn trong game.' : 'Cần kiểm có lời giải trước khi xuất bản.';
+    },
   };
 }

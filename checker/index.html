@@ -8,6 +8,7 @@
 <header><div><img id="logo" alt="Mekong Jam"><nav aria-label="Công cụ">
 <button id="tabCheck" aria-pressed="true">Kiểm màn</button>
 <button id="tabDraw" aria-pressed="false">Tạo màn</button>
+<button id="tabPublished" aria-pressed="false" hidden>Quản lý màn</button>
 </nav></div></header>
 <main id="check">
 <aside>
@@ -15,7 +16,6 @@
 <label for="sample">Màn mẫu</label>
 <select id="sample"></select>
 <label id="drop" for="file"><input id="file" type="file" accept=".json,application/json">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg>
 <b id="filename">Chọn hoặc thả file JSON</b><small>File chỉ được đọc trên máy này</small></label>
 <form>
 <label for="limit">Giới hạn trạng thái</label>
@@ -29,7 +29,7 @@
 <h2 id="name">Bản đồ</h2>
 <div id="board"></div>
 <div id="dock"></div>
-<nav><button id="back" aria-label="Lùi một bước">← Lùi</button><b id="step"></b><button id="next" aria-label="Tiến một bước">Tiến →</button></nav>
+<nav><button id="back" aria-label="Lùi một bước">Lùi</button><b id="step"></b><button id="next" aria-label="Tiến một bước">Tiến</button></nav>
 <p id="hint"></p>
 </section>
 <article>
@@ -41,7 +41,7 @@
 </main>
 <main id="draw" hidden>
 <aside>
-<h2>Thông tin màn</h2>
+<h2 id="editor-title">Thông tin màn</h2>
 <div class="pair"><label>ID màn<input id="id" type="number" min="1" required></label>
 <label>Chặng<select id="district"><option value="">Mặc định</option><option value="orchard">Bến Vườn</option><option value="market">Chợ Nổi</option><option value="junction">Ngã Ba Mekong</option></select></label></div>
 <label>Tên màn<input id="title" required></label>
@@ -51,7 +51,7 @@
 <button id="fresh">Tạo màn trống</button>
 </aside>
 <section>
-<div class="heading"><h2>Vẽ bản đồ</h2><button id="undo">↶ Hoàn tác</button></div>
+<div class="heading"><h2>Vẽ bản đồ</h2><button id="undo">Hoàn tác</button></div>
 <div id="palette"></div>
 <div id="canvas"></div>
 <p>Chạm hoặc kéo để tô. Chọn Nước để xóa.</p>
@@ -64,6 +64,22 @@
 <button id="save">Tải JSON</button>
 <button id="publish" hidden disabled>Đưa màn lên game</button>
 
+
+<details open><summary>Xem JSON</summary><pre id="json"></pre></details>
+
+</article>
+</main>
+<main id="published" hidden>
+  <section class="manage-card">
+    <div class="manage-header">
+      <div><h1>Quản lý màn</h1><p>Các màn online của Mekong Jam. Màn 1–5 nằm sẵn trong game.</p></div>
+      <div class="manage-actions"><button id="published-refresh" type="button">Làm mới</button>
+      <button id="published-new" type="button" disabled>Tạo màn mới</button></div>
+    </div>
+    <p id="published-state" aria-live="polite"></p>
+    <div id="published-list"></div>
+  </section>
+</main>
 <dialog id="publish-dialog" aria-labelledby="publish-title">
   <h2 id="publish-title">Đưa màn lên game</h2>
   <p id="publish-target"></p>
@@ -75,21 +91,14 @@
   </form>
   <small id="publish-error" aria-live="polite"></small>
 </dialog>
-<details open><summary>Xem JSON</summary><pre id="json"></pre></details>
-<section id="published" hidden>
-  <div class="heading"><h2>Màn đã xuất bản</h2><button id="published-refresh" type="button">Làm mới</button></div>
-  <p id="published-state" aria-live="polite"></p>
-  <div id="published-list"></div>
-</section>
-</article>
-</main>
-<aside id="publish-toast" hidden>
-  <span id="publish-toast-icon" aria-hidden="true"></span>
-  <div role="status" aria-live="polite" aria-atomic="true">
-    <strong id="publish-toast-title"></strong><p id="publish-toast-detail"></p>
-    <a id="publish-toast-play" href="https://teehihi.itch.io/mekong-jam" target="_blank" rel="noopener" hidden>Mở Mekong Jam ↗</a>
+<dialog id="publish-toast" aria-labelledby="publish-toast-title" aria-describedby="publish-toast-detail">
+  <div class="publish-notice" role="status" aria-live="polite" aria-atomic="true">
+    <h2 id="publish-toast-title"></h2><p id="publish-toast-detail"></p>
   </div>
-  <button id="publish-toast-close" type="button" aria-label="Đóng thông báo">×</button>
-</aside>
+  <div class="publish-notice-actions">
+    <button id="publish-toast-close" type="button" autofocus>Đóng</button>
+    <a id="publish-toast-play" href="https://teehihi.itch.io/mekong-jam" target="_blank" rel="noopener" hidden>Mở Mekong Jam</a>
+  </div>
+</dialog>
 <script>/*SCRIPT*/</script>
 </html>

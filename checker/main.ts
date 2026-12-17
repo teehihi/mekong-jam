@@ -1,4 +1,5 @@
 import { setupEditor } from './editor.ts';
+import { onlinePublishing } from './publish.ts';
 import logo from '../artwork/mekong-jam-logo.webp?inline';
 import Checker from './worker.ts?worker&inline';
 import { levels } from '../src/levels.ts';
@@ -9,15 +10,19 @@ type Result = ReturnType<typeof checkLevel> & { level: Level };
 const images = import.meta.glob('../public/assets/boats/*.webp', { eager: true, query: '?inline', import: 'default' });
 const $ = (id: string) => document.getElementById(id)!;
 ($('logo') as HTMLImageElement).src = logo;
-function tab(draw: boolean) {
-  $('check').hidden = draw;
-  $('draw').hidden = !draw;
-  $('tabCheck').setAttribute('aria-pressed', String(!draw));
-  $('tabDraw').setAttribute('aria-pressed', String(draw));
-  window.scrollTo(0,0);
+type StudioPage = 'check' | 'draw' | 'published';
+function showPage(page: StudioPage, hash?: string) {
+  if (hash !== undefined && location.hash !== hash) history.pushState(null, '', hash);
+  for (const [view, button] of [['check', 'tabCheck'], ['draw', 'tabDraw'], ['published', 'tabPublished']]) {
+    $(view).hidden = view !== page;
+    $(button).setAttribute('aria-pressed', String(view === page));
+  }
+  window.scrollTo(0, 0);
 }
+const tab = (draw: boolean) => showPage(draw ? 'draw' : 'check', draw ? '#tao-man' : '#kiem-man');
 $('tabCheck').onclick = () => tab(false);
 $('tabDraw').onclick = () => tab(true);
+$('tabPublished').onclick = () => { showPage('published', '#quan-ly'); void publishing.refresh(); };
 const select = $('sample') as HTMLSelectElement;
 const file = $('file') as HTMLInputElement;
 const budget = $('limit') as HTMLInputElement;
@@ -164,14 +169,24 @@ async function loadFile(f?: File) {
   }
 }
 
-const editor = setupEditor(boat, text => {
+let publishing: ReturnType<typeof onlinePublishing>;
+function verifyDraft(text: string, hash = '#kiem-man') {
   revision++;
   source = text;
   select.value = '';
   $('filename').textContent = 'Bản vẽ · Chọn file khác';
   $('run').removeAttribute('disabled');
-  tab(false);
+  showPage('check', hash);
   run();
+}
+const editor = setupEditor(boat, verifyDraft, ready => publishing?.setEnabled(ready));
+publishing = onlinePublishing(editor.current, {
+  edit(level) {
+    if (editor.open(level, true)) showPage('draw', '#chinh-sua/' + level.id);
+  },
+  inspect(level) { verifyDraft(JSON.stringify(level, null, 2), '#xem/' + level.id); },
+  create(id) { if (editor.create(id)) tab(true); },
+  saved: editor.saved,
 });
 $('edit').onclick = () => {
   if (editable && editor.open(editable)) tab(true);
@@ -195,3 +210,18 @@ $('back').onclick = () => display(step-1);
 $('next').onclick = () => display(step+1);
 select.value = String(levels.find(l => l.id === 5)?.id ?? levels[0].id);
 sample();
+async function restorePage() {
+  const route = location.hash.slice(1);
+  const match = /^(chinh-sua|xem)\/(\d+)$/.exec(route);
+  if (location.protocol === 'https:' && match) {
+    showPage('published');
+    const level = await publishing.find(Number(match[2]));
+    if (location.hash !== '#' + route) return;
+    if (level && match[1] === 'chinh-sua' && editor.open(level, true)) showPage('draw');
+    else if (level && match[1] === 'xem') verifyDraft(JSON.stringify(level, null, 2), location.hash);
+    return;
+  }
+  showPage(route === 'tao-man' ? 'draw' : route === 'quan-ly' && location.protocol === 'https:' ? 'published' : 'check');
+}
+window.addEventListener('popstate', () => void restorePage());
+void restorePage();

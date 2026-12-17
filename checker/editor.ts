@@ -1,4 +1,3 @@
-import { onlinePublishing } from './publish.ts';
 import { COLORS, colorCodes, colorRows, validateLevel, type Color, type Level } from '../src/rules.ts';
 
 type Draft = Level & { district?: string };
@@ -9,11 +8,11 @@ function label(key: Brush) {
 }
 const $ = (id: string) => document.getElementById(id)!;
 const field = (id: string) => $(id) as HTMLInputElement;
-const blank = (): Draft => ({
-  id: 6, name: 'Chợ sớm', district: 'market', hint: '', dockCapacity: 5, rows: Array(5).fill('.....'),
+const blank = (id = 6): Draft => ({
+  id, name: 'Chợ sớm', district: 'market', hint: '', dockCapacity: 5, rows: Array(5).fill('.....'),
 });
 
-export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text: string) => void) {
+export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text: string) => void, canPublish: (ready: boolean) => void) {
   const grid = $('canvas');
   const history: Draft[] = [];
   let draft = blank();
@@ -23,7 +22,7 @@ export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text:
   let valid = false;
   let endpoints = new Set<number>();
   const json = () => JSON.stringify(draft, null, 2);
-  const publishing = onlinePublishing(() => draft, open);
+  let fixedId = false;
 
   function remember() {
     history.push(structuredClone(draft));
@@ -56,7 +55,7 @@ export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text:
     }
     $('undo').toggleAttribute('disabled', !history.length);
     $('save').toggleAttribute('disabled', !valid);
-    publishing(valid && solved.has(json()));
+    canPublish(valid && solved.has(json()));
     $('verify').toggleAttribute('disabled', !valid);
   }
 
@@ -70,6 +69,8 @@ export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text:
   function render() {
     const width = draft.rows[0].length;
     field('id').value = String(draft.id);
+    field('id').readOnly = fixedId;
+    $('editor-title').textContent = fixedId ? 'Chỉnh Màn ' + draft.id : 'Thông tin màn';
     field('title').value = draft.name;
     field('tip').value = draft.hint;
     field('district').value = draft.district ?? '';
@@ -194,11 +195,12 @@ export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text:
     draft.rows = previous.rows;
     render();
   };
-  function open(level: Draft) {
+  function open(level: Draft, lockId = false) {
     if (changed && !confirm('Thay bản vẽ hiện tại? Các thay đổi chưa tải sẽ mất.')) return false;
     history.length = 0;
     changed = false;
     draft = structuredClone(level);
+    fixedId = lockId;
     draft.rows = colorRows(level.rows);
     render();
     return true;
@@ -214,7 +216,9 @@ export function setupEditor(boat: (f: Color) => HTMLImageElement, verify: (text:
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   };
   render();
-  return { open, checked(level: Level, ok: boolean) {
+  return { open, current: () => draft, create: (id: number) => open(blank(id)),
+    saved(level: Level) { if (JSON.stringify(level) === JSON.stringify(draft)) changed = false; },
+    checked(level: Level, ok: boolean) {
     if (ok) solved.add(JSON.stringify({ ...level, rows: colorRows(level.rows) },null,2));
     update();
   }};
