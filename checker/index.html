@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline'; img-src data:; worker-src blob: data:">
+<title>Kiểm màn · Mekong Jam</title>
+<style>/*STYLE*/</style>
+<header><div><img id="logo" alt="Mekong Jam"><nav aria-label="Công cụ">
+<button id="tabCheck" aria-pressed="true">Kiểm màn</button>
+<button id="tabDraw" aria-pressed="false">Tạo màn</button>
+</nav></div></header>
+<main id="check">
+<aside>
+<h1>Kiểm màn</h1>
+<label for="sample">Màn mẫu</label>
+<select id="sample"></select>
+<label id="drop" for="file"><input id="file" type="file" accept=".json,application/json">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg>
+<b id="filename">Chọn hoặc thả file JSON</b><small>File chỉ được đọc trên máy này</small></label>
+<form>
+<label for="limit">Giới hạn trạng thái</label>
+<input id="limit" type="number" min="1" required value="180000">
+<button id="run">Kiểm màn</button>
+</form>
+<button id="edit" disabled>Chỉnh màn này</button>
+<div role="status"><strong id="status"></strong><p id="detail"></p></div>
+</aside>
+<section>
+<h2 id="name">Bản đồ</h2>
+<div id="board"></div>
+<div id="dock"></div>
+<nav><button id="back" aria-label="Lùi một bước">← Lùi</button><b id="step"></b><button id="next" aria-label="Tiến một bước">Tiến →</button></nav>
+<p id="hint"></p>
+</section>
+<article>
+<h2>Đường giải</h2>
+<p>Chọn số ô để xem bến sau lượt đó. Ô 0 ở góc trên trái, đếm từ trái sang phải rồi xuống hàng.</p>
+<div id="path"></div>
+<p id="note"></p>
+</article>
+</main>
+<main id="draw" hidden>
+<aside>
+<h2>Thông tin màn</h2>
+<div class="pair"><label>ID màn<input id="id" type="number" min="1" required></label>
+<label>Chặng<select id="district"><option value="">Mặc định</option><option value="orchard">Bến Vườn</option><option value="market">Chợ Nổi</option><option value="junction">Ngã Ba Mekong</option></select></label></div>
+<label>Tên màn<input id="title" required></label>
+<label>Gợi ý<textarea id="tip" rows="2"></textarea></label>
+<div class="pair"><label>Hàng<select id="height"></select></label><label>Cột<select id="width"></select></label></div>
+<p id="walls"></p>
+<button id="fresh">Tạo màn trống</button>
+</aside>
+<section>
+<div class="heading"><h2>Vẽ bản đồ</h2><button id="undo">↶ Hoàn tác</button></div>
+<div id="palette"></div>
+<div id="canvas"></div>
+<p>Chạm hoặc kéo để tô. Chọn Nước để xóa.</p>
+</section>
+<article>
+<h2>Xuất màn</h2>
+<b id="totals"></b>
+<p id="warning" aria-live="polite"></p>
+<button id="verify">Kiểm màn vừa vẽ</button>
+<button id="save">Tải JSON</button>
+<details open><summary>Xem JSON</summary><pre id="json"></pre></details>
+</article>
+</main>
+<script>/*SCRIPT*/</script>
+</html>

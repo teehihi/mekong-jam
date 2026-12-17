@@ -16,6 +16,7 @@
   },
   "include": [
     "src/**/*.ts",
+    "checker/**/*.ts",
     "vite.config.ts"
   ]
 }

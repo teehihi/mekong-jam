@@ -161,3 +161,7 @@
   .fleet-stage .fleet-portrait { animation: none; }
   #actions .fleet-panel button.fleet-card { transition: none; }
 }
+.fleet-panel :is([data-avatar=b],[data-avatar=C],[data-avatar=p],[data-avatar=i],[data-avatar=n]) {
+  --fleet-light:#eafefe; --fleet-mid:#9be5dd; --fleet-color:#50bfbd;
+  --fleet-rim:#befbee; --fleet-edge:#166065; --fleet-wash:#daf7ef;
+}

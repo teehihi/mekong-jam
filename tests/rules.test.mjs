@@ -48,7 +48,7 @@ test('Trạng thái bất biến, chạm trùng, nước trống và ngoài bàn
   const before = start(level);
   const move = collect(level, before, 6);
   assert.deepEqual(before, start(level));
-  assert.deepEqual(move.next.dock, ['B']);
+  assert.deepEqual(move.next.dock, ['y']);
   for (const i of [6, 0, -1, 25]) assert.equal(collect(level, move.next, i).reason, 'missing');
   assert.deepEqual(start(level).dock, []);
 });
@@ -59,7 +59,7 @@ test('Ba tàu không sát nhau vẫn ghép, giữ thứ tự các tàu còn lạ
   const move = collect(level, before, 8);
   assert.deepEqual(move.removed, [0, 2, 4]);
   assert.equal(move.arrival, 4);
-  assert.deepEqual(move.next.dock, ['W', 'W']);
+  assert.deepEqual(move.next.dock, ['g', 'g']);
   const win = collect(level, move.next, 18).next;
   assert.equal(win.status, 'won');
   assert.deepEqual(win.dock, []);

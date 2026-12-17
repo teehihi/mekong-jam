@@ -17,7 +17,7 @@ test('Ô avatar và ghe dự trữ; chỉ mở ghe khi người chơi đã gặp
   const full = fleetCatalog(levels, new Set([1, 2, 3]));
   assert.equal(full.length, 9);
   assert.equal(full.filter(b => !b.discovered).length, 5);
-  assert.equal(full.filter(b => b.collectible).length, 4);
+  assert.equal(full.filter(b => b.collectible).length, 9);
 });
 
 test('Ghe khóa chỉ có tên ???, không có trái cây, tên hay gợi ý màn', () => {

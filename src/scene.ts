@@ -105,9 +105,9 @@ export class RiverScene extends Phaser.Scene {
     this.state = start(level);
     drawTerrain(this, level);
     this.fx = new WaterFx(this, level);
-    for (const [key, fruit] of Object.entries(this.state.boats)) {
+    for (const [key, color] of Object.entries(this.state.boats)) {
       const index = Number(key);
-      this.onWater.set(index, new BoatView(this, level, index, fruit, this.reduceMotion));
+      this.onWater.set(index, new BoatView(this, level, index, color, this.reduceMotion));
     }
     this.refresh();
     this.ui.update(this.state);
@@ -131,7 +131,7 @@ export class RiverScene extends Phaser.Scene {
       }
       return;
     }
-    const plan = planBerth(this.state.dock, move.fruit);
+    const plan = planBerth(this.state.dock, move.color);
     const channel = waterway(this.level, this.state, index, plan.slot);
     if (!channel) {
       // Lỗi bố cục khi thử JSON mới. Không bịa đường tắt hay kết quả thắng thua.

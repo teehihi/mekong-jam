@@ -5,6 +5,7 @@ const guest = 'Thuyền trưởng';
 export const AVATARS = {
   B: 'Chuối', D: 'Thanh long', W: 'Dưa hấu', O: 'Quýt',
   M: 'Măng cụt', R: 'Chôm chôm', L: 'Hoa sen', C: 'Dừa', S: 'Khế',
+  b: 'Việt quất', p: 'Bưởi hồng', i: 'Mãng cầu', n: 'Nhãn',
 } as const;
 export type Avatar = keyof typeof AVATARS;
 export const PROFILE_NAME_MAX = 24;
