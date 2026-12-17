@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { publishLevel } from '../src/publish-level.server.mjs';
 
 const origin = 'https://mekong-jam-level-studio.vercel.app';
-const secrets = { key: 'unit-test-only-not-a-deployment-key', githubToken: 'test-only' };
+const secrets = { key: 'test-key-only-16', githubToken: 'test-only' };
 const level = { id: 6, name: 'Bến mới', hint: '', rows: ['yyy','...'], dockCapacity: 5 };
 function request(data, key = secrets.key, sender = origin) {
   return new Request(origin + '/api/publish-level', {
@@ -17,6 +17,7 @@ test('Chỉ admin từ Studio mới gửi được; bảo vệ năm màn đóng 
   assert.equal((await publishLevel(request(level, 'wrong'), secrets, never)).status, 401);
   assert.equal((await publishLevel(request(level, secrets.key, 'https://other.example'), secrets, never)).status, 403);
   assert.equal((await publishLevel(request(level), {}, never)).status, 503);
+  assert.equal((await publishLevel(request(level), { ...secrets, key: 'test-short' }, never)).status, 503);
   assert.equal((await publishLevel(request({ ...level, id: 5 }), secrets, never)).status, 409);
   assert.equal((await publishLevel(request({ ...level, rows: ['yy'] }), secrets, never)).status, 422);
 });

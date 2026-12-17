@@ -12,7 +12,7 @@ export async function publishLevel(request, secrets, github = fetch) {
   const reply = (status, message, commit) =>
     Response.json({ message, commit }, { status, headers: { 'Cache-Control': 'no-store' } });
   if (request.headers.get('origin') !== STUDIO) return reply(403, 'Chỉ xuất bản từ Level Studio.');
-  if (!secrets.key || secrets.key.length < 32 || !secrets.githubToken) {
+  if (!secrets.key || secrets.key.length < 16 || !secrets.githubToken) {
     return reply(503, 'Chưa cấu hình quyền xuất bản. Tải JSON vẫn hoạt động.');
   }
   const digest = (value) => createHash('sha256').update(value).digest();
