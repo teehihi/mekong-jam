@@ -11,9 +11,9 @@ import {
 import { createAchievementBadge, renderAchievementCollection } from './achievements-ui.ts';
 import { ProgressNotices } from './progress-notice.ts';
 import { AVATARS, HEART_MAX, PROFILE_NAME_MAX, displayName, loadProfile, refillHearts, heartCaption, saveProfile, type Avatar } from './home-profile.ts';
-import { hapticAvailable, hapticOn, musicOn, play, selectMusic, soundOn, toggleHaptic, toggleMusic, toggleSound } from './audio.ts';
+import { hapticAvailable, hapticOn, musicVolume, play, selectMusic, setMusicVolume, setSfxVolume, sfxVolume, toggleHaptic } from './audio.ts';
 import type { Level, State } from './rules.ts';
-import { settingsSwitch } from './settings-panel.ts';
+import { settingsSwitch, settingsVolume } from './settings-panel.ts';
 import { profileIcon } from './profile-icons.ts';
 import { RoundResult } from './round-result.ts';
 import { Finale } from './finale.ts';
@@ -294,8 +294,8 @@ export class GameUI {
     toggles.className = 'settings-toggles';
     actions.append(toggles);
     toggles.append(
-      settingsSwitch('music', 'Nhạc nền', () => musicOn, toggleMusic),
-      settingsSwitch('sound', 'Hiệu ứng âm thanh', () => soundOn, toggleSound),
+      settingsVolume('music', 'Nhạc nền', musicVolume, setMusicVolume),
+      settingsVolume('effects', 'Hiệu ứng âm thanh', sfxVolume, setSfxVolume, () => play('button')),
     );
     if (hapticAvailable()) toggles.append(settingsSwitch('haptic', 'Rung', () => hapticOn, toggleHaptic));
     toggles.append(settingsSwitch('motion', 'Giảm chuyển động', () => this.captain.still, () => {

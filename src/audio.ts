@@ -68,8 +68,20 @@ function savePreference(key: string, on: boolean) {
   try { globalThis.localStorage?.setItem('mekong-jam:' + key, on ? 'on' : 'off'); }
   catch { /* Game still works if storage is unavailable. */ }
 }
-export let musicOn = preference('music');
-export let soundOn = preference('effects');
+const clampVolume = (value: number) => Number.isFinite(value) ? Math.round(Math.max(0, Math.min(200, value))) : 100;
+function savedVolume(key: string) {
+  try {
+    const value = globalThis.localStorage?.getItem('mekong-jam:' + key + '-volume');
+    if (value != null) return clampVolume(Number(value));
+  } catch { /* Storage is optional. */ }
+  return preference(key) ? 100 : 0;
+}
+function writeVolume(key: string, value: number) {
+  try { globalThis.localStorage?.setItem('mekong-jam:' + key + '-volume', String(value)); }
+  catch { /* Storage is optional. */ }
+}
+export let musicVolume = savedVolume('music');
+export let sfxVolume = savedVolume('effects');
 export let hapticOn = preference('haptics');
 export const hapticAvailable = () => !!nativeHaptics() || typeof navigator.vibrate === 'function';
 export function toggleHaptic() {
@@ -85,11 +97,11 @@ function audioUrl(path: string) {
 
 export function syncMusic() {
   if (!track) return;
-  const playing = musicOn && musicUnlocked && !document.hidden && duck < 1;
+  const playing = musicVolume > 0 && musicUnlocked && !document.hidden && duck < 1;
   const native = nativeSfx();
   if (native) {
     // Cùng player native với SFX, không dùng hai đường phát tranh audio session.
-    const volume = Math.round((1 - duck) ** 2 * 16) / 16;
+    const volume = Math.round(musicVolume * (1 - duck) ** 2) / 100;
     const state = track + ':' + playing + ':' + volume;
     if (nativeMusicState !== state) {
       nativeMusicState = state;
@@ -100,6 +112,7 @@ export function syncMusic() {
     return;
   }
   if (!music) return;
+  applyMusicVolume();
   if (!playing) music.pause();
   else if (music.paused) void music.play().catch(() => {});
 }
@@ -141,10 +154,15 @@ export function duckMusic(progress: number) {
   duck = Math.max(0, Math.min(1, progress));
   if (nativeSfx()) { syncMusic(); return; }
   if (!music) return;
-  const volume = (1 - duck) ** 2;
-  if (musicGain) musicGain.gain.setTargetAtTime(volume, musicGain.context.currentTime, .012);
-  else music.volume = volume;
+  applyMusicVolume();
   if (duck === 1) music.pause();
+}
+
+function applyMusicVolume() {
+  if (!music) return;
+  const volume = (musicVolume / 100) * (1 - duck) ** 2;
+  if (musicGain) musicGain.gain.setTargetAtTime(volume, musicGain.context.currentTime, .012);
+  else music.volume = Math.min(1, volume);
 }
 
 /** Chỉ tải byte trước. Không tạo hoặc mở AudioContext khi trang tự chạy. */
@@ -188,7 +206,7 @@ export function unlockSound(event: Event) {
     preloadAudio();
     return;
   }
-  if ((!soundOn && !musicOn) || !window.AudioContext || context?.state === 'running') return;
+  if ((sfxVolume === 0 && musicVolume === 0) || !window.AudioContext || context?.state === 'running') return;
   try {
     if (!context) {
       const audio = context = new AudioContext({ latencyHint: 'interactive' });
@@ -226,22 +244,22 @@ export function resetSounds() {
   variant = false;
 }
 
-export function toggleSound(event: Event) {
-  soundOn = !soundOn;
-  savePreference('effects', soundOn);
-  if (soundOn) unlockSound(event);
-  else resetSounds();
+export function setSfxVolume(value: number, event?: Event) {
+  sfxVolume = clampVolume(value);
+  writeVolume('effects', sfxVolume);
+  if (sfxVolume === 0) resetSounds();
+  else if (event) unlockSound(event);
 }
 
-export function toggleMusic(event: Event) {
-  musicOn = !musicOn;
-  savePreference('music', musicOn);
-  if (musicOn) unlockSound(event);
-  else syncMusic();
+export function setMusicVolume(value: number, event?: Event) {
+  musicVolume = clampVolume(value);
+  writeVolume('music', musicVolume);
+  if (musicVolume > 0 && event) unlockSound(event);
+  syncMusic();
 }
 
 export function play(cue: Cue) {
-  if (!soundOn || document.hidden) return;
+  if (sfxVolume === 0 || document.hidden) return;
   const nativeIOS = isNativeIOS();
   const audio = context, master = output;
   if (!nativeIOS && (!audio || !master)) return;
@@ -260,13 +278,13 @@ export function play(cue: Cue) {
     if (requested - (lastPlayed.get(cue) ?? -Infinity) < cooldown) return;
     lastPlayed.set(cue, requested);
     if (cue === 'tap') variant = !variant;
-    void native.play({ name: clips[key][0], volume, priority: reward }).catch(() => {});
+    void native.play({ name: clips[key][0], volume: volume * sfxVolume / 100, priority: reward }).catch(() => {});
     return;
   }
   if (!audio || !master) return;
   // Không đợi các tệp khác. Bỏ tiếng đến quá muộn hoặc từ lượt chơi cũ.
   void Promise.all([decoded.get(key), resumed]).then(([buffer]) => {
-    if (!buffer || !soundOn || document.hidden || generation !== session || audio.state !== 'running') return;
+    if (!buffer || sfxVolume === 0 || document.hidden || generation !== session || audio.state !== 'running') return;
     const now = performance.now();
     const lag = now - requested;
     if (lag > (cue === 'start' || festival ? 500 : cue === 'button' ? 180 : 125)) return;
@@ -284,7 +302,7 @@ export function play(cue: Cue) {
     if (cue === 'tap') variant = !variant;
     const source = audio.createBufferSource(), gain = audio.createGain();
     source.buffer = buffer;
-    gain.gain.value = volume;
+    gain.gain.value = volume * sfxVolume / 100;
     source.connect(gain).connect(master);
     const voice = { source, gain, reward };
     voices.add(voice);
@@ -310,6 +328,7 @@ function playIOS(cue: Cue, key: Sample, cooldown: number, reward: boolean) {
   }
   lastPlayed.set(cue, now);
   if (cue === 'tap') variant = !variant;
+  clip.volume = Math.min(1, clips[key][1] * sfxVolume / 100);
   clip.currentTime = 0;
   iosPlaying.set(clip, reward);
   const session = generation;

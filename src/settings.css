@@ -1,74 +1,32 @@
-/* Bảng cài đặt là cùng một giao diện cho web và app. */
+/* Dùng chung tiêu đề và nút đóng với Đội ghe, Hành trình và Thành tích. */
 #modal[data-settings] {
-  width: min(89cqw, 376px);
-  padding: 0;
-  border: max(3px, 1.05cqw) solid #81cfff;
-  border-radius: max(18px, 5.3cqw);
-  background: linear-gradient(#228ac3, #10568b);
-  color: #174c49;
-  box-shadow: inset 0 0 0 max(2px, .7cqw) #75d2f6,
-    inset 0 0 0 max(4px, 1.2cqw) #14528d, 0 max(4px, 1.2cqw) #0a406b, 0 14px 28px #002c4773;
+  --panel-divider: #77cdff;
+  --panel-divider-shadow: #1978bd;
+  --panel-divider-ambient: #276ba93b;
+  width: 92cqw;
+  max-height: min(86dvh, var(--safe-height) - 20px);
+  padding: 0 3.4cqw 3cqw;
+  border: .95cqw solid #92dcff;
+  background: radial-gradient(ellipse at 51% 25%, #fffbe6 20%, #fff0c8 67%, #ffd881 122%);
+  color: #144354;
+  box-shadow: inset 0 0 0 .55cqw #fff9e2, 0 .65cqw #3a90cd,
+    0 1.75cqw #0a4680, 0 3cqw 9cqw #06375dbb;
+  overscroll-behavior: contain;
 }
-#modal[data-settings]::backdrop {
-  background: #003949a8;
-  backdrop-filter: none;
-}
-#modal[data-settings] .modal-heading {
-  position: sticky; z-index: 1; top: 0;
-  display: grid; place-items: center;
-  min-height: clamp(51px, 15cqw, 65px);
-  margin: 0;
-  padding: 0 44px;
-  background: linear-gradient(#2599e2, #1167ae);
-  border: 2px solid #81cfff;
-  border-top-color: #a0e2ff;
-  border-radius: 9px 9px 18px 18px;
-  margin-inline: clamp(17px, 6cqw, 26px);
-  box-shadow: inset 0 2px #75d3ff, inset 0 -4px #0c549f, 0 3px #083e70;
-}
-#modal[data-settings] #title {
-  color: #fff8d9;
-  text-shadow: 0 2px #154578, 0 3px #154578;
-  font-size: clamp(22px, 7.4cqw, 32px);
-  margin: 0;
-  line-height: 1.15;
-}
-#modal[data-settings] #close {
-  top: 50%; right: clamp(-22px, -5cqw, -13px);
-  border: 0; background: none; box-shadow: none; text-shadow: none;
-  width: 44px; height: 44px;
-  transform: translateY(-50%);
-  isolation: isolate;
-}
-#modal[data-settings] #close::before {
-  inset: 4px;
-  width: auto; height: auto;
-  transform: none;
-  background: linear-gradient(#ff866b, #e5464b);
-  border: 2px solid #ffd8d6;
-  box-shadow: inset 0 1px #ffbb9d, 0 2px #9f3431;
-  border-radius: 50%; z-index: -1;
-}
-#modal[data-settings] #close svg { width: 18px; height: 18px; fill: none; filter: none; }
-#modal[data-settings] #close:focus-visible { outline-offset: -2px; }
-#modal[data-settings] #close:active { transform: translateY(calc(-50% + 2px)); }
+#modal[data-settings] .modal-heading { margin: 0 -3.4cqw 3cqw; }
+#modal[data-settings] #close svg { fill: none; }
 #modal[data-settings] #actions {
   grid-template-columns: minmax(0, 1fr);
-  margin: clamp(9px, 3cqw, 13px);
-  background: linear-gradient(#fff9e8, #ffe7bc);
-  border: 1px solid #fff9e8;
-  border-radius: clamp(13px, 4cqw, 18px);
-  box-shadow: inset 0 1px #fff9df, 0 2px #083e70;
-  padding: clamp(10px, 3.6cqw, 16px) clamp(9px, 3.6cqw, 17px) clamp(14px, 4.6cqw, 21px);
-  gap: clamp(9px, 3cqw, 14px);
+  padding: 0;
+  gap: clamp(10px, 3.2cqw, 15px);
 }
 .settings-toggles {
   width: 100%;
   overflow: hidden;
-  background: #fffdf0;
-  border: 1px solid #e9d6a6;
+  background: linear-gradient(#fff9e6, #ffeec5);
+  border: 1px solid #e3c891;
   border-radius: clamp(10px, 3.25cqw, 15px);
-  box-shadow: inset 0 2px #fff, 0 2px #ede0be;
+  box-shadow: inset 0 2px #fffef7, 0 2px #bb8d491f;
 }
 #modal[data-settings] .settings-row {
   width: 100%; min-height: 46px;
@@ -79,7 +37,7 @@
   border-radius: 0; border: 0;
   background: transparent; box-shadow: none;
   text-align: start; text-shadow: none;
-  color: #174c49;
+  color: #144354;
   font-size: clamp(13px, 4.25cqw, 18px);
 }
 #modal[data-settings] .settings-row + .settings-row { border-top: 1px solid #efe4c5; }
@@ -110,8 +68,9 @@
 }
 .settings-row[aria-checked=true] .settings-switch {
   justify-content: flex-start;
-  color: #fffbe1; border-color: #267648;
-  background: linear-gradient(#57ad50, #328845);
+  color: #164b04; border-color: #559024;
+  background: linear-gradient(#bdf637, #6cc913);
+  box-shadow: inset 0 1px #e9ffa3, 0 1px #39716475;
 }
 .settings-row[aria-checked=true] .settings-switch::after { left: auto; right: 3px; border-color: #cee8a2; }
 #modal[data-settings] .action {
@@ -133,3 +92,68 @@
   padding-inline: 2px;
 }
 #modal[data-settings] .action:focus-visible { outline-color: #07685e; outline-offset: 1px; }
+
+.settings-volume {
+  display: block;
+  padding: 9px clamp(11px, 3.9cqw, 17px) 3px;
+  color: #144354;
+}
+.settings-volume + .settings-volume,
+.settings-volume + .settings-row { border-top: 1px solid #efe4c5; }
+.settings-volume-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 900 clamp(13px, 4.25cqw, 18px)/1.2 Nunito, system-ui, sans-serif;
+}
+.settings-volume-value {
+  min-width: 3.5em;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid #94d8ff;
+  background: linear-gradient(#ebfaff, #b9e9ff);
+  text-align: center;
+  color: #064482;
+  font-variant-numeric: tabular-nums;
+}
+.settings-volume input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  background: transparent;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: 12px;
+  --volume-track: linear-gradient(to right, #087edb 0 var(--volume-fill), #b6d3df var(--volume-fill) 100%);
+}
+.settings-volume input::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--volume-track);
+  box-shadow: inset 0 2px #033d6b46, 0 1px #fff9dd;
+}
+.settings-volume input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 25px; height: 25px;
+  margin-top: -7.5px;
+  border: 2px solid #125cb5;
+  border-radius: 50%;
+  background: linear-gradient(#f2fdff, #88d6ff);
+  box-shadow: inset 0 2px #fff, 0 2px #074c9b;
+}
+.settings-volume input::-moz-range-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--volume-track);
+}
+.settings-volume input::-moz-range-thumb {
+  width: 21px; height: 21px;
+  border: 2px solid #125cb5; border-radius: 50%;
+  background: linear-gradient(#f2fdff, #88d6ff);
+  box-shadow: inset 0 2px #fff, 0 2px #074c9b;
+}
+.settings-volume input:focus-visible { outline: 2px solid #137a72; outline-offset: 0; }

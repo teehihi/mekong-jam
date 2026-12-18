@@ -11,19 +11,19 @@
   overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #958752 transparent;
 }
 /* Một thanh tiêu đề: nút đóng và chữ cùng trục giữa, không canh bằng negative margin. */
-#modal:is([data-journey],[data-collection]) .modal-heading {
+#modal:is([data-journey],[data-collection],[data-settings]) .modal-heading {
   position: sticky; top: 0; z-index: 5; display: grid; align-items: center;
   min-height: max(57px, 14.9cqw); box-sizing: border-box;
   background:
     radial-gradient(ellipse at 45% -16%,#4ef6ffd6,transparent 54%),
     repeating-linear-gradient(178deg,transparent 0 4cqw,#043f9f27 4.1cqw 4.55cqw,#d0f7ff30 4.57cqw 4.82cqw,transparent 5cqw),
     var(--progress-blue);
-  border-bottom: 1cqw solid var(--progress-gold);
+  border-bottom: 1cqw solid var(--panel-divider, var(--progress-gold));
   box-shadow: inset 0 .44cqw #baf7ffb5, inset 0 -.55cqw #052f92b3,
-    0 .5cqw #b66314, 0 .9cqw 1.7cqw #9f581c62;
+    0 .5cqw var(--panel-divider-shadow, #b66314), 0 .9cqw 1.7cqw var(--panel-divider-ambient, #9f581c62);
 }
 #modal[data-collection] .modal-heading { margin: 0 -3.4cqw 3cqw; }
-#modal:is([data-journey],[data-collection]) #title {
+#modal:is([data-journey],[data-collection],[data-settings]) #title {
   box-sizing: border-box; width: 100%; margin: 0;
   padding: 1.8cqw max(50px,14.7cqw); color: #fffaf0;
   text-shadow: 0 .55cqw #052873, 0 .85cqw #053b91;
@@ -36,7 +36,7 @@
   background: url('/assets/ui/profile-badges.webp') no-repeat 33.333% 0 / 400% 200%;
   filter: drop-shadow(0 .5cqw .25cqw #072867a6);
 }
-#modal:is([data-journey],[data-collection]) #close {
+#modal:is([data-journey],[data-collection],[data-settings]) #close {
   z-index: 6; position: absolute; display: grid; place-items: center;
   top: 50%; right: 3cqw; translate: 0 -50%; margin: 0;
   width: max(42px, 10.6cqw); height: max(42px, 10.6cqw); min-height: 0; padding: 0;

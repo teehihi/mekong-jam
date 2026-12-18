@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { play, playButtonPop, toggleSound, unlockSound } from '../src/audio.ts';
+import { play, playButtonPop, setSfxVolume, unlockSound } from '../src/audio.ts';
 
 test('Nút phát một tiếng pop, không phát trên canvas, nút khóa hoặc khi tắt âm', async t => {
   const played = [], cues = [];
@@ -58,11 +58,11 @@ test('Nút phát một tiếng pop, không phát trên canvas, nút khóa hoặc
   playButtonPop(click);
   await new Promise(setImmediate);
   assert.deepEqual(played, ['entry']);
-  toggleSound(click);
+  setSfxVolume(0, click);
   playButtonPop(click);
   await new Promise(setImmediate);
   assert.deepEqual(played, ['entry']);
-  toggleSound(click);
+  setSfxVolume(100, click);
   playButtonPop(click);
   await new Promise(setImmediate);
   assert.deepEqual(played, ['entry', 'entry']);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { duckMusic, play, resetSounds, selectMusic, syncMusic, toggleMusic, toggleSound, unlockSound } from '../src/audio.ts';
+import { duckMusic, play, resetSounds, selectMusic, syncMusic, setMusicVolume, setSfxVolume, unlockSound } from '../src/audio.ts';
 
 test('iOS: pop và tắt hiệu ứng không ngắt nhạc nền chung đường phát', () => {
   const calls = [];
@@ -20,17 +20,21 @@ test('iOS: pop và tắt hiệu ứng không ngắt nhạc nền chung đường
   play('button');
   play('tap');
   resetSounds();
-  toggleSound(tap);
+  setSfxVolume(0, tap);
   assert.deepEqual(calls.slice(start).map(([key]) => key), ['play', 'play', 'stopAll', 'stopAll']);
   assert.deepEqual(calls.filter(([key]) => key === 'setMusic').at(-1)[1],
     { name: 'harbour', playing: true, volume: 1 });
-  toggleMusic(tap);
+  setMusicVolume(0, tap);
   assert.equal(calls.at(-1)[1].playing, false);
-  toggleMusic(tap);
+  setMusicVolume(200, tap);
   assert.equal(calls.at(-1)[1].playing, true);
+  assert.equal(calls.at(-1)[1].volume, 2);
   selectMusic('gameplay');
   duckMusic(.5);
-  assert.deepEqual(calls.at(-1)[1], { name: 'gameplay', playing: true, volume: .25 });
+  assert.deepEqual(calls.at(-1)[1], { name: 'gameplay', playing: true, volume: .5 });
+  setSfxVolume(200, tap);
+  play('button');
+  assert.equal(calls.at(-1)[1].volume, .36);
   document.hidden = true;
   syncMusic();
   assert.equal(calls.at(-1)[1].playing, false);
