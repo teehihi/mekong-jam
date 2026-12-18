@@ -12,15 +12,15 @@ import './finale.css';
 import './progression-theme.css';
 import './settings.css';
 import { opening, showProblem } from './intro.ts';
-import { playButtonPop, resetSounds, syncMusic, unlockSound } from './audio.ts';
+import { buttonFeedback, resetSounds, syncMusic, unlockSound } from './audio.ts';
 
 // iOS cần một thao tác thật. Chạm Chơi cũng có thể mở khóa âm thanh.
 for (const event of ['pointerdown', 'touchend', 'keydown', 'click']) {
   window.addEventListener(event, unlockSound, { passive: true, capture: true });
 }
 
-// Một chỗ cho cả nút chính lẫn nút động, kể cả kích hoạt qua bàn phím.
-document.addEventListener('click', playButtonPop);
+// Âm và rung chung cho nút chính, nút động và kích hoạt qua bàn phím.
+document.addEventListener('click', buttonFeedback);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) resetSounds();
   syncMusic();

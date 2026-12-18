@@ -41,7 +41,8 @@ const capacitor = () => (window as Window & {
   };
 }).Capacitor;
 export const isNativeIOS = () => capacitor()?.getPlatform?.() === 'ios';
-const nativeHaptics = () => isNativeIOS() ? capacitor()?.Plugins?.Haptics : undefined;
+const nativeHaptics = () => isNativeIOS() && capacitor()?.isPluginAvailable?.('Haptics')
+  ? capacitor()?.Plugins?.Haptics : undefined;
 const nativeSfx = () => isNativeIOS() && capacitor()?.isPluginAvailable?.('MekongSfx')
   ? capacitor()?.Plugins?.MekongSfx : undefined;
 let nativeWarmed = false;
@@ -338,21 +339,24 @@ function playIOS(cue: Cue, key: Sample, cooldown: number, reward: boolean) {
 }
 
 // Bắt click sau hành động của nút, để đổi màn hoặc tắt âm không phát tiếng sai.
-export function playButtonPop(event: Event) {
+export function buttonFeedback(event: Event) {
   if (!event.isTrusted) return;
   const button = event.composedPath().find(node => node instanceof HTMLButtonElement);
-  if (button && !button.matches(':disabled, [aria-disabled="true"]')) play('button');
+  if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
+  play('button');
+  tapHaptic();
 }
 
-function impact(style: ImpactStyle) {
+function impact(style: ImpactStyle, webMatch = false) {
   if (!hapticOn || document.hidden) return;
   const native = nativeHaptics();
   if (native) {
     void native.impact({ style }).catch(() => {});
-  } else if (style === 'MEDIUM' && typeof navigator.vibrate === 'function') {
+  } else if (webMatch && typeof navigator.vibrate === 'function') {
     navigator.vibrate(16);
   }
 }
 
-export const blockedHaptic = () => impact('LIGHT');
-export const matchHaptic = () => impact('MEDIUM');
+export const tapHaptic = () => impact('LIGHT');
+export const blockedHaptic = () => impact('MEDIUM');
+export const matchHaptic = () => impact('MEDIUM', true);

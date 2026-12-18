@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { blockedHaptic, buttonFeedback, hapticAvailable, matchHaptic, setSfxVolume, tapHaptic, toggleHaptic } from '../src/audio.ts';
+
+test('Rung iOS cho thao tác, ghe kẹt và ghép bộ, độc lập với âm thanh', () => {
+  const hits = [];
+  const buzz = [];
+  let platform = 'ios', available = true;
+  globalThis.window = { Capacitor: { getPlatform: () => platform, isPluginAvailable: n => n === 'Haptics' && available,
+    Plugins: { Haptics: { impact: ({style}) => { hits.push(style); return Promise.resolve(); } } } } };
+  globalThis.document = { hidden:false };
+  globalThis.HTMLButtonElement = class { constructor(disabled = false) { this.disabled = disabled; } matches() { return this.disabled; } };
+  const event = (button, trusted = true) => ({isTrusted:trusted, composedPath: () => [button]});
+  Object.defineProperty(globalThis.navigator,'vibrate',{configurable:true,value:ms=>buzz.push(ms)});
+  assert.equal(hapticAvailable(), true);
+  setSfxVolume(0);
+  buttonFeedback(event(new HTMLButtonElement()));
+  buttonFeedback(event(new HTMLButtonElement(true)));
+  buttonFeedback(event(new HTMLButtonElement(), false));
+  tapHaptic();
+  blockedHaptic();
+  matchHaptic();
+  assert.deepEqual(hits,['LIGHT','LIGHT','MEDIUM','MEDIUM']);
+  toggleHaptic();
+  tapHaptic();
+  matchHaptic();
+  assert.equal(hits.length,4);
+  toggleHaptic();
+  document.hidden=true;
+  buttonFeedback(event(new HTMLButtonElement()));
+  assert.equal(hits.length,4);
+  document.hidden=false;
+  available=false;
+  tapHaptic();
+  assert.equal(hits.length,4);
+  platform='web';
+  buttonFeedback(event(new HTMLButtonElement()));
+  blockedHaptic();
+  matchHaptic();
+  assert.deepEqual(buzz,[16]);
+});

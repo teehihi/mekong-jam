@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { drawDetails, loadArt } from './assets.ts';
-import { duckMusic, matchHaptic, play, preloadAudio, resetSounds } from './audio.ts';
+import { blockedHaptic, duckMusic, matchHaptic, play, isNativeIOS, preloadAudio, resetSounds, tapHaptic } from './audio.ts';
 import { hitCell } from './layout.ts';
 import { start, type Level, type Move, type State } from './rules.ts';
 import { planMove } from './plan-move.ts';
@@ -127,6 +127,7 @@ export class RiverScene extends Phaser.Scene {
       if (planned.reason === 'blocked' || planned.reason === 'no-route') {
         boat.shake(this.clockMs);
         this.ui.achievementBump();
+        blockedHaptic();
       }
       if (planned.reason === 'blocked') {
         this.fx!.blocked(this.level, this.state, index, tap, this.clockMs);
@@ -142,6 +143,7 @@ export class RiverScene extends Phaser.Scene {
     this.onWater.delete(index);
     this.refresh();
     play('tap');
+    tapHaptic();
     this.sail(boat, move, channel, berth);
   }
 
@@ -212,7 +214,7 @@ export class RiverScene extends Phaser.Scene {
       if (pose.popped && !clear.sounded) {
         clear.sounded = true;
         play('match');
-        if (!this.reduceMotion) matchHaptic();
+        if (!this.reduceMotion || isNativeIOS()) matchHaptic();
         for (const boat of clear.boats) this.fx!.splash('match', boat, this.clockMs);
       }
       if (pose.done) {
