@@ -11,8 +11,9 @@ import {
 import { createAchievementBadge, renderAchievementCollection } from './achievements-ui.ts';
 import { ProgressNotices } from './progress-notice.ts';
 import { AVATARS, HEART_MAX, PROFILE_NAME_MAX, displayName, loadProfile, refillHearts, heartCaption, saveProfile, type Avatar } from './home-profile.ts';
-import { hapticAvailable, hapticOn, play, selectMusic, soundOn, toggleHaptic, toggleSound } from './audio.ts';
+import { hapticAvailable, hapticOn, musicOn, play, selectMusic, soundOn, toggleHaptic, toggleMusic, toggleSound } from './audio.ts';
 import type { Level, State } from './rules.ts';
+import { settingsSwitch } from './settings-panel.ts';
 import { profileIcon } from './profile-icons.ts';
 import { RoundResult } from './round-result.ts';
 import { Finale } from './finale.ts';
@@ -288,39 +289,30 @@ export class GameUI {
   private settings(inPlay = false) {
     this.panel('Cài đặt');
     dialog.dataset.settings = '';
+    const actions = element('actions');
     const toggles = document.createElement('div');
     toggles.className = 'settings-toggles';
-    element('actions').append(toggles);
-    const option = (label: string, enabled: () => boolean, change: (event: MouseEvent) => void) => {
-      const button = document.createElement('button');
-      button.className = 'home-setting';
-      button.setAttribute('role', 'switch');
-      button.setAttribute('aria-label', label);
-      const value = document.createElement('span');
-      const update = () => {
-        button.setAttribute('aria-checked', String(enabled()));
-        value.textContent = enabled() ? 'Bật' : 'Tắt';
-      };
-      button.onclick = event => { change(event); update(); };
-      button.append(label, value);
-      toggles.append(button);
-      update();
-    };
-    option('Âm thanh', () => soundOn, toggleSound);
-    if (hapticAvailable()) option('Rung', () => hapticOn, toggleHaptic);
-    option('Giảm chuyển động trang chủ', () => this.captain.still, () => {
+    actions.append(toggles);
+    toggles.append(
+      settingsSwitch('music', 'Nhạc nền', () => musicOn, toggleMusic),
+      settingsSwitch('sound', 'Hiệu ứng âm thanh', () => soundOn, toggleSound),
+    );
+    if (hapticAvailable()) toggles.append(settingsSwitch('haptic', 'Rung', () => hapticOn, toggleHaptic));
+    toggles.append(settingsSwitch('motion', 'Giảm chuyển động', () => this.captain.still, () => {
       this.captain.still = !this.captain.still;
       element('mascot').classList.remove('sulking');
       this.persist();
-    });
-    if (!inPlay) {
-      this.action('Xong', 'lime', () => dialog.close());
-      return;
-    }
-    this.action('Chơi tiếp', 'lime', () => dialog.close());
-    this.action('Chơi lại', 'gold', () => this.enter(this.level));
-    this.action('Chọn màn', '', () => this.picker());
-    this.action('Về bến', 'coral', () => this.home());
+    }, 'Chỉ ở sảnh'));
+
+    this.action(inPlay ? 'Chơi tiếp' : 'Xong', 'lime settings-primary', () => dialog.close());
+    if (!inPlay) return;
+
+    const shortcuts = document.createElement('div');
+    shortcuts.className = 'settings-shortcuts';
+    actions.append(shortcuts);
+    this.action('Chơi lại', 'gold', () => this.enter(this.level), shortcuts);
+    this.action('Chọn màn', '', () => this.picker(), shortcuts);
+    this.action('Về bến', 'coral', () => this.home(), shortcuts);
   }
 
   private leaveRound() {
@@ -401,12 +393,12 @@ export class GameUI {
     if (!dialog.open) dialog.showModal();
   }
 
-  private action(text: string, style: string, click: () => void) {
+  private action(text: string, style: string, click: () => void, target = element('actions')) {
     const button = document.createElement('button');
     button.className = 'action ' + style;
     button.textContent = text;
     button.onclick = click;
-    element('actions').append(button);
+    target.append(button);
   }
 
   private picker() {

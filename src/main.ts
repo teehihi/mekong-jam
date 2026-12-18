@@ -10,6 +10,7 @@ import './harbour-life.css';
 import './journey.css';
 import './finale.css';
 import './progression-theme.css';
+import './settings.css';
 import { opening, showProblem } from './intro.ts';
 import { playButtonPop, resetSounds, syncMusic, unlockSound } from './audio.ts';
 

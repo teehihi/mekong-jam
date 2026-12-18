@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { duckMusic, selectMusic, syncMusic, toggleSound, unlockSound } from '../src/audio.ts';
+import { duckMusic, selectMusic, syncMusic, toggleMusic, toggleSound, unlockSound } from '../src/audio.ts';
 
 test('Sảnh và màn chơi dùng chung một trình phát, chờ tương tác và không ngắt nhạc khi chơi lại', t => {
   const calls = [];
@@ -28,8 +28,11 @@ test('Sảnh và màn chơi dùng chung một trình phát, chờ tương tác v
   selectMusic('gameplay');
   assert.deepEqual(calls, ['home', 'board']);
   toggleSound(tap);
-  assert.equal(player.paused, true);
+  assert.equal(player.paused, false);
   toggleSound(tap);
+  toggleMusic(tap);
+  assert.equal(player.paused, true);
+  toggleMusic(tap);
   assert.equal(player.paused, false);
   duckMusic(.5);
   assert.equal(player.volume, .25);

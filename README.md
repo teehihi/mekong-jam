@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="artwork/mekong-jam-logo.webp" alt="Mekong Jam" width="220">
-</p>
+[![Mekong Jam: ghe trái cây trên chợ nổi miền Tây](artwork/mekong-jam-cover.webp)](https://teehihi.itch.io/mekong-jam)
 
 # Mekong Jam
 

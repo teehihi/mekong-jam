@@ -85,9 +85,16 @@ async function playOnPhone() {
     await page.locator('#play').waitFor();
     await shot('home');
     await tap('#home-settings');
-    const sound = page.getByRole('switch', { name: 'Âm thanh' });
+    const sound = page.getByRole('switch', { name: 'Hiệu ứng âm thanh', exact: true });
+    const music = page.getByRole('switch', { name: 'Nhạc nền', exact: true });
+    const musicWasOn = await music.getAttribute('aria-checked');
     await sound.tap();
     assert.equal(await sound.getAttribute('aria-checked'), 'false');
+    assert.equal(await music.getAttribute('aria-checked'), musicWasOn);
+    await music.tap();
+    assert.notEqual(await music.getAttribute('aria-checked'), musicWasOn);
+    assert.equal(await sound.getAttribute('aria-checked'), 'false');
+    await music.tap();
     await sound.tap();
     await tap('#close');
     await tap('#help');

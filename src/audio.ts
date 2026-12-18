@@ -23,6 +23,30 @@ const decoded = new Map<Sample, Promise<AudioBuffer | undefined>>();
 const lastPlayed = new Map<Cue, number>();
 const voices = new Set<Voice>();
 const MAX_VOICES = 3;
+
+// Capacitor iOS dùng player native đã nạp trước cho tiếng ngắn.
+type ImpactStyle = 'LIGHT' | 'MEDIUM';
+type NativeHaptics = { impact(options: { style: ImpactStyle }): Promise<void> };
+type NativeSfx = {
+  warm(options: { names: string[] }): Promise<void>;
+  play(options: { name: string; volume: number; priority: boolean }): Promise<void>;
+  stopAll(): Promise<void>;
+  setMusic(options: { name: Music; playing: boolean; volume: number }): Promise<void>;
+};
+const capacitor = () => (window as Window & {
+  Capacitor?: {
+    getPlatform?: () => string;
+    isPluginAvailable?: (name: string) => boolean;
+    Plugins?: { Haptics?: NativeHaptics; MekongSfx?: NativeSfx };
+  };
+}).Capacitor;
+export const isNativeIOS = () => capacitor()?.getPlatform?.() === 'ios';
+const nativeHaptics = () => isNativeIOS() ? capacitor()?.Plugins?.Haptics : undefined;
+const nativeSfx = () => isNativeIOS() && capacitor()?.isPluginAvailable?.('MekongSfx')
+  ? capacitor()?.Plugins?.MekongSfx : undefined;
+let nativeWarmed = false;
+const iosClips = new Map<Sample, HTMLAudioElement>();
+const iosPlaying = new Map<HTMLAudioElement, boolean>();
 let context: AudioContext | undefined;
 let output: GainNode | undefined;
 let resumed: Promise<void> | undefined;
@@ -34,11 +58,24 @@ let music: HTMLAudioElement | undefined;
 let musicUnlocked = false;
 let musicGain: GainNode | undefined;
 let duck = 0;
+let nativeMusicState = "";
 let embeddedAssets: Record<string, string> | undefined;
-export let soundOn = true;
-export let hapticOn = true;
-export const hapticAvailable = () => typeof navigator.vibrate === 'function';
-export function toggleHaptic() { hapticOn = !hapticOn; }
+function preference(key: string) {
+  try { return globalThis.localStorage?.getItem('mekong-jam:' + key) !== 'off'; }
+  catch { return true; }
+}
+function savePreference(key: string, on: boolean) {
+  try { globalThis.localStorage?.setItem('mekong-jam:' + key, on ? 'on' : 'off'); }
+  catch { /* Game still works if storage is unavailable. */ }
+}
+export let musicOn = preference('music');
+export let soundOn = preference('effects');
+export let hapticOn = preference('haptics');
+export const hapticAvailable = () => !!nativeHaptics() || typeof navigator.vibrate === 'function';
+export function toggleHaptic() {
+  hapticOn = !hapticOn;
+  savePreference('haptics', hapticOn);
+}
 
 function audioUrl(path: string) {
   const inline = document.getElementById('embedded-art')?.textContent;
@@ -47,9 +84,24 @@ function audioUrl(path: string) {
 }
 
 export function syncMusic() {
-  if (!music || !track) return;
-  if (!soundOn || document.hidden || duck >= 1) music.pause();
-  else if (musicUnlocked && music.paused) void music.play().catch(() => {});
+  if (!track) return;
+  const playing = musicOn && musicUnlocked && !document.hidden && duck < 1;
+  const native = nativeSfx();
+  if (native) {
+    // Cùng player native với SFX, không dùng hai đường phát tranh audio session.
+    const volume = Math.round((1 - duck) ** 2 * 16) / 16;
+    const state = track + ':' + playing + ':' + volume;
+    if (nativeMusicState !== state) {
+      nativeMusicState = state;
+      void native.setMusic({ name: track, playing, volume }).catch(() => {
+        if (nativeMusicState === state) nativeMusicState = '';
+      });
+    }
+    return;
+  }
+  if (!music) return;
+  if (!playing) music.pause();
+  else if (music.paused) void music.play().catch(() => {});
 }
 
 // Có thể chạm bỏ qua màn giới thiệu trước khi sảnh chọn bài nhạc.
@@ -66,6 +118,12 @@ function connectMusic() {
 
 // Nhạc dài phát qua trình phát của trình duyệt, không cần giải mã cả bài vào RAM.
 export function selectMusic(next: Music) {
+  if (nativeSfx()) {
+    track = next;
+    duck = 0;
+    syncMusic();
+    return;
+  }
   duckMusic(0);
   if (next !== track) {
     music ??= document.querySelector<HTMLAudioElement>('#background-music') ?? undefined;
@@ -81,6 +139,7 @@ export function selectMusic(next: Music) {
 /** Chạy cùng đồng hồ của bến. Trình duyệt khoá volume của thẻ audio vẫn dùng được GainNode. */
 export function duckMusic(progress: number) {
   duck = Math.max(0, Math.min(1, progress));
+  if (nativeSfx()) { syncMusic(); return; }
   if (!music) return;
   const volume = (1 - duck) ** 2;
   if (musicGain) musicGain.gain.setTargetAtTime(volume, musicGain.context.currentTime, .012);
@@ -90,6 +149,27 @@ export function duckMusic(progress: number) {
 
 /** Chỉ tải byte trước. Không tạo hoặc mở AudioContext khi trang tự chạy. */
 export function preloadAudio() {
+  if (isNativeIOS()) {
+    const native = nativeSfx();
+    if (native) {
+      if (!nativeWarmed) {
+        nativeWarmed = true;
+        void native.warm({ names: Object.values(clips).map(([name]) => name) })
+          .catch(() => { nativeWarmed = false; });
+      }
+      return;
+    }
+    if (iosClips.size) return;
+    for (const key of Object.keys(clips) as Sample[]) {
+      const [name, volume] = clips[key];
+      const clip = new Audio(audioUrl('sfx/' + name + '.mp3'));
+      clip.preload = 'auto';
+      clip.volume = volume;
+      clip.addEventListener('ended', () => { iosPlaying.delete(clip); });
+      iosClips.set(key, clip);
+    }
+    return;
+  }
   if (files.size || !window.AudioContext) return;
   for (const key of Object.keys(clips) as Sample[]) {
     const path = 'sfx/' + clips[key][0] + '.mp3';
@@ -101,10 +181,14 @@ export function preloadAudio() {
 
 /** Chỉ chạy đồng bộ từ thao tác thật, kể cả khi bật lại bằng bàn phím. */
 export function unlockSound(event: Event) {
-  if (!event.isTrusted || !soundOn) return;
+  if (!event.isTrusted) return;
   musicUnlocked = true;
   syncMusic();
-  if (!window.AudioContext || context?.state === 'running') return;
+  if (isNativeIOS()) {
+    preloadAudio();
+    return;
+  }
+  if ((!soundOn && !musicOn) || !window.AudioContext || context?.state === 'running') return;
   try {
     if (!context) {
       const audio = context = new AudioContext({ latencyHint: 'interactive' });
@@ -135,28 +219,51 @@ function fadeOut(voice: Voice) {
 export function resetSounds() {
   generation++;
   for (const voice of voices) fadeOut(voice);
+  void nativeSfx()?.stopAll().catch(() => {});
+  for (const clip of iosPlaying.keys()) clip.pause();
+  iosPlaying.clear();
   lastPlayed.clear();
   variant = false;
 }
 
 export function toggleSound(event: Event) {
   soundOn = !soundOn;
-  if (soundOn) {
-    unlockSound(event);
-  } else {
-    resetSounds();
-    syncMusic();
-  }
+  savePreference('effects', soundOn);
+  if (soundOn) unlockSound(event);
+  else resetSounds();
+}
+
+export function toggleMusic(event: Event) {
+  musicOn = !musicOn;
+  savePreference('music', musicOn);
+  if (musicOn) unlockSound(event);
+  else syncMusic();
 }
 
 export function play(cue: Cue) {
+  if (!soundOn || document.hidden) return;
+  const nativeIOS = isNativeIOS();
   const audio = context, master = output;
-  if (!soundOn || document.hidden || !audio || !master) return;
+  if (!nativeIOS && (!audio || !master)) return;
   const session = generation, requested = performance.now();
   const key = cue === 'tap' && variant ? 'wake' : cue;
   const [, volume, cooldown] = clips[key];
   const festival = cue === 'festival' || cue === 'festivalReplay';
   const reward = cue === 'start' || cue === 'match' || cue === 'won' || festival || cue === 'lost';
+  if (nativeIOS) {
+    if (!musicUnlocked) return;
+    const native = nativeSfx();
+    if (!native) {
+      playIOS(cue, key, cooldown, reward);
+      return;
+    }
+    if (requested - (lastPlayed.get(cue) ?? -Infinity) < cooldown) return;
+    lastPlayed.set(cue, requested);
+    if (cue === 'tap') variant = !variant;
+    void native.play({ name: clips[key][0], volume, priority: reward }).catch(() => {});
+    return;
+  }
+  if (!audio || !master) return;
   // Không đợi các tệp khác. Bỏ tiếng đến quá muộn hoặc từ lượt chơi cũ.
   void Promise.all([decoded.get(key), resumed]).then(([buffer]) => {
     if (!buffer || !soundOn || document.hidden || generation !== session || audio.state !== 'running') return;
@@ -186,6 +293,31 @@ export function play(cue: Cue) {
   }).catch(() => {});
 }
 
+function playIOS(cue: Cue, key: Sample, cooldown: number, reward: boolean) {
+  const now = performance.now();
+  if (now - (lastPlayed.get(cue) ?? -Infinity) < cooldown) return;
+  preloadAudio();
+  const clip = iosClips.get(key);
+  if (!clip) return;
+  if (!iosPlaying.has(clip) && iosPlaying.size >= MAX_VOICES) {
+    if (!reward) return;
+    const oldest = [...iosPlaying].find(([, important]) => !important)?.[0]
+      ?? iosPlaying.keys().next().value;
+    if (oldest) {
+      oldest.pause();
+      iosPlaying.delete(oldest);
+    }
+  }
+  lastPlayed.set(cue, now);
+  if (cue === 'tap') variant = !variant;
+  clip.currentTime = 0;
+  iosPlaying.set(clip, reward);
+  const session = generation;
+  void clip.play().catch(() => {
+    if (generation === session && clip.paused) iosPlaying.delete(clip);
+  });
+}
+
 // Bắt click sau hành động của nút, để đổi màn hoặc tắt âm không phát tiếng sai.
 export function playButtonPop(event: Event) {
   if (!event.isTrusted) return;
@@ -193,6 +325,15 @@ export function playButtonPop(event: Event) {
   if (button && !button.matches(':disabled, [aria-disabled="true"]')) play('button');
 }
 
-export function matchHaptic() {
-  if (hapticOn && hapticAvailable()) navigator.vibrate(16);
+function impact(style: ImpactStyle) {
+  if (!hapticOn || document.hidden) return;
+  const native = nativeHaptics();
+  if (native) {
+    void native.impact({ style }).catch(() => {});
+  } else if (style === 'MEDIUM' && typeof navigator.vibrate === 'function') {
+    navigator.vibrate(16);
+  }
 }
+
+export const blockedHaptic = () => impact('LIGHT');
+export const matchHaptic = () => impact('MEDIUM');

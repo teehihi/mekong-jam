@@ -313,27 +313,6 @@
   transform: translate(3px, 4px) scaleX(1.12);
 }
 
-#modal[data-settings] {
-  color: #fffaf0;
-  background: linear-gradient(#188aef, #0950bb);
-  border-color: #ffe4a2;
-  box-shadow: inset 0 0 0 .65cqw #fdaa2b, 0 1.3cqw #8b4b12, 0 2cqw 6cqw #002e6980;
-}
-#modal[data-settings] #title { color: #fffaf0; text-shadow: 0 .7cqw #092e77; }
-#modal[data-settings] .settings-toggles {
-  width: 98%; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8cqw;
-  padding: 2.5cqw; margin: 0 0 1cqw; border-radius: 4cqw;
-  background: #0034796b;
-}
-#modal[data-settings] .home-setting {
-  width: auto; flex: 1 1 16cqw;
-  white-space: normal; min-height: 44px; text-align: center;
-  display: grid; justify-items: center; gap: .7cqw; padding: 1.5cqw;
-}
-#modal[data-settings] .home-setting[aria-checked=true] {
-  --top: #b3f55c; --bottom: #41ab23; --edge: #215f10;
-}
-#modal[data-settings] .action { min-height: 10cqw; font-size: 4.8cqw; }
 .portrait:is([data-avatar=b],[data-avatar=p],[data-avatar=i],[data-avatar=n]) {
   background: url('/assets/ui/fleet-portraits.webp') var(--fleet-portrait-position)/200% 200% no-repeat;
 }

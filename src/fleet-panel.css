@@ -91,7 +91,7 @@
   border: max(1px,.36cqw) solid #fffef4; background: linear-gradient(#708495 2%,#405469 58%,#243342);
   box-shadow: inset 0 .35cqw #c2d0d3a9, 0 .52cqw #17273563;
 }
-.fleet-icon svg { width: 65%; height: 65%; }
+.fleet-icon svg { display: block; width: 65%; height: 65%; fill: none; filter: none; }
 .fleet-icon--tick {
   background: linear-gradient(#b4f854 1%,#58bc14 50%,#2b8108);
   box-shadow: inset 0 1px #edffa3, 0 .45cqw #255b12a3;

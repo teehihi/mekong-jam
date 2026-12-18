@@ -1,3 +1,4 @@
+import { isNativeIOS } from './audio.ts';
 import { TIMING } from './timing.ts';
 import type Phaser from 'phaser';
 import { dockPoint, hullLength, point } from './layout.ts';
@@ -16,6 +17,7 @@ export class WaterFx {
   private readonly splashes: Splash[] = [];
   private readonly trails: Trip[] = [];
   private readonly size: number;
+  private readonly compactWake = isNativeIOS();
   private readonly flashes: Phaser.GameObjects.Image[];
   private nextFlash = 0;
   private warningAt?: number;
@@ -137,15 +139,17 @@ export class WaterFx {
     const head = positionAt(trip, now);
     let a = head;
     // Lấy mẫu ngược theo tuyến thật. Vệt cũ còn lại một nhịp sau khi cập bến.
-    for (let i = 1; i <= 14; i++) {
-      const at = now - TIMING.wake * i / 14;
+    const samples = this.compactWake ? 8 : 14;
+    for (let i = 1; i <= samples; i++) {
+      const at = now - TIMING.wake * i / samples;
       const b = positionAt(trip, at);
-      const strength = 1 - i / 15;
+      const distance = i * 14 / samples;
+      const strength = 1 - distance / 15;
       if (Math.hypot(b.x - a.x, b.y - a.y) > .1) {
         g.lineStyle(14 * strength, SURF, .23 * strength).lineBetween(a.x, a.y, b.x, b.y);
         for (const side of [-1, 1]) {
           const wave = Math.sin(at * .043 + side * 2.1);
-          const offset = side * (6 + i * .82 + wave * 2.2);
+          const offset = side * (6 + distance * .82 + wave * 2.2);
           const x = b.x + offset * Math.cos(b.angle), y = b.y + offset * Math.sin(b.angle);
           g.lineStyle(1.3 + 3.1 * strength, wave > 0 ? FOAM : SURF, strength * (.61 + wave * .3))
             .lineBetween(a.x + offset * Math.cos(a.angle), a.y + offset * Math.sin(a.angle), x, y);
@@ -162,15 +166,16 @@ export class WaterFx {
     const c = Math.cos(head.angle) * this.size, s = Math.sin(head.angle) * this.size;
     for (const side of [-1, 1]) {
       let x = head.x + c * .04 * side - s * .49, y = head.y + s * .04 * side + c * .49;
-      for (let i = 1; i <= 9; i++) {
-        const u = i / 9;
+      const segments = this.compactWake ? 6 : 9;
+      for (let i = 1; i <= segments; i++) {
+        const u = i / segments;
         const lateral = side * (.04 + .429 * (2 * u - u * u));
         const forward = .49 - u * .69;
         const px = head.x + c * lateral - s * forward, py = head.y + s * lateral + c * forward;
         const alpha = power * (1 - u * .48);
         g.lineStyle(8, SURF, .8 * alpha).lineBetween(x, y, px, py);
         g.lineStyle(1.2 + 3.9 * Math.sin(u * Math.PI), FOAM, alpha).lineBetween(x, y, px, py);
-        if (i === 5 || i === 8) {
+        if (i === Math.round(5 * segments / 9) || i === Math.round(8 * segments / 9)) {
           const blink = Math.sin(now * .022 + i + side);
           g.fillStyle(FOAM, alpha).fillCircle(px + c * .066 * side, py + s * .066 * side, 2 + blink);
         }
