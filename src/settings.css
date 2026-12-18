@@ -2,12 +2,12 @@
 #modal[data-settings] {
   width: min(89cqw, 376px);
   padding: 0;
-  border: max(3px, 1.05cqw) solid #ffc34d;
+  border: max(3px, 1.05cqw) solid #81cfff;
   border-radius: max(18px, 5.3cqw);
   background: linear-gradient(#228ac3, #10568b);
   color: #174c49;
   box-shadow: inset 0 0 0 max(2px, .7cqw) #75d2f6,
-    inset 0 0 0 max(4px, 1.2cqw) #14528d, 0 max(4px, 1.2cqw) #9e5425, 0 14px 28px #002c4773;
+    inset 0 0 0 max(4px, 1.2cqw) #14528d, 0 max(4px, 1.2cqw) #0a406b, 0 14px 28px #002c4773;
 }
 #modal[data-settings]::backdrop {
   background: #003949a8;
@@ -20,8 +20,8 @@
   margin: 0;
   padding: 0 44px;
   background: linear-gradient(#2599e2, #1167ae);
-  border: 2px solid #ffcb61;
-  border-top-color: #ffe199;
+  border: 2px solid #81cfff;
+  border-top-color: #a0e2ff;
   border-radius: 9px 9px 18px 18px;
   margin-inline: clamp(17px, 6cqw, 26px);
   box-shadow: inset 0 2px #75d3ff, inset 0 -4px #0c549f, 0 3px #083e70;
@@ -45,7 +45,7 @@
   width: auto; height: auto;
   transform: none;
   background: linear-gradient(#ff866b, #e5464b);
-  border: 2px solid #fff0bd;
+  border: 2px solid #ffd8d6;
   box-shadow: inset 0 1px #ffbb9d, 0 2px #9f3431;
   border-radius: 50%; z-index: -1;
 }
@@ -56,7 +56,7 @@
   grid-template-columns: minmax(0, 1fr);
   margin: clamp(9px, 3cqw, 13px);
   background: linear-gradient(#fff9e8, #ffe7bc);
-  border: 1px solid #fff0b1;
+  border: 1px solid #fff9e8;
   border-radius: clamp(13px, 4cqw, 18px);
   box-shadow: inset 0 1px #fff9df, 0 2px #083e70;
   padding: clamp(10px, 3.6cqw, 16px) clamp(9px, 3.6cqw, 17px) clamp(14px, 4.6cqw, 21px);
