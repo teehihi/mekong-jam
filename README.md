@@ -9,7 +9,9 @@ VNGGames Launchpad Apprentice · Builder
 
 ## 1. Bạn chọn game nào, và vì sao?
 
-Em chọn **Car Match – Traffic Puzzle** vì thích cái khó của nó: thấy một xe đi được không có nghĩa là nên cho xe đó đi ngay. Em đưa luật này về chợ nổi miền Tây: xe thành ghe chở trái cây, đường thành luồng nước, còn khay chứa thành bến có 5 chỗ. Ba ghe cùng màu cập bến sẽ rời đi cùng nhau; nếu bến đầy mà không ghép được bộ ba thì thua.
+Em chọn Car Match – Traffic Puzzle vì thích cách game sử dụng luật chơi đơn giản nhưng vẫn buộc người chơi phải suy nghĩ về thứ tự di chuyển. Chỉ cần chọn sai vài lượt là khay có thể đầy ngay.
+
+Khi bắt tay vào làm, em muốn thử một bối cảnh gần gũi với Việt Nam hơn nên nghĩ đến chợ nổi miền Tây. Em thay xe bằng những chiếc ghe chở trái cây, đường đi thành luồng nước và khay chứa thành bến ghe. Từ ý tưởng đó, em đặt tên game là Mekong Jam.
 
 ## 2. Bạn làm được gì, chưa làm được gì?
 
