@@ -30,8 +30,14 @@ Màn 1 cho thử ghép bộ ba với cả 6 ghe đều đi được ngay. Ở m�
 
 ## 4. Nếu có thêm một tuần, bạn làm gì trước tiên?
 
-Em đã gửi game cho vài người bạn chơi thử và nhận được phản hồi khá tích cực. Nếu có thêm một tuần, em sẽ cho thêm người chơi trên điện thoại và quan sát họ **kẹt ở lượt nào, vì sao họ chọn chiếc ghe đó**. Em muốn sửa những đoạn dễ hiểu nhầm và cân lại đường cong độ khó trước khi làm thêm màn. Đây vốn là bài về nhà, nhưng em muốn tiếp tục phát triển Mekong Jam sau đợt tuyển dụng.
+Em đã gửi Mekong Jam cho vài người bạn chơi thử và nhận được phản hồi khá tích cực. Nếu có thêm một tuần, em muốn phát triển thêm các tính năng thường thấy ở game casual, như vật phẩm hỗ trợ (boosters) giúp người chơi vượt qua màn khó, hệ thống quảng cáo nhận thưởng để đổi lấy lượt hỗ trợ hoặc Xu Bến, cùng một số màn chơi mới.
+
+Em cũng muốn thử nghiệm các tính năng này với người chơi thực tế để xem chúng có giúp game thú vị hơn không. Ban đầu Mekong Jam chỉ là một bài về nhà, nhưng em muốn tiếp tục phát triển thành một game có thể phát hành chính thức sau đợt tuyển dụng.
 
 ---
 
-**Chạy local:** `npm ci && npm run dev`. **Ghi nhận:** Đây là dự án cá nhân, có dùng AI hỗ trợ viết code và tạo một số hình ảnh, âm thanh. Không sao chép mã nguồn hoặc hình ảnh của Car Match. Nguồn âm thanh và giấy phép: [NOTICE.md](https://github.com/teehihi/mekong-jam/blob/main/NOTICE.md).
+**Chạy dự án:** Node.js ≥ 22.18.0 · `npm ci && npm run dev`.
+
+**Kiểm thử:** `npm test` · `npm run levels`.
+
+**Ghi nhận:** Dự án cá nhân có sử dụng AI hỗ trợ lập trình, đồ họa và âm thanh. Không sao chép mã nguồn hay hình ảnh từ Car Match. Nguồn tài nguyên và giấy phép: [NOTICE.md](https://github.com/teehihi/mekong-jam/blob/main/NOTICE.md?utm_source=chatgpt.com).
