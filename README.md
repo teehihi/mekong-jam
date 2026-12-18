@@ -1,6 +1,6 @@
 [![Mekong Jam: ghe trái cây trên chợ nổi miền Tây](artwork/mekong-jam-cover.webp)](https://teehihi.itch.io/mekong-jam)
 
-# Mekong Jam
+# MEKONG JAM — Náo nhiệt chợ nổi, thử tài điều ghe!
 
 **Nguyễn Nhật Thiên**  
 VNGGames Launchpad Apprentice · Builder
