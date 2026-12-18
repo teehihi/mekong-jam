@@ -1,5 +1,6 @@
 import { levels } from './levels.ts';
 import { focusJourney, makeJourney } from './journey.ts';
+import { totalLevelCoins } from './level-reward.ts';
 import { fleetCatalog, profileAvatars, newlyDiscoveredBoats } from './fleet.ts';
 import { makeFleetPanel } from './fleet-panel.ts';
 import {
@@ -9,7 +10,7 @@ import {
 } from './achievements.ts';
 import { createAchievementBadge, renderAchievementCollection } from './achievements-ui.ts';
 import { ProgressNotices } from './progress-notice.ts';
-import { AVATARS, COINS_PER_LEVEL, HEART_MAX, PROFILE_NAME_MAX, displayName, loadProfile, refillHearts, heartCaption, saveProfile, type Avatar } from './home-profile.ts';
+import { AVATARS, HEART_MAX, PROFILE_NAME_MAX, displayName, loadProfile, refillHearts, heartCaption, saveProfile, type Avatar } from './home-profile.ts';
 import { hapticAvailable, hapticOn, play, selectMusic, soundOn, toggleHaptic, toggleSound } from './audio.ts';
 import type { Level, State } from './rules.ts';
 import { profileIcon } from './profile-icons.ts';
@@ -42,7 +43,7 @@ export class GameUI {
     element('play-settings').onclick = () => this.settings(true);
     element('play-wallet').onclick = () => this.wallet();
     element('help').onclick = () => {
-      this.panel('Cách chơi', 'Chạm ghe mở mắt để đưa về bến. Ghe cần một cạnh giáp nước trống. Cồn đất chặn lối.\n\nBến có 5 chỗ. Ba ghe cùng màu sẽ rời bến, kể cả khi ghe cuối vừa lấp chỗ thứ 5. Dọn hết ghe để thắng. Bến đầy mà chưa đủ bộ thì thua.');
+      this.panel('Cách chơi', 'Chạm ghe mở mắt để đưa về bến. Ghe cần một cạnh giáp nước trống và đường ra bến. Cồn đất chặn lối.\n\nBến có 5 chỗ. Ba ghe cùng màu sẽ rời bến, kể cả khi ghe cuối vừa lấp chỗ thứ 5. Dọn hết ghe để thắng. Bến đầy mà chưa đủ bộ thì thua.');
       this.action('Đã hiểu', 'lime', () => dialog.close());
     };
     element('profile').onclick = () => this.profileSummary();
@@ -93,7 +94,7 @@ export class GameUI {
 
   private get campaign() {
     return { completed: this.completed, levelIds: levels.map(level => level.id),
-      levelCoins: this.completed.size * COINS_PER_LEVEL };
+      levelCoins: totalLevelCoins(this.captain.levelAwards) };
   }
 
   private get coins() {
@@ -123,8 +124,7 @@ export class GameUI {
   }
 
   private wallet() {
-    this.panel('Xu Bến', 'Lần đầu thắng mỗi màn nhận ' + COINS_PER_LEVEL +
-      ' Xu Bến. Huy hiệu mới cũng thưởng Xu một lần. Chưa có cửa hàng hay mua bằng tiền thật.');
+    this.panel('Xu Bến', 'Lần đầu thắng mỗi màn nhận Xu Bến. Màn sau thưởng cao hơn. Giữ bến thoáng và tránh chạm ghe kẹt để nhận thêm, cộng một ít xu may mắn. Huy hiệu chỉ thưởng một lần. Chưa có cửa hàng hay mua bằng tiền thật.');
     this.action('Đã hiểu', 'lime', () => dialog.close());
   }
 
@@ -387,11 +387,6 @@ export class GameUI {
     element('stats').classList.toggle('warn', risk || state.status === 'lost');
   }
 
-  missingChannel(id: number, index: number) {
-    this.panel('Thiếu đường nước', 'Màn ' + id + ' cần thêm lối ra bến cho ô ' + index + '.');
-    this.action('Chơi lại', 'lime', () => this.enter(this.level));
-  }
-
   private panel(title: string, description = '') {
     delete dialog.dataset.settings;
     delete dialog.dataset.profile;
@@ -440,7 +435,11 @@ export class GameUI {
 
   /** Chốt kết quả một lần ngay sau nước đi hợp lệ, trước khi chạy hoạt ảnh. */
   finish(state: State) {
-    if (!this.round.commit(state, this.captain, this.level.id)) return;
+    if (!this.round.commit(state, this.captain, this.level.id, {
+      rank: levels.indexOf(this.level) + 1,
+      nearFull: this.achievementRound.nearFull,
+      blockedTap: this.achievementRound.blockedTap,
+    })) return;
     element('hud').inert = true;
     const receipt = this.round.outcome!;
     this.animateJourney ||= receipt.reward > 0;

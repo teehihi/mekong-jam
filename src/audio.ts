@@ -9,6 +9,7 @@ const clips = {
   match:   ['match',   .345, 110],
   won:     ['won',     .32,  260],
   festival: ['festival', .36,  500],
+  festivalReplay: ['festival-replay', .36, 500],
   lost:    ['lost',    .23,  260],
   achievementUnlock: ['achievement-unlock', .29, 900],
   boatUnlock: ['boat-unlock', .26, 900],
@@ -148,21 +149,22 @@ export function toggleSound(event: Event) {
   }
 }
 
-export function play(cue: Cue, duration?: number) {
+export function play(cue: Cue) {
   const audio = context, master = output;
   if (!soundOn || document.hidden || !audio || !master) return;
   const session = generation, requested = performance.now();
   const key = cue === 'tap' && variant ? 'wake' : cue;
   const [, volume, cooldown] = clips[key];
-  const reward = cue === 'start' || cue === 'match' || cue === 'won' || cue === 'festival' || cue === 'lost';
+  const festival = cue === 'festival' || cue === 'festivalReplay';
+  const reward = cue === 'start' || cue === 'match' || cue === 'won' || festival || cue === 'lost';
   // Không đợi các tệp khác. Bỏ tiếng đến quá muộn hoặc từ lượt chơi cũ.
   void Promise.all([decoded.get(key), resumed]).then(([buffer]) => {
     if (!buffer || !soundOn || document.hidden || generation !== session || audio.state !== 'running') return;
     const now = performance.now();
     const lag = now - requested;
-    if (lag > (cue === 'start' || cue === 'festival' ? 500 : cue === 'button' ? 180 : 125)) return;
+    if (lag > (cue === 'start' || festival ? 500 : cue === 'button' ? 180 : 125)) return;
     // Nếu khung đầu mất nhiều thời gian dựng, vào đúng phách đang hiện trên màn hình.
-    const offset = cue === 'festival' ? lag / 1000 : 0;
+    const offset = festival ? lag / 1000 : 0;
     if (now - (lastPlayed.get(cue) ?? -Infinity) < cooldown) return;
     let when = audio.currentTime;
     if (voices.size >= MAX_VOICES) {
@@ -180,12 +182,7 @@ export function play(cue: Cue, duration?: number) {
     const voice = { source, gain, reward };
     voices.add(voice);
     source.onended = () => { voices.delete(voice); source.disconnect(); gain.disconnect(); };
-    if (duration && duration < buffer.duration) {
-      const length = duration - offset;
-      gain.gain.setValueAtTime(volume, when + length - .075);
-      gain.gain.linearRampToValueAtTime(0, when + length);
-      source.start(when, offset, length);
-    } else source.start(when, offset);
+    source.start(when, offset);
   }).catch(() => {});
 }
 

@@ -5,6 +5,7 @@ import { FINALE as at, letterTime } from '../src/finale-timing.ts';
 
 // Nhạc nhấn khi ruy băng gần dừng hẳn. Giữ đúng bản thu trước khi đổi nhịp vào của chữ.
 const praiseHit = 1880;
+const replay = process.argv.includes('--replay');
 const hz = 44100, tau = 2 * Math.PI;
 const samples = new Float32Array(Math.ceil(hz * (at.ready + 240) / 1000));
 const tone = midi => 440 * 2 ** ((midi - 69) / 12);
@@ -106,11 +107,14 @@ for (const [ms, n] of [[at.burst, 81], [praiseHit, 78], [praiseHit + 180, 80], [
   pluck(ms, n, .17, .31);
 }
 [73, 76, 81].forEach((n, i) => chime(at.coin + i * 32, n + 12, .058));
-for (let i = 0; i < 7; i++) {
-  const ms = at.count + i * (at.paid - at.count) / 7;
-  chime(ms, 85 + i, .084, .167);
-  chime(ms + 13, 97 + i, .035, .105);
-  fizz(ms, .04, .075, .66);
+// Hai bản chung giai điệu và đuôi ngân; chỉ tắt lớp đếm xu khi thắng lại.
+if (!replay) {
+  for (let i = 0; i < 7; i++) {
+    const ms = at.count + i * (at.paid - at.count) / 7;
+    chime(ms, 85 + i, .084, .167);
+    chime(ms + 13, 97 + i, .035, .105);
+    fizz(ms, .04, .075, .66);
+  }
 }
 [81, 85, 88, 93].forEach((n, i) => chime(at.paid + i * 55, n, .108 - i * .009, .52));
 pluck(at.paid, 69, .21, .44);
@@ -124,5 +128,5 @@ for (const [delay, gain] of [[.031, .104], [.061, .081], [.109, .059], [.157, .0
 }
 for (let i = 0; i < samples.length; i++) samples[i] = .765 * Math.tanh(samples[i] * 2.56);
 execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le', '-ac', '1',
-  '-ar', String(hz), '-i', 'pipe:0', '-map_metadata', '-1', '-b:a', '112k', 'public/assets/sfx/festival.mp3'],
+  '-ar', String(hz), '-i', 'pipe:0', '-map_metadata', '-1', '-b:a', '112k', replay ? 'public/assets/sfx/festival-replay.mp3' : 'public/assets/sfx/festival.mp3'],
 { input: Buffer.from(samples.buffer) });

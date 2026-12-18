@@ -78,7 +78,7 @@ export class Finale {
     if (!won) el('#stranded').append(this.hull);
     this.screen.showModal();
     const start = performance.now();
-    play(won ? reduced ? 'won' : 'festival' : 'lost', replay ? at.coin / 1000 : undefined);
+    play(!won ? 'lost' : reduced ? 'won' : replay ? 'festivalReplay' : 'festival');
     let ready = false;
 
     const finish = (action: () => void) => {

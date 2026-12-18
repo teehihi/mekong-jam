@@ -1,3 +1,4 @@
+import { levelReward, type RewardRun } from './level-reward.ts';
 import { readAchievementProgress, type AchievementProgress } from './achievements.ts';
 
 const key = 'mekong-jam.home.v1';
@@ -11,12 +12,13 @@ export type Avatar = keyof typeof AVATARS;
 export const PROFILE_NAME_MAX = 24;
 export const HEART_MAX = 5;
 export const HEART_INTERVAL = 30 * 60 * 1000;
-export const COINS_PER_LEVEL = 60;
+const LEGACY_LEVEL_REWARD = 60;
 
 export interface HomeProfile {
   name: string;
   avatar: Avatar;
   completed: Set<number>;
+  levelAwards: Record<number, number>;
   seenLevels: Set<number>;
   achievements?: AchievementProgress;
   unreadFleet?: Avatar[];
@@ -49,14 +51,17 @@ export function refillHearts(profile: HomeProfile, now = Date.now()) {
   return true;
 }
 
-export function recordResult(profile: HomeProfile, won: boolean, level: number, now = Date.now()) {
+export function recordResult(profile: HomeProfile, won: boolean, level: number, now = Date.now(),
+  run: RewardRun = { rank: level, nearFull: false, blockedTap: false }) {
   refillHearts(profile, now);
   if (won) {
-    const firstWin = !profile.completed.has(level);
     profile.wins++;
     profile.completed.add(level);
     profile.seenLevels.add(level);
-    return firstWin ? COINS_PER_LEVEL : 0;
+    if (Object.hasOwn(profile.levelAwards, level)) return 0;
+    const reward = levelReward(run);
+    profile.levelAwards[level] = reward;
+    return reward;
   }
   profile.losses++;
   if (profile.hearts > 0) {
@@ -68,7 +73,7 @@ export function recordResult(profile: HomeProfile, won: boolean, level: number, 
 
 export function loadProfile(validLevels: number[]): HomeProfile {
   const profile: HomeProfile = {
-    name: guest, avatar: 'D', completed: new Set(), seenLevels: new Set(), still: false,
+    name: guest, avatar: 'D', completed: new Set(), levelAwards: {}, seenLevels: new Set(), still: false,
     wins: 0, losses: 0, hearts: HEART_MAX, nextHeartAt: 0,
   };
   try {
@@ -78,6 +83,15 @@ export function loadProfile(validLevels: number[]): HomeProfile {
     if (Array.isArray(stored?.completed)) {
       profile.completed = new Set(validLevels.filter(id => stored.completed.includes(id)));
     }
+    if (stored?.levelAwards && typeof stored.levelAwards === 'object' && !Array.isArray(stored.levelAwards)) {
+      for (const [id, amount] of Object.entries(stored.levelAwards)) {
+        if (/^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) && count(amount, 0) > 0) {
+          profile.levelAwards[Number(id)] = amount as number;
+        }
+      }
+    }
+    // Hồ sơ cũ đã nhận 60 xu/màn; giữ nguyên số dư và không thưởng lại.
+    for (const id of profile.completed) profile.levelAwards[id] ??= LEGACY_LEVEL_REWARD;
     const seen: unknown[] = Array.isArray(stored?.seenLevels) ? stored.seenLevels : [];
     profile.seenLevels = new Set(validLevels.filter(id => profile.completed.has(id) || seen.includes(id)));
     if (stored?.achievements) profile.achievements = readAchievementProgress(stored.achievements);

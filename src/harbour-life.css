@@ -334,7 +334,10 @@
   --top: #b3f55c; --bottom: #41ab23; --edge: #215f10;
 }
 #modal[data-settings] .action { min-height: 10cqw; font-size: 4.8cqw; }
-.portrait[data-avatar=b] { background: #c4edff url('/assets/boats/blueberry.webp') center/contain no-repeat; }
-.portrait[data-avatar=p] { background: #ffe4ef url('/assets/boats/pomelo.webp') center/contain no-repeat; }
-.portrait[data-avatar=i] { background: #b7e9e7 url('/assets/boats/soursop.webp') center/contain no-repeat; }
-.portrait[data-avatar=n] { background: #ffeabe url('/assets/boats/longan.webp') center/contain no-repeat; }
+.portrait:is([data-avatar=b],[data-avatar=p],[data-avatar=i],[data-avatar=n]) {
+  background: url('/assets/ui/fleet-portraits.webp') var(--fleet-portrait-position)/200% 200% no-repeat;
+}
+.portrait[data-avatar=b] { --fleet-portrait-position: 0 0; }
+.portrait[data-avatar=p] { --fleet-portrait-position: 100% 0; }
+.portrait[data-avatar=i] { --fleet-portrait-position: 0 100%; }
+.portrait[data-avatar=n] { --fleet-portrait-position: 100% 100%; }

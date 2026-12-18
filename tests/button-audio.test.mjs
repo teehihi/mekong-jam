@@ -5,7 +5,7 @@ import { play, playButtonPop, toggleSound, unlockSound } from '../src/audio.ts';
 test('Nút phát một tiếng pop, không phát trên canvas, nút khóa hoặc khi tắt âm', async t => {
   const played = [], cues = [];
   const embedded = Object.fromEntries(
-    ['entry', 'startingSound', 'launch', 'wake', 'blocked', 'dock', 'match', 'won', 'festival', 'lost', 'achievement-unlock', 'boat-unlock']
+    ['entry', 'startingSound', 'launch', 'wake', 'blocked', 'dock', 'match', 'won', 'festival', 'festival-replay', 'lost', 'achievement-unlock', 'boat-unlock']
       .map(name => ['sfx/' + name + '.mp3', 'data:audio/mpeg;base64,' + btoa(name)]),
   );
   class Button {
@@ -67,15 +67,15 @@ test('Nút phát một tiếng pop, không phát trên canvas, nút khóa hoặc
   await new Promise(setImmediate);
   assert.deepEqual(played, ['entry', 'entry']);
 
-  await t.test('Khung đầu chậm 210 ms vẫn khớp nhạc thắng và cắt trước đoạn xu khi chơi lại', async sub => {
+  await t.test('Khung đầu chậm 210 ms vẫn khớp bản nhạc chơi lại, không cắt đuôi', async sub => {
     let now = 1200;
     sub.mock.method(performance, 'now', () => now);
-    play('festival', 2.25);
+    play('festivalReplay');
     now += 210;
     await new Promise(setImmediate);
-    assert.equal(played.at(-1), 'festival');
+    assert.equal(played.at(-1), 'festival-replay');
     const { offset, length } = cues.at(-1);
     assert.equal(offset, .21);
-    assert.equal(offset + length, 2.25);
+    assert.equal(length, undefined);
   });
 });

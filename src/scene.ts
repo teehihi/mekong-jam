@@ -2,9 +2,10 @@ import Phaser from 'phaser';
 import { drawDetails, loadArt } from './assets.ts';
 import { duckMusic, matchHaptic, play, preloadAudio, resetSounds } from './audio.ts';
 import { hitCell } from './layout.ts';
-import { canCollect, collect, start, type Level, type Move, type State } from './rules.ts';
-import { driftAt, matchPose, planBerth, type BerthPlan } from './berths.ts';
-import { positionAt, reserveTrip, waterway, type Channel, type Trip } from './navigation.ts';
+import { start, type Level, type Move, type State } from './rules.ts';
+import { planMove } from './plan-move.ts';
+import { driftAt, matchPose, type BerthPlan } from './berths.ts';
+import { positionAt, reserveTrip, type Channel, type Trip } from './navigation.ts';
 import { TIMING } from './timing.ts';
 import { artReady, progress, showProblem } from './intro.ts';
 import { GameUI } from './ui.ts';
@@ -115,29 +116,25 @@ export class RiverScene extends Phaser.Scene {
   }
 
   private refresh() {
-    for (const [i, boat] of this.onWater) boat.setReady(canCollect(this.level, this.state, i));
+    for (const [i, boat] of this.onWater) boat.setReady(planMove(this.level, this.state, i).accepted);
   }
 
   private pick(index: number, tap: Phaser.Input.Pointer) {
     const boat = this.onWater.get(index);
     if (!boat) return;
-    const move = collect(this.level, this.state, index);
-    if (!move.accepted) {
-      if (move.reason === 'blocked') {
-        this.ui.achievementBump();
+    const planned = planMove(this.level, this.state, index);
+    if (!planned.accepted) {
+      if (planned.reason === 'blocked' || planned.reason === 'no-route') {
         boat.shake(this.clockMs);
+        this.ui.achievementBump();
+      }
+      if (planned.reason === 'blocked') {
         this.fx!.blocked(this.level, this.state, index, tap, this.clockMs);
         play('blocked');
       }
       return;
     }
-    const plan = planBerth(this.state.dock, move.color);
-    const channel = waterway(this.level, this.state, index, plan.slot);
-    if (!channel) {
-      // Lỗi bố cục khi thử JSON mới. Không bịa đường tắt hay kết quả thắng thua.
-      this.ui.missingChannel(this.level.id, index);
-      return;
-    }
+    const { move, berth, channel } = planned;
     // Chốt lượt ngay tại lúc chạm. Chạm lại ô này sẽ không còn tàu.
     this.ui.achievementChoice(this.state.dock.length, move.removed.length > 0);
     this.state = move.next;
@@ -145,7 +142,7 @@ export class RiverScene extends Phaser.Scene {
     this.onWater.delete(index);
     this.refresh();
     play('tap');
-    this.sail(boat, move, channel, plan);
+    this.sail(boat, move, channel, berth);
   }
 
   private sail(boat: BoatView, move: Accepted, channel: Channel, plan: BerthPlan) {

@@ -165,7 +165,7 @@ test('Màn 5 · ba lần rời ô theo ba hướng, kể cả lối phải đi n
   assert.deepEqual(waterway(level5, state, 28, 4).cells, [28, 21, 22, 23, 30, 37, 44]);
 });
 
-test('Kiểm tra túi kín chỉ thuộc phần hình ảnh, không sửa luật chọn quân', () => {
+test('Hở cạnh không bảo đảm có đường nước ra bến', () => {
   const level = { ...level5, rows: ['#######', '#BBB###', '##.####', '#######', '#######', '#######', '#######'] };
   const s = start(level);
   assert.deepEqual(choices(level, s), [9]);

@@ -7,7 +7,7 @@ import { GAME_H, GAME_W, point } from '../src/layout.ts';
 import { collect, start } from '../src/rules.ts';
 import { solve } from '../src/solver.ts';
 import { achievementCoins, readAchievementProgress } from '../src/achievements.ts';
-const goldValue = data => data.completed.length * 60 + achievementCoins(readAchievementProgress(data.achievements));
+const goldValue = data => Object.values(data.levelAwards ?? {}).reduce((sum, amount) => sum + amount, 0) + achievementCoins(readAchievementProgress(data.achievements));
 const formatGold = n => new Intl.NumberFormat('vi-VN').format(n);
 import { TIMING } from '../src/timing.ts';
 
@@ -141,13 +141,13 @@ async function playOnPhone() {
       assert.equal((await profile()).completed.length, i + 1);
       if (i % 2) await tap('#finish-skip');
       await ready('win');
-      assert.equal(await page.locator('#reward-number').textContent(), '+60');
+      assert.equal(await page.locator('#reward-number').textContent(), '+' + (await profile()).levelAwards[level.id]);
       assert.equal(await page.locator('#finish-primary span').textContent(),
         i === levels.length - 1 ? 'HÀNH TRÌNH' : 'NEXT LEVEL');
       assert.equal(await page.locator('#play-coins').textContent(), formatGold((await profile()).coins));
       assert.deepEqual((await profile()).completed, levels.slice(0, i + 1).map(l => l.id));
       assert.equal((await profile()).wins, i + 1);
-      assert.ok((await profile()).coins >= 60 * (i + 1));
+      assert.ok((await profile()).coins >= 50 * (i + 1));
       console.log('OK · cảm ứng màn', level.id, path.length, 'lượt, xu', (await profile()).coins);
     }
     await shot('won');

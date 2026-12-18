@@ -1,4 +1,5 @@
-import { choices, collect, start, type Level, type State } from './rules.ts';
+import { start, type Level, type State } from './rules.ts';
+import { planMove } from './plan-move.ts';
 
 /**
  * DFS ưu tiên loại đã có trong bến. Ghi nhớ những thế đã xét.
@@ -22,11 +23,11 @@ export function solve(level: Level, visitLimit = 180_000) {
     seen.add(key);
 
     const priority = (index: number) => state.dock.filter(f => f === state.boats[index]).length;
-    const moves = choices(level, state).sort((a, b) => priority(b) - priority(a));
-    for (const index of moves) {
-      const move = collect(level, state, index);
-      if (!move.accepted) continue;
-      const tail = search(move.next);
+    const candidates = Object.keys(state.boats).map(Number).sort((a, b) => priority(b) - priority(a));
+    for (const index of candidates) {
+      const planned = planMove(level, state, index);
+      if (!planned.accepted) continue;
+      const tail = search(planned.move.next);
       if (tail) return [index, ...tail];
       if (capped) break;
     }

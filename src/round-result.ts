@@ -1,4 +1,5 @@
 import { recordResult, type HomeProfile } from './home-profile.ts';
+import type { RewardRun } from './level-reward.ts';
 import { DOCK_CAPACITY, type State } from './rules.ts';
 
 export interface Outcome {
@@ -14,12 +15,12 @@ export class RoundResult {
 
   get outcome() { return this.receipt; }
 
-  commit(state: State, profile: HomeProfile, level: number) {
+  commit(state: State, profile: HomeProfile, level: number, run?: RewardRun) {
     if (this.receipt || state.status === 'playing') return false;
     const won = state.status === 'won';
     if (won && (state.dock.length > 0 || Object.keys(state.boats).length > 0)) return false;
     if (!won && state.dock.length !== DOCK_CAPACITY) return false;
-    const reward = recordResult(profile, won, level);
+    const reward = recordResult(profile, won, level, Date.now(), run);
     this.receipt = { won, reward, level };
     return true;
   }

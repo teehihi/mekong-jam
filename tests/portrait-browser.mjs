@@ -6,7 +6,7 @@ import { preview } from 'vite';
 import { point, GAME_W, GAME_H } from '../src/layout.ts';
 import { solve } from '../src/solver.ts';
 import { achievementCoins, readAchievementProgress } from '../src/achievements.ts';
-const goldValue = data => data.completed.length * 60 + achievementCoins(readAchievementProgress(data.achievements));
+const goldValue = data => (data.levelAwards ? Object.values(data.levelAwards).reduce((sum, amount) => sum + amount, 0) : data.completed.length * 60) + achievementCoins(readAchievementProgress(data.achievements));
 const formatGold = n => new Intl.NumberFormat('vi-VN').format(n);
 
 const output = process.env.MJ_OUTPUT || 'tests/output/portrait';
@@ -101,7 +101,7 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
     assert.equal(await find('#mascot .hull').count(), 1);
     assert.ok(await find('#hud').isHidden() && await find('#game canvas').isHidden());
     const current = await stats();
-    assert.equal(current.completed.length * 60, amount);
+    assert.equal(Object.values(current.levelAwards ?? (saved ? { legacy: 300 } : {})).reduce((a, b) => a + b, 0), amount);
     assert.equal(await find('#home-coins').textContent(), formatGold(goldValue(current)));
     const clean = await page.evaluate(() => [...document.querySelectorAll('#game canvas, #finale canvas')].map(c => {
       const pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -117,10 +117,11 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
       window.cues = [];
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
-        if (Math.abs(this.buffer?.duration - 3.76) < .03) {
+        if (Math.abs(this.buffer?.duration - 3.76) < .04) {
           const [, offset = 0, length] = args;
+          const duration = this.buffer.duration;
           const cutoff = length === undefined ? undefined : Math.round(1000 * (offset + length));
-          window.cues.push([this.buffer.numberOfChannels, cutoff, performance.now() - offset * 1000]);
+          window.cues.push([this.buffer.numberOfChannels, cutoff, performance.now() - offset * 1000, duration]);
         }
         return start.apply(this, args);
       };
@@ -136,7 +137,8 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
         if (/^(\d+)\/\1 bộ$/.test(goal.textContent)) window.landed ??= performance.now();
       }).observe(goal, { childList: true });
       new MutationObserver(() => {
-        if (reward.textContent === '+60') window.paid ??= performance.now();
+        const awards = JSON.parse(localStorage.getItem('mekong-jam.home.v1') || '{}').levelAwards;
+        if (awards?.[1] && reward.textContent === '+' + awards[1]) window.paid ??= performance.now();
       }).observe(reward, { childList: true });
     });
     await button('#play');
@@ -144,15 +146,18 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
     const frame = await result();
     await screen('Victory');
     assert.equal(await find('#finish-reward').isHidden(), saved);
-    if (!saved) assert.equal(await find('#reward-number').textContent(), '+60');
-    const { elapsed, cueStart, cues } = await page.evaluate(() => ({
+    if (!saved) assert.equal(await find('#reward-number').textContent(), '+' + (await stats()).levelAwards[1]);
+    const { elapsed, cueStart, cues, cueDuration } = await page.evaluate(() => ({
       elapsed: Math.round(window.paid - window.landed),
       cueStart: Math.round(window.cues[0]?.[2] - window.landed),
+      cueDuration: window.cues[0]?.[3],
       cues: window.cues.map(([channels, cutoff]) => [channels, cutoff]),
     }));
-    assert.deepEqual(cues, reduce ? [] : [[1, saved ? 2250 : undefined]]);
+    assert.deepEqual(cues, reduce ? [] : [[1, undefined]]);
+    if (!reduce) assert.ok(Math.abs(cueDuration - 3.76) < .04);
     if (!saved && !reduce) assert.ok(elapsed >= 3000 && elapsed < 4000, 'Cập bến đến đủ xu ' + elapsed + ' ms');
-    await home(saved ? 300 : 60);
+    const firstAward = saved ? 0 : (await stats()).levelAwards[1];
+    await home(saved ? 300 : firstAward);
     await screen('Home');
     await button('#home-settings');
     await button('#close');
@@ -181,7 +186,7 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
       await launch(2);
       await button('#finish-skip:enabled');
       await result();
-      await home(120);
+      await home(firstAward + (await stats()).levelAwards[2]);
       await button('#play');
       await launch(3);
       await wait('#finale[open][data-ready=false]');

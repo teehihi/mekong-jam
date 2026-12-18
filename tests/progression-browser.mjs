@@ -74,14 +74,14 @@ async function run(width, height) {
     await press('#close');
     await press('#play');
     await win(levels[0]);
-    assert.equal(await query('#reward-number').textContent(), '+60');
+    assert.equal(await query('#reward-number').textContent(), '+' + (await stat()).levelAwards[1]);
     assert.equal((await stat()).achievements.docked, 6);
     clip = captureNotice('achievement');
     await toHome();
     const first = await stat();
     assert.ok(first.achievements.paid.includes('first-win'));
     assert.equal(await query('#home-coins').textContent(),
-      currency(60 + achievementCoins(readAchievementProgress(first.achievements))));
+      currency(first.levelAwards[1] + achievementCoins(readAchievementProgress(first.achievements))));
     assert.equal(await query('#achievements[data-new]').count(), 1);
     assert.equal(await query('#fleet[data-new]').count(), 1);
     if (width === 390) await image('05-Trang-chu');

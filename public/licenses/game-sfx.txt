@@ -1,6 +1,6 @@
 Mekong Jam · Sound credits
 
-Eight sound effects from CC0 1.0 Universal sources
+Sound effects from CC0 1.0 Universal sources
 https://creativecommons.org/publicdomain/zero/1.0/
 
 Peludo · Water Splash and sand footsteps
@@ -22,8 +22,6 @@ https://opengameart.org/content/85-short-music-jingles
 jingleSounds_Kenney.zip / OGG / jingles_STEEL
 jingles_STEEL04.ogg → match.mp3
 jingles_STEEL10.ogg → won.mp3
-jingles_STEEL05.ogg → lost.mp3
-
 All samples were cut, filtered, resampled, faded, levelled and encoded to
 44.1 kHz mono 112 kbps MP3. The dock and match cues combine two sources.
 Playback is local. Original source tracks and unedited archives are excluded.
@@ -43,3 +41,9 @@ these recordings or to festival.mp3.
 
 achievement-unlock.mp3 and boat-unlock.mp3 are original synthesized
 chimes rendered with scripts/unlock-sounds.py, without imported samples.
+
+Losing Horn · u_l5xum8z250 (Pixabay Content License, not CC0)
+https://pixabay.com/sound-effects/film-special-effects-losing-horn-313723/
+https://pixabay.com/service/license-summary/
+User-supplied original MP3 used as the in-game defeat cue (sfx/lost.mp3).
+The clip is not offered as a separate download by Mekong Jam.

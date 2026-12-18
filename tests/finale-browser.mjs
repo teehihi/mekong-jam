@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { GAME_W, GAME_H, point } from '../src/layout.ts';
 import { solve } from '../src/solver.ts';
 import { achievementCoins, readAchievementProgress } from '../src/achievements.ts';
-const goldValue = data => data.completed.length * 60 + achievementCoins(readAchievementProgress(data.achievements));
+const goldValue = data => Object.values(data.levelAwards ?? {}).reduce((sum, amount) => sum + amount, 0) + achievementCoins(readAchievementProgress(data.achievements));
 const formatGold = n => new Intl.NumberFormat('vi-VN').format(n);
 
 const build = pathToFileURL(process.cwd() + '/offline/Mekong-Jam-Play.html').href;
@@ -93,7 +93,7 @@ async function play(viewport, reduced) {
     await checkSafeArea();
     assert.equal((await wallet()).wins, 1);
     assert.deepEqual((await wallet()).completed, [1]);
-    assert.equal(await page.locator('#reward-number').textContent(), '+60');
+    assert.equal(await page.locator('#reward-number').textContent(), '+' + (await wallet()).levelAwards[1]);
     const sounds = await page.evaluate(() => window.sounds);
     if (reduced) {
       assert.deepEqual(sounds, []);

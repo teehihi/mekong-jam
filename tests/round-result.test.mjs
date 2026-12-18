@@ -9,6 +9,7 @@ const win = { boats: {}, dock: [], status: 'won' };
 const loss = { boats: { 0: 'B' }, dock: [...'BBWDM'], status: 'lost' };
 
 test('Tải hồ sơ cũ, chốt trước hoạt ảnh, tải lại không thưởng thêm, ván mới được tính', t => {
+  t.mock.method(Math, 'random', () => 0.5);
   let data = JSON.stringify({ completed: [1, 2, 2], wins: 11, avatar: 'M', name: 'Bến Tre' });
   globalThis.localStorage = { getItem: () => data, setItem: (_, value) => { data = value; } };
   t.after(() => { delete globalThis.localStorage; });
@@ -22,12 +23,13 @@ test('Tải hồ sơ cũ, chốt trước hoạt ảnh, tải lại không thư�
     assert.equal(round.commit(win, user, 3), false);
     assert.equal(round.commit(loss, user, 2), false);
   }
-  assert.deepEqual(round.outcome, { won: true, reward: 60, level: 3 });
+  assert.deepEqual(round.outcome, { won: true, reward: 147, level: 3 });
   assert.equal(user.wins, 12);
   assert.equal(user.completed.size, 3);
   assert.equal(user.hearts, 5);
   const loaded = loadProfile([1, 2, 3]);
   assert.deepEqual(loaded, user);
+  assert.deepEqual(loaded.levelAwards, { 1: 60, 2: 60, 3: 147 });
   round.reset();
   assert.equal(round.outcome, undefined);
   assert.ok(round.commit(win, loaded, 3));
