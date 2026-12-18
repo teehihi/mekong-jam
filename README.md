@@ -1,0 +1,39 @@
+<p align="center">
+  <img src="artwork/mekong-jam-logo.webp" alt="Mekong Jam" width="220">
+</p>
+
+# Mekong Jam
+
+**Nguyễn Nhật Thiên**  
+VNGGames Launchpad Apprentice · Builder
+
+[Chơi trên web](https://teehihi.itch.io/mekong-jam) · [Mã nguồn](https://github.com/teehihi/mekong-jam) · [Level Studio](https://mekong-jam-level-studio.vercel.app/)
+
+## 1. Bạn chọn game nào, và vì sao?
+
+Em chọn **Car Match – Traffic Puzzle** vì thích cái khó của nó: thấy một xe đi được không có nghĩa là nên cho xe đó đi ngay. Em đưa luật này về chợ nổi miền Tây: xe thành ghe chở trái cây, đường thành luồng nước, còn khay chứa thành bến có 5 chỗ. Ba ghe cùng màu cập bến sẽ rời đi cùng nhau; nếu bến đầy mà không ghép được bộ ba thì thua.
+
+## 2. Bạn làm được gì, chưa làm được gì?
+
+Em làm **5 màn có thắng, thua và chơi lại**, cùng bản đồ hành trình, 10 thành tích, bộ sưu tập ghe và Xu Bến. Game dùng **TypeScript, Phaser 3 và Vite**. Em tách luật ra khỏi phần hiển thị để lúc bấm ghe, lúc cập nhật trạng thái mắt và lúc chạy bộ giải đều dùng chung một cách kiểm tra đường ra.
+
+Dữ liệu màn nằm trong `levels/*.json`. Thêm `levels/06.json` hợp lệ rồi build lại là game nhận màn mới, không phải sửa TypeScript. **Level Studio** cho phép vẽ màn và xuất JSON; `npm run levels` kiểm tra cả 5 màn đều có lời giải. Em chưa làm các tuỳ chọn như hoàn tác hay xáo trộn, và chưa có đủ lượt chơi thử để biết độ khó tăng có đều không.
+
+## 3. Màn 5 khó hơn màn 1 ở chỗ nào?
+
+| | Màn 1 | Màn 5 |
+| :--- | :---: | :---: |
+| Lưới | 5 × 5 | 7 × 7 |
+| Ghe / màu | 6 / 2 | 24 / 4 |
+| Ghe có đường đi ngay lúc đầu | 6 | 4 |
+| Chỗ ở bến | 5 | 5 |
+
+Màn 1 cho thử ghép bộ ba với cả 6 ghe đều đi được ngay. Ở màn 5, các bãi cạn thu hẹp luồng và nhiều ghe chặn nhau. Bến vẫn chỉ có 5 chỗ, nên đôi khi phải đưa một ghe màu khác đi trước để mở đường cho màu đang cần, nhưng không được để bến đầy.
+
+## 4. Nếu có thêm một tuần, bạn làm gì trước tiên?
+
+Em đã gửi game cho vài người bạn chơi thử và nhận được phản hồi khá tích cực. Nếu có thêm một tuần, em sẽ cho thêm người chơi trên điện thoại và quan sát họ **kẹt ở lượt nào, vì sao họ chọn chiếc ghe đó**. Em muốn sửa những đoạn dễ hiểu nhầm và cân lại đường cong độ khó trước khi làm thêm màn. Đây vốn là bài về nhà, nhưng em muốn tiếp tục phát triển Mekong Jam sau đợt tuyển dụng.
+
+---
+
+**Chạy local:** `npm ci && npm run dev`. **Ghi nhận:** Đây là dự án cá nhân, có dùng AI hỗ trợ viết code và tạo một số hình ảnh, âm thanh. Không sao chép mã nguồn hoặc hình ảnh của Car Match. Nguồn âm thanh và giấy phép: [NOTICE.md](https://github.com/teehihi/mekong-jam/blob/main/NOTICE.md).
