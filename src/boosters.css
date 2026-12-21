@@ -1,0 +1,42 @@
+#hud .level-badge {
+  position: absolute; grid-area: auto; left: 12cqw; top: max(43px, 11cqw); transform: translateX(-50%);
+  padding: .4cqw 2cqw; font-size: 3.7cqw; line-height: 1.15;
+}
+#aids {
+  position: absolute; display: flex; gap: 1.25cqw; left: 29%; width: 53%; top: 1cqw;
+  pointer-events: auto;
+}
+#hud #aids button {
+  flex: 1; min-width: 0; height: max(44px, 14.4cqw); border-radius: 3.6cqw;
+  display: grid; justify-items: center; align-content: center; gap: .15cqw;
+  font-size: 2.95cqw; line-height: 1.05; letter-spacing: -.06cqw; white-space: nowrap;
+  text-shadow: 0 .35cqw #502416;
+}
+#hud #aids button::after {
+  inset: .4cqw 0; border: .55cqw solid #ffda80; border-radius: inherit;
+  background: linear-gradient(transparent 65%, #873d21 66%),
+    linear-gradient(var(--top), var(--bottom));
+  box-shadow: inset 0 .6cqw #fff6, 0 .75cqw #653118, 0 1.25cqw 1cqw #00374f66;
+}
+#hud #aids button::before { display: none; }
+#hud #aids svg { width: 10cqw; height: 8.8cqw; filter: drop-shadow(0 .3cqw #13354b80); }
+#undo { --top: #51cdff; --bottom: #1968c1; }
+#guide { --top: #be90ff; --bottom: #643096; }
+#extend { --top: #5ae6aa; --bottom: #007765; }
+#aids b {
+  position: absolute; right: -.7cqw; top: -.6cqw; min-width: 4.8cqw;
+  background: #378419; color: white; border: .4cqw solid #fff8ca; border-radius: 50%;
+  font-size: 3.25cqw; line-height: 4cqw; box-shadow: 0 .4cqw #134d3d;
+}
+#hud #aids button:disabled { filter: saturate(.35) brightness(.91); cursor: default; }
+#hud #aids button[data-spent] { filter: grayscale(1) brightness(.8); }
+#aid-note, #aid-rule, #capacity {
+  position: absolute; top: max(48px, 16.5cqw); left: 55.5%; transform: translateX(-50%);
+  font-size: 2.95cqw; padding: .2cqw 1.8cqw; color: #fffbe0; background: #084a69ed;
+  border-radius: 3cqw; white-space: nowrap;
+}
+#capacity { left: 90%; top: max(44px, 13cqw); font-size: 3.5cqw; }
+#aid-note:not(:empty) { z-index: 3; left: 55.5%; top: max(48px, 16.5cqw); font-size: 2.95cqw; }
+#aid-note:empty { display: none; }
+#hud:has(#aid-note:not(:empty)) #aid-rule { visibility: hidden; }
+#hud .play-hud { top: 1cqw; }

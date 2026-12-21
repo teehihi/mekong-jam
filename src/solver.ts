@@ -6,11 +6,11 @@ import { planMove } from './plan-move.ts';
  * Lượt nào cũng lấy đúng một tàu nên mọi lời giải dài bằng số tàu lúc đầu.
  * Nếu hết ngân sách, trả capped = true để phân biệt với màn vô nghiệm.
  */
-export function solve(level: Level, visitLimit = 180_000) {
+function* explore(level: Level, initial: State, visitLimit: number) {
   const seen = new Set<string>();
   let capped = false;
 
-  function search(state: State): number[] | null {
+  function* search(state: State): Generator<void, number[] | null> {
     if (state.status === 'won') return [];
     if (state.status === 'lost') return null;
     // Chỉ số ô cố định loại tàu. Vị trí trong bến không ảnh hưởng ghép ba.
@@ -25,15 +25,38 @@ export function solve(level: Level, visitLimit = 180_000) {
     const priority = (index: number) => state.dock.filter(f => f === state.boats[index]).length;
     const candidates = Object.keys(state.boats).map(Number).sort((a, b) => priority(b) - priority(a));
     for (const index of candidates) {
+      yield;
       const planned = planMove(level, state, index);
       if (!planned.accepted) continue;
-      const tail = search(planned.move.next);
+      const tail = yield* search(planned.move.next);
       if (tail) return [index, ...tail];
       if (capped) break;
     }
     return null;
   }
 
-  const path = search(start(level));
+  const path = yield* search(initial);
   return { path, visited: seen.size, capped };
+}
+
+export function solve(level: Level, visitLimit = 180_000) {
+  const search = explore(level, start(level), visitLimit);
+  for (;;) {
+    const step = search.next();
+    if (step.done) return step.value;
+  }
+}
+
+// Dùng đúng DFS của Kiểm màn, nhường khung hình sau mỗi lát tính toán.
+export async function safeHint(level: Level, state: State, active: () => boolean, budget = 1500) {
+  const search = explore(level, state, 2500);
+  const deadline = performance.now() + budget;
+  while (active() && performance.now() < deadline) {
+    const until = Math.min(deadline, performance.now() + 5);
+    while (performance.now() < until) {
+      const step = search.next();
+      if (step.done) return step.value.path?.[0];
+    }
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+  }
 }

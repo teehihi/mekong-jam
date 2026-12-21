@@ -13,7 +13,7 @@ import { createAchievementBadge, renderAchievementCollection } from './achieveme
 import { ProgressNotices } from './progress-notice.ts';
 import { AVATARS, HEART_MAX, PROFILE_NAME_MAX, displayName, loadProfile, refillHearts, heartCaption, saveProfile, type Avatar } from './home-profile.ts';
 import { hapticAvailable, hapticOn, musicVolume, play, selectMusic, setMusicVolume, setSfxVolume, sfxVolume, tapHaptic, toggleHaptic } from './audio.ts';
-import type { Level, State } from './rules.ts';
+import { DOCK_CAPACITY, type Level, type State } from './rules.ts';
 import { settingsSwitch, settingsVolume } from './settings-panel.ts';
 import { profileIcon } from './profile-icons.ts';
 import { RoundResult } from './round-result.ts';
@@ -25,6 +25,8 @@ const dialog = element('modal') as HTMLDialogElement;
 export class GameUI {
   private level = levels[0];
   private total = 0;
+  private slots = DOCK_CAPACITY;
+  private readonly arrived = new Set<number>();
   private readonly round = new RoundResult();
   private readonly finale = new Finale();
   private get finished() { return !!this.round.outcome; }
@@ -45,7 +47,7 @@ export class GameUI {
     element('play-settings').onclick = () => this.settings(true);
     element('play-wallet').onclick = () => this.wallet();
     element('help').onclick = () => {
-      this.panel('Cách chơi', 'Chạm ghe mở mắt để đưa về bến. Ghe cần một cạnh giáp nước trống và đường ra bến. Cồn đất chặn lối. Đưa ghe sát cạnh ghe ??? về bến để xé bạt.\n\nBến có 5 chỗ. Ba ghe cùng màu sẽ rời bến, kể cả khi ghe cuối vừa lấp chỗ thứ 5. Dọn hết ghe để thắng. Bến đầy mà chưa đủ bộ thì thua.');
+      this.panel('Cách chơi', 'Chạm ghe mở mắt để đưa về bến. Ghe cần một cạnh giáp nước trống và đường ra bến. Cồn đất chặn lối. Đưa ghe sát cạnh ghe ??? về bến để xé bạt.\n\nBến có 5 chỗ. Ba ghe cùng màu sẽ rời bến, kể cả khi ghe cuối vừa lấp chỗ thứ 5. Dọn hết ghe để thắng. Bến đầy mà chưa đủ bộ thì thua.\n\nMỗi ván miễn phí 1 lần mỗi nút, không tốn Xu Bến. Chờ ghe dừng rồi dùng Lùi lượt để trả lại ghe vừa đi, Soi đường để tìm một nước có thể thắng, hoặc Nới bến trước khi đầy để có 6 chỗ đến hết ván. Lùi lượt không trả lại trợ giúp đã dùng.');
       this.action('Đã hiểu', 'lime', () => dialog.close());
     };
     element('profile').onclick = () => this.profileSummary();
@@ -348,6 +350,8 @@ export class GameUI {
     this.notices.pause();
     this.level = level;
     const board = boardForRound(level, this.captain.seenLevels.has(level.id));
+    this.slots = level.dockCapacity;
+    this.arrived.clear();
     this.achievementRound = newAchievementRound();
     if (!this.captain.seenLevels.has(level.id)) {
       const previous = new Set(this.captain.seenLevels);
@@ -376,11 +380,13 @@ export class GameUI {
     element('cover-hint').hidden = !show;
   }
 
-  update(state: State) {
+  update(state: State, slots = this.slots) {
+    this.slots = slots;
+    element('capacity').textContent = state.dock.length + "/" + slots;
     const occupied = state.dock.length;
     const matched = this.total - Object.keys(state.boats).length - occupied;
-    const risk = occupied === this.level.dockCapacity - 1;
-    element('dock-count').textContent = `Bến ${occupied}/${this.level.dockCapacity}`;
+    const risk = occupied === this.slots - 1;
+    element('dock-count').textContent = `Bến ${occupied}/${this.slots}`;
     element('goal').textContent = `${matched / 3}/${this.total / 3} bộ`;
     element('stats').classList.toggle('warn', risk || state.status === 'lost');
   }
@@ -419,14 +425,16 @@ export class GameUI {
   }
 
   achievementChoice(dockBefore: number, matched: boolean) {
-    trackAchievementChoice(this.achievementRound, dockBefore, matched, this.level.dockCapacity);
+    trackAchievementChoice(this.achievementRound, dockBefore, matched, this.slots);
   }
 
   achievementBump() { recordAchievementBump(this.achievementRound); }
 
-  achievementArrival(dockBefore: number, matched: boolean) {
-    recordAchievementArrival(this.progress);
-    if (matched && dockBefore === this.level.dockCapacity - 1) this.progress.comeback = true;
+  achievementArrival(dockBefore: number, matched: boolean, index: number) {
+    // Một ghe chỉ được tính một lần dù người chơi hoàn tác rồi chọn lại.
+    if (!this.arrived.has(index)) recordAchievementArrival(this.progress);
+    this.arrived.add(index);
+    if (matched && dockBefore === this.slots - 1) this.progress.comeback = true;
     this.announceAchievements(unlockAchievements(this.progress, this.campaign));
     saveProfile(this.captain);
   }
@@ -437,7 +445,7 @@ export class GameUI {
       rank: levels.indexOf(this.level) + 1,
       nearFull: this.achievementRound.nearFull,
       blockedTap: this.achievementRound.blockedTap,
-    })) return;
+    }, this.slots)) return;
     element('hud').inert = true;
     const receipt = this.round.outcome!;
     this.animateJourney ||= receipt.reward > 0;
@@ -465,6 +473,6 @@ export class GameUI {
           this.picker();
         }
       },
-    });
+    }, this.slots);
   }
 }

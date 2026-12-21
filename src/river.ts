@@ -69,8 +69,8 @@ function drawCurrent(g: Brush) {
 }
 
 // Phao trên mặt nước, được che tự nhiên khi tàu đậu vào đúng tâm ô.
-function drawBerth(g: Brush, slot: number) {
-  const { x, y } = dockPoint(slot);
+function drawBerth(g: Brush, slot: number, slots: number) {
+  const { x, y } = dockPoint(slot, slots);
   g.save();
   g.translate(x, y);
   g.lineWidth = 2.6;
@@ -114,7 +114,8 @@ function drawMarket(g: Brush, level: Level, image: Art) {
   g.restore();
 }
 
-function drawPier(g: Brush, image: Art) {
+function drawPier(g: Brush, image: Art, slots: number) {
+  const posts = slots === DOCK.slots ? PIER_POSTS : [...PIER_POSTS, PIER_POSTS[0]];
   const { y } = DOCK;
   const reflection = g.createLinearGradient(0, y - 143, 0, y + 80);
   reflection.addColorStop(0, 'rgba(0,145,159,0)');
@@ -122,15 +123,15 @@ function drawPier(g: Brush, image: Art) {
   g.fillStyle = reflection;
   g.fillRect(0, y - 143, GAME_W, 223);
   g.save();
-  for (let i = 0; i < DOCK.slots; i++) drawBerth(g, i);
+  for (let i = 0; i < slots; i++) drawBerth(g, i, slots);
   const dock = image('dock');
   // Chỉ giữ đầu cọc ở sát dầm. Ghe có thể quay trong ô và dồn ngang sau khi ghép.
   const foot = y + DOCK.foot;
   const scale = .57;
   g.strokeStyle = 'rgba(202,255,249,.61)';
   g.lineWidth = 2.5;
-  for (const [index, post] of PIER_POSTS.entries()) {
-    const px = postX(index);
+  for (const [index, post] of posts.entries()) {
+    const px = postX(index, slots);
     g.beginPath();
     g.ellipse(px, foot - 10, 16, 5, 0, -.8, 3.5);
     g.stroke();
@@ -139,12 +140,12 @@ function drawPier(g: Brush, image: Art) {
   }
   // Tách dầm ngang và chân cọc để không còn dấu hai ô thừa trong ảnh gốc.
   shadow(g, 'rgba(51,41,26,.66)', 8, 7);
-  for (let slot = 0; slot < DOCK.slots; slot++) {
-    const from = postX(slot), span = postX(slot + 1) - from;
+  for (let slot = 0; slot < slots; slot++) {
+    const from = postX(slot, slots), span = postX(slot + 1, slots) - from;
     g.drawImage(dock, 83, 225, 67, 93, from, foot, span + 1, 76);
   }
-  for (const [index, post] of PIER_POSTS.entries()) {
-    g.drawImage(dock, post - 34, 225, 68, 93, postX(index) - 25, foot, 50, 76);
+  for (const [index, post] of posts.entries()) {
+    g.drawImage(dock, post - 34, 225, 68, 93, postX(index, slots) - 25, foot, 50, 76);
   }
   g.restore();
 }
@@ -160,7 +161,7 @@ export function drawTerrain(scene: Phaser.Scene, level: Level) {
   drawCurrent(g);
   drawBanks(g, level, image);
   drawMarket(g, level, image);
-  drawPier(g, image);
+  drawPier(g, image, level.dockCapacity);
   layer.refresh();
   scene.add.image(0, 0, key).setOrigin(0).setDepth(1);
 

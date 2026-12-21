@@ -57,12 +57,12 @@ export function hitCell(level: Level, x: number, y: number) {
 }
 
 // Tâm chỗ neo chia đều dầm cầu, không phụ thuộc lưới ghe phía trên.
-export function postX(index: number) {
-  return DOCK.x - DOCK.width / 2 + index * DOCK.width / DOCK.slots;
+export function postX(index: number, slots = DOCK.slots) {
+  return DOCK.x - DOCK.width / 2 + index * DOCK.width / slots;
 }
 
-export function dockPoint(slot: number) {
-  return { x: postX(slot + .5), y: DOCK.y };
+export function dockPoint(slot: number, slots = DOCK.slots) {
+  return { x: postX(slot + .5, slots), y: DOCK.y };
 }
 
 /** Mã tile bùn theo bốn cạnh ghép nối: bắc 1, đông 2, nam 4, tây 8. */

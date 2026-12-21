@@ -16,6 +16,7 @@ export class WaterFx {
   private readonly light: Phaser.GameObjects.Graphics;
   private readonly splashes: Splash[] = [];
   private readonly trails: Trip[] = [];
+  private readonly slots: number;
   private readonly size: number;
   private readonly compactWake = isNativeIOS();
   private readonly flashes: Phaser.GameObjects.Image[];
@@ -28,6 +29,7 @@ export class WaterFx {
     this.water = scene.add.graphics().setDepth(3);
     this.light = scene.add.graphics().setDepth(22);
     this.size = hullLength(level);
+    this.slots = level.dockCapacity;
     this.flashes = Array.from({ length: 3 }, () => scene.add.image(0, 0, 'match-light').setDepth(21).setAlpha(0));
   }
 
@@ -203,7 +205,7 @@ export class WaterFx {
       this.warningAt = undefined;
     } else {
       this.warningAt ??= now;
-      const { x, y } = dockPoint(lastSlot);
+      const { x, y } = dockPoint(lastSlot, this.slots);
       // Chỉ đổi màu gợn nước quanh phao cuối. Bến vẫn không có viền.
       const age = (now - this.warningAt) / TIMING.lastSlot;
       const pulse = this.reducedMotion || age >= 1 ? 0 : Math.sin(age * Math.PI);

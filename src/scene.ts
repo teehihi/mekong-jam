@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { drawDetails, loadArt } from './assets.ts';
 import { blockedHaptic, duckMusic, matchHaptic, play, isNativeIOS, preloadAudio, resetSounds, tapHaptic } from './audio.ts';
-import { hitCell } from './layout.ts';
+import { Boosters, type Aid } from './boosters.ts';
+import { dockPoint, hitCell, hullLength, point } from './layout.ts';
 import { isHidden, start, type Level, type Move, type State } from './rules.ts';
 import { planMove } from './plan-move.ts';
 import { driftAt, matchPose, type BerthPlan } from './berths.ts';
@@ -16,6 +17,7 @@ type Sprite = Phaser.GameObjects.Container;
 type Accepted = Extract<Move, { accepted: true }>;
 
 interface Flight extends Trip {
+  index: number;
   sprite: Sprite;
   move: Accepted;
   picked: number;
@@ -51,6 +53,12 @@ export class RiverScene extends Phaser.Scene {
   private resultAt = Infinity;
   private winClockOrigin?: number;
   private loadError = false;
+  private aids = new Boosters();
+  private highlighted?: number;
+  private marker?: Phaser.GameObjects.Graphics;
+  private readonly buttons = new Map<Aid, HTMLButtonElement>();
+  private messageTimer?: number;
+  private readyAt = 0;
 
   preload() {
     this.load.on('progress', (value: number) => progress(Math.min(value, .99)));
@@ -67,6 +75,11 @@ export class RiverScene extends Phaser.Scene {
 
   private connect() {
     this.ui = new GameUI(level => this.openLevel(level), () => this.resetView());
+    for (const aid of ['undo', 'guide', 'extend'] as const) {
+      const button = document.getElementById(aid) as HTMLButtonElement;
+      button.onclick = () => void this.useAid(aid);
+      this.buttons.set(aid, button);
+    }
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (!this.ui.acceptingInput || this.state.status !== 'playing' || p.button > 0) return;
       this.pick(hitCell(this.level, p.x, p.y), p);
@@ -74,6 +87,10 @@ export class RiverScene extends Phaser.Scene {
   }
 
   private resetView() {
+    this.highlighted = undefined;
+    this.marker = undefined;
+    this.message('');
+    this.fx = undefined;
     this.resultAt = Infinity;
     this.winClockOrigin = undefined;
     this.cameras.main.setZoom(1);
@@ -95,15 +112,19 @@ export class RiverScene extends Phaser.Scene {
     this.slide = undefined;
     this.clearing = undefined;
     this.settling = undefined;
-    this.fx = undefined;
     this.dockFreeAt = 0;
     this.pace = 1;
   }
 
   private openLevel(level: Level) {
+    this.aids = new Boosters();
+    this.renderBoard(level, start(level));
+  }
+
+  private renderBoard(level: Level, state: State) {
     this.resetView();
     this.level = level;
-    this.state = start(level);
+    this.state = state;
     drawTerrain(this, level);
     this.fx = new WaterFx(this, level);
     for (const [key, color] of Object.entries(this.state.boats)) {
@@ -112,9 +133,88 @@ export class RiverScene extends Phaser.Scene {
       if (isHidden(level, this.state, index)) view.conceal();
       this.onWater.set(index, view);
     }
+    // Dữ liệu giữ thứ tự lấy, còn bến gom theo lần đầu từng màu xuất hiện.
+    for (const color of new Set(state.dock)) {
+      for (const entry of state.dock) {
+        if (entry !== color) continue;
+        const view = new BoatView(this, level, 0, entry, this.reduceMotion);
+        view.depart().setVisible(false);
+        const { x, y } = dockPoint(this.berths.length, level.dockCapacity);
+        this.berths.push(view.sprite.setPosition(x, y).setDepth(9));
+      }
+    }
     this.refresh();
-    this.ui.update(this.state);
+    this.ui.update(this.state, level.dockCapacity);
+    this.syncAids();
     this.game.loop.wake();
+  }
+
+  private message(text: string) {
+    clearTimeout(this.messageTimer);
+    const note = document.getElementById('aid-note')!;
+    note.textContent = text;
+    if (text) this.messageTimer = window.setTimeout(() => { note.textContent = ''; }, 2700);
+  }
+
+  private get stable() {
+    return !!this.fx && !this.flights.length && !this.slide && !this.settling &&
+      !this.clearing && this.clockMs >= this.readyAt;
+  }
+
+  private syncAids() {
+    if (!this.fx) return;
+    for (const [aid, button] of this.buttons) {
+      const disabled = !this.stable || !this.aids.available(aid, this.state);
+      if (button.disabled !== disabled) button.disabled = disabled;
+      const spent = this.aids.spent.has(aid);
+      if (button.hasAttribute('data-spent') !== spent) {
+        button.toggleAttribute('data-spent', spent);
+        button.querySelector('b')!.textContent = spent ? '0' : '1';
+      }
+    }
+  }
+
+  private highlight(index: number) {
+    this.highlighted = index;
+    const { x, y } = point(this.level, index);
+    const size = hullLength(this.level);
+    this.marker = this.add.graphics().setDepth(19);
+    this.marker.lineStyle(10, 0x07584f).strokeEllipse(x, y, size * .81, size);
+    this.marker.lineStyle(6, 0xfff263).strokeEllipse(x, y, size * .81, size);
+    this.marker.fillStyle(0xfff263).fillTriangle(x - 14, y - size * .7, x + 14, y - size * .7, x, y - size * .52);
+  }
+
+  private async useAid(aid: Aid) {
+    const { state, level, aids } = this;
+    if (!this.stable || !this.ui.acceptingInput || !aids.available(aid, state)) return;
+    if (aid === 'guide') {
+      this.message('Đang tìm đường…');
+      const active = () => this.ui.acceptingInput && this.state === state && this.aids === aids;
+      const pending = aids.guide(level, state, active);
+      this.syncAids();
+      const index = await pending;
+      if (!active()) return;
+      if (index === undefined) {
+        this.message('Chưa có gợi ý an toàn · Còn 1 lượt');
+        return;
+      }
+      this.highlight(index);
+      this.message('Chọn ghe trong vòng vàng');
+    } else if (aid === 'undo') {
+      const previous = aids.undo(state);
+      if (!previous) return;
+      this.renderBoard(level, previous);
+      this.message('Đã lùi một lượt');
+    } else {
+      const extended = aids.extend(level, state);
+      if (!extended) return;
+      const hint = this.highlighted;
+      this.renderBoard(extended, state);
+      if (hint !== undefined) this.highlight(hint);
+      this.message('Bến có 6 chỗ đến hết ván');
+    }
+    this.syncAids();
+    tapHaptic();
   }
 
   private refresh() {
@@ -144,21 +244,28 @@ export class RiverScene extends Phaser.Scene {
     const { move, berth, channel } = planned;
     // Chốt lượt ngay tại lúc chạm. Chạm lại ô này sẽ không còn tàu.
     this.ui.achievementChoice(this.state.dock.length, move.removed.length > 0);
+    this.marker?.destroy();
+    this.highlighted = undefined;
+    this.marker = undefined;
+    this.message('');
+    this.aids.previous = this.state;
+    this.readyAt = this.clockMs + 360;
     this.state = move.next;
     if (move.next.status !== 'playing') this.ui.finish(move.next);
     this.onWater.delete(index);
     this.refresh();
     play('tap');
     tapHaptic();
-    this.sail(boat, move, channel, berth);
+    this.sail(index, boat, move, channel, berth);
+    this.syncAids();
   }
 
-  private sail(boat: BoatView, move: Accepted, channel: Channel, plan: BerthPlan) {
+  private sail(index: number, boat: BoatView, move: Accepted, channel: Channel, plan: BerthPlan) {
     const { sprite } = boat;
     const { trip, makeRoomAt, freeAt } = reserveTrip(this.level, channel, plan,
       move.removed.length > 0, this.clockMs, this.dockFreeAt, this.flights);
     this.flights.push({
-      ...trip, sprite, move, plan, makeRoomAt, picked: this.clockMs,
+      ...trip, index, sprite, move, plan, makeRoomAt, picked: this.clockMs,
       foam: boat.depart(), bob: sprite.y - trip.path[0].y,
     });
     this.dockFreeAt = freeAt;
@@ -175,7 +282,7 @@ export class RiverScene extends Phaser.Scene {
     f.sprite.setPosition(p.x, p.y + bob).setRotation(p.angle);
   }
 
-  private land({ sprite, move, plan, end }: Flight) {
+  private land({ index, sprite, move, plan, end }: Flight) {
     this.berths.splice(plan.slot, 0, sprite.setDepth(9));
     this.fx!.splash('dock', sprite, end);
     if (!move.removed.length) {
@@ -184,7 +291,7 @@ export class RiverScene extends Phaser.Scene {
     }
     this.ui.update(move.next);
     const before = move.next.dock.length + move.removed.length - 1;
-    this.ui.achievementArrival(before, move.removed.length > 0);
+    this.ui.achievementArrival(before, move.removed.length > 0, index);
     if (move.removed.length) {
       const first = plan.slot - 2;
       const boats = this.berths.splice(first, 3);
@@ -233,7 +340,7 @@ export class RiverScene extends Phaser.Scene {
     const t = (this.clockMs - slide.start) / slide.duration;
     slide.boats.forEach((boat, i) => {
       const from = slide.from + i;
-      const pose = driftAt(from, from + slide.offset, t, this.reduceMotion);
+      const pose = driftAt(from, from + slide.offset, t, this.reduceMotion, this.level.dockCapacity);
       boat.setPosition(pose.x, pose.y).setRotation(pose.angle);
     });
     if (t >= 1) this.slide = undefined;
@@ -265,6 +372,7 @@ export class RiverScene extends Phaser.Scene {
       this.updateBerths();
     }
     if (this.fx) {
+      this.syncAids();
       const occupied = this.berths.length;
       const warn = occupied === this.level.dockCapacity - 1 && !this.slide && !this.flights.length;
       this.fx.draw(this.clockMs, warn ? occupied : null);

@@ -46,7 +46,7 @@ export function waterway(level: Level, state: State, source: number, slot: numbe
   const { columns, rows, stepX, stepY } = grid(level);
   const previous = new Map([[source, source]]);
   const queue = [source];
-  const dock = dockPoint(slot);
+  const dock = dockPoint(slot, level.dockCapacity);
   let best: Channel | null = null;
   let bestCost = Infinity;
   for (const here of queue) {
@@ -102,7 +102,7 @@ function turnTo(from: number, to: number) {
 /** Mỗi khúc ngoặt là một phần tư vòng tròn tiếp xúc với hai đoạn thẳng. */
 export function route(level: Level, channel: Channel, slot: number) {
   const points = channel.cells.map(i => point(level, i)).concat(channel.outside);
-  const dock = dockPoint(slot);
+  const dock = dockPoint(slot, level.dockCapacity);
   const lane = points.at(-1)!;
   const radius = grid(level).stepX * .37;
   // Khi gần thẳng hàng với bến, chọn một đường chữ S nông thay cho hai cua ngược sát nhau.
