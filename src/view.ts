@@ -48,7 +48,7 @@ export class BoatView {
   conceal() {
     this.cargo.setVisible(false);
     this.sprite.setName('???');
-    this.cover = [-1, 1].map(side => this.sprite.scene.add.image(0, 0, 'tarp' + side).setX(-side * .6));
+    this.cover = [this.sprite.scene.add.image(0, 0, 'tarp')];
     this.sprite.add(this.cover);
   }
 
@@ -57,11 +57,17 @@ export class BoatView {
     this.cargo.setVisible(true);
     this.sprite.setName(COLORS[this.color].name);
     if (this.reduced) return this.clearCover();
+    this.clearCover();
+    this.cover = [-1, 1].map(side => this.sprite.scene.add.image(0, 0, 'tarp' + side));
+    this.sprite.add(this.cover);
     this.cover.forEach((piece, i) => {
       const side = i ? 1 : -1;
       this.sprite.scene.tweens.add({
-        targets: piece, x: side * 33, y: -14, angle: side * 23, scaleX: .55,
-        duration: 355, ease: 'Sine.easeInOut',
+        targets: piece,
+        x: { value: side * 47, ease: 'Quad.easeOut' },
+        y: { value: i ? -18 : -12, ease: 'Back.easeOut' },
+        angle: side * (i ? 34 : 28), scaleX: .32,
+        duration: 345, ease: 'Sine.easeInOut',
         alpha: { from: 1, to: 0, ease: 'Cubic.easeIn' },
         onComplete: () => this.clearCover(),
       });
