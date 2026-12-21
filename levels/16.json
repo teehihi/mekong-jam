@@ -1,0 +1,16 @@
+{
+  "id": 16,
+  "district": "junction",
+  "name": "Nước lớn",
+  "hint": "Đừng lấp bến bằng năm màu.",
+  "dockCapacity": 5,
+  "rows": [
+    "#cbvpv#",
+    "gbngrrn",
+    "pbc#yvn",
+    "yy#g#ri",
+    "#ci.ip#",
+    "##...##"
+  ],
+  "hidden": [[0, 4], [1, 4], [1, 5], [1, 6], [2, 0], [3, 0]]
+}

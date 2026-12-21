@@ -1,0 +1,15 @@
+{
+  "id": 9,
+  "district": "market",
+  "name": "Gánh hàng rong",
+  "hint": "Tận dụng hai bờ con rạch.",
+  "dockCapacity": 5,
+  "rows": [
+    "br#bv",
+    "rr#yv",
+    "bggvg",
+    "y...y",
+    "#...#"
+  ],
+  "hidden": [[0, 4], [2, 0], [2, 3]]
+}

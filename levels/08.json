@@ -1,0 +1,15 @@
+{
+  "id": 8,
+  "district": "market",
+  "name": "Bến dừa",
+  "hint": "Mở lối dọc bờ trái.",
+  "dockCapacity": 5,
+  "rows": [
+    "#yvb#",
+    "vrgrv",
+    "rg#bb",
+    "g...y",
+    "#.y.#"
+  ],
+  "hidden": [[0, 2], [3, 0]]
+}

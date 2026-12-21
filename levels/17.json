@@ -1,0 +1,16 @@
+{
+  "id": 17,
+  "district": "junction",
+  "name": "Vườn nhãn",
+  "hint": "Chừa một chỗ cho lượt ghép.",
+  "dockCapacity": 5,
+  "rows": [
+    "rcy#gip",
+    "ivpncyp",
+    "#vnrrg#",
+    "vb#b#gi",
+    "#bc.yn#",
+    "##...##"
+  ],
+  "hidden": [[0, 2], [0, 6], [1, 2], [1, 5], [1, 6], [2, 3], [2, 5]]
+}

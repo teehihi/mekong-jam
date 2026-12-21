@@ -1,0 +1,16 @@
+{
+  "id": 15,
+  "district": "junction",
+  "name": "Gió chướng",
+  "hint": "Mở bạt dọc doi đất.",
+  "dockCapacity": 5,
+  "rows": [
+    "#brvbv#",
+    "cvbcpgr",
+    "ig###yi",
+    "ig#y#yp",
+    "#rp..c#",
+    "##...##"
+  ],
+  "hidden": [[0, 3], [1, 1], [1, 4], [2, 0], [3, 0], [3, 5]]
+}

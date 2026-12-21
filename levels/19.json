@@ -1,0 +1,17 @@
+{
+  "id": 19,
+  "district": "junction",
+  "name": "Con nước ròng",
+  "hint": "Gom đủ bộ trước khi rẽ nhánh.",
+  "dockCapacity": 5,
+  "rows": [
+    "#ycyyi#",
+    "vnypyin",
+    "nrc#cpp",
+    "bi###rg",
+    "gbv#bvy",
+    "#r...g#",
+    "##...##"
+  ],
+  "hidden": [[0, 3], [1, 5], [2, 0], [2, 2], [2, 4], [2, 6], [3, 5], [3, 6], [4, 2]]
+}

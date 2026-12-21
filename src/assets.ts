@@ -1,3 +1,4 @@
+import { drawTarp } from './tarp.ts';
 import type Phaser from 'phaser';
 import { levels } from './levels.ts';
 import { COLORS, colorCodes, type Color } from './rules.ts';
@@ -81,6 +82,7 @@ function drawHullColors(scene: Phaser.Scene) {
 /** Mặt được vẽ lúc tải, không cấp phát texture khi ghe chớp. */
 export function drawDetails(scene: Phaser.Scene) {
   drawHullColors(scene);
+  drawTarp(scene);
   for (const color of colorCodes) {
     for (const face of FACES) {
       const texture = scene.textures.createCanvas(color + '-' + face, FACE_W, FACE_H)!;

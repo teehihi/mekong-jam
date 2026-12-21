@@ -1,0 +1,15 @@
+{
+  "id": 11,
+  "district": "market",
+  "name": "Chợ sớm",
+  "hint": "Thử mở hai đầu chợ trước.",
+  "dockCapacity": 5,
+  "rows": [
+    "ycvggy",
+    "rr##yv",
+    "ycryby",
+    "g.bc.b",
+    "#..v.#"
+  ],
+  "hidden": [[0, 4], [0, 5], [1, 5], [2, 0]]
+}

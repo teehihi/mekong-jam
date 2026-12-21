@@ -139,6 +139,22 @@ async function playOnPhone() {
         await waitText('#dock-count', 'Bến 0/5');
         await shot('blocked');
       }
+      if (level.id === 6) {
+        await pick(level, 7);
+        await page.waitForTimeout(600);
+        await waitText('#dock-count', 'Bến 0/5');
+        await pick(level, 6);
+        await page.waitForTimeout(95);
+        await shot('tear');
+        await waitText('#dock-count', 'Bến 1/5');
+        await shot('revealed');
+        await pick(level, 7);
+        await waitText('#dock-count', 'Bến 2/5');
+        await tap('#play-settings');
+        await page.getByRole('button', { name: 'Chơi lại', exact: true }).tap();
+        await page.locator('#cover-hint').waitFor();
+        await waitText('#dock-count', 'Bến 0/5');
+      }
       const { path } = solve(level);
       assert.equal(await sequence(level, path), 'won');
       assert.ok(await page.locator('#hud').evaluate(el => el.inert));

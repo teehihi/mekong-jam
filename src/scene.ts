@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { drawDetails, loadArt } from './assets.ts';
 import { blockedHaptic, duckMusic, matchHaptic, play, isNativeIOS, preloadAudio, resetSounds, tapHaptic } from './audio.ts';
 import { hitCell } from './layout.ts';
-import { start, type Level, type Move, type State } from './rules.ts';
+import { isHidden, start, type Level, type Move, type State } from './rules.ts';
 import { planMove } from './plan-move.ts';
 import { driftAt, matchPose, type BerthPlan } from './berths.ts';
 import { positionAt, reserveTrip, type Channel, type Trip } from './navigation.ts';
@@ -108,7 +108,9 @@ export class RiverScene extends Phaser.Scene {
     this.fx = new WaterFx(this, level);
     for (const [key, color] of Object.entries(this.state.boats)) {
       const index = Number(key);
-      this.onWater.set(index, new BoatView(this, level, index, color, this.reduceMotion));
+      const view = new BoatView(this, level, index, color, this.reduceMotion);
+      if (isHidden(level, this.state, index)) view.conceal();
+      this.onWater.set(index, view);
     }
     this.refresh();
     this.ui.update(this.state);
@@ -116,7 +118,11 @@ export class RiverScene extends Phaser.Scene {
   }
 
   private refresh() {
-    for (const [i, boat] of this.onWater) boat.setReady(planMove(this.level, this.state, i).accepted);
+    for (const [i, boat] of this.onWater) {
+      if (!isHidden(this.level, this.state, i)) boat.reveal();
+      boat.setReady(planMove(this.level, this.state, i).accepted);
+    }
+    this.ui.showCoverHint(this.level.id === 6 && [...this.onWater.keys()].some(i => isHidden(this.level, this.state, i)));
   }
 
   private pick(index: number, tap: Phaser.Input.Pointer) {

@@ -26,7 +26,7 @@ document.addEventListener('visibilitychange', () => {
   syncMusic();
 });
 
-// Các màn bổ sung tải từ Studio; game vẫn có sẵn năm màn gốc.
+// Các màn bổ sung tải từ Studio; game vẫn có sẵn 20 màn gốc.
 const LEVEL_FEED_URL = import.meta.env.VITE_LEVEL_FEED_URL ?? 'https://mekong-jam-level-studio.vercel.app/levels.json';
 
 async function launch() {

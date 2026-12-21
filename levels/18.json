@@ -1,0 +1,16 @@
+{
+  "id": 18,
+  "district": "junction",
+  "name": "Rẽ sóng",
+  "hint": "Khai thông nhánh giữa.",
+  "dockCapacity": 5,
+  "rows": [
+    "#irbcg#",
+    "cp#n#gr",
+    "yncyrbb",
+    "gv#v#ip",
+    "vy..ipn",
+    "##...##"
+  ],
+  "hidden": [[0, 3], [0, 5], [1, 0], [2, 0], [2, 2], [2, 3], [3, 5], [4, 4]]
+}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { start, choices, canCollect, neighbors, collect, validateLevel } from '../src/rules.ts';
+import { start, isHidden, choices, canCollect, neighbors, collect, validateLevel } from '../src/rules.ts';
 import { solve } from '../src/solver.ts';
 
 const levels = readdirSync('levels').filter(f => f.endsWith('.json'))
@@ -122,3 +122,28 @@ for (const level of levels) {
     assert.deepEqual(replay(level, path), { boats: {}, dock: [], status: 'won' });
   });
 }
+
+test('Ghe ẩn chỉ mở khi ghe kề cạnh rời ô, chơi lại phủ bạt như cũ', () => {
+  const level = find(6);
+  const initial = start(level);
+  assert.equal(collect(level, initial, 7).accepted, false);
+  const next = replay(level, [6]);
+  assert.equal(canCollect(level, next, 7), true);
+  assert.equal(next.boats[7], 'y');
+  assert.equal(isHidden(level, start(level), 7), true);
+  const pair = find(7);
+  const opened = replay(pair, [13, 9]);
+  for (const i of [8, 10]) {
+    assert.equal(isHidden(pair, start(pair), i), true);
+    assert.equal(canCollect(pair, opened, i), true);
+  }
+});
+
+test('Không mở chéo, qua gờ đất, hay khi chỉ có nước trống ban đầu', () => {
+  const level = { ...sample(['yy.', 'y..'], [[[0,0],[0,1]]]), hidden: [[0,1]] };
+  assert.equal(isHidden(level, replay(level, [3, 0]), 1), true);
+  assert.equal(solve(level).path, null);
+  for (const hidden of [[[1,1]], [[0,0],[0,0]], [[0,3]], null]) {
+    assert.throws(() => start({ ...level, hidden }));
+  }
+});

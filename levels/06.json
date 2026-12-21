@@ -1,0 +1,14 @@
+{
+  "id": 6,
+  "district": "market",
+  "name": "Bạt chàm",
+  "hint": "Đưa ghe sát cạnh về bến để xé bạt.",
+  "dockCapacity": 5,
+  "rows": [
+    "ryg",
+    "ryg",
+    "ryg",
+    "..."
+  ],
+  "hidden": [[2, 1]]
+}

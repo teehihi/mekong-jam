@@ -44,7 +44,7 @@ export class GameUI {
     element('play-settings').onclick = () => this.settings(true);
     element('play-wallet').onclick = () => this.wallet();
     element('help').onclick = () => {
-      this.panel('Cách chơi', 'Chạm ghe mở mắt để đưa về bến. Ghe cần một cạnh giáp nước trống và đường ra bến. Cồn đất chặn lối.\n\nBến có 5 chỗ. Ba ghe cùng màu sẽ rời bến, kể cả khi ghe cuối vừa lấp chỗ thứ 5. Dọn hết ghe để thắng. Bến đầy mà chưa đủ bộ thì thua.');
+      this.panel('Cách chơi', 'Chạm ghe mở mắt để đưa về bến. Ghe cần một cạnh giáp nước trống và đường ra bến. Cồn đất chặn lối. Đưa ghe sát cạnh ghe ??? về bến để xé bạt.\n\nBến có 5 chỗ. Ba ghe cùng màu sẽ rời bến, kể cả khi ghe cuối vừa lấp chỗ thứ 5. Dọn hết ghe để thắng. Bến đầy mà chưa đủ bộ thì thua.');
       this.action('Đã hiểu', 'lime', () => dialog.close());
     };
     element('profile').onclick = () => this.profileSummary();
@@ -368,6 +368,10 @@ export class GameUI {
     this.start(level);
     selectMusic('gameplay');
     play('start');
+  }
+
+  showCoverHint(show: boolean) {
+    element('cover-hint').hidden = !show;
   }
 
   update(state: State) {

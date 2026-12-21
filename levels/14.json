@@ -1,0 +1,15 @@
+{
+  "id": 14,
+  "district": "junction",
+  "name": "Cửa rạch",
+  "hint": "Chọn một nhánh để gom đủ ba.",
+  "dockCapacity": 5,
+  "rows": [
+    "vrg#icc",
+    "byp#ryi",
+    "yp###bb",
+    "vgpvgir",
+    "##.c.##"
+  ],
+  "hidden": [[0, 1], [0, 4], [1, 2], [1, 4], [3, 5]]
+}

@@ -1,0 +1,15 @@
+{
+  "id": 10,
+  "district": "market",
+  "name": "Qua cầu tre",
+  "hint": "Chừa chỗ cho bộ thứ hai.",
+  "dockCapacity": 5,
+  "rows": [
+    "#vby#",
+    "yvvgr",
+    "rrygb",
+    "b...g",
+    "#...#"
+  ],
+  "hidden": [[2, 2], [2, 4], [3, 0]]
+}
