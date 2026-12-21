@@ -1,0 +1,15 @@
+{
+  "id": 7,
+  "district": "market",
+  "name": "Đôi bạn",
+  "hint": "Một ghe có thể mở hai tấm bạt.",
+  "dockCapacity": 5,
+  "rows": [
+    "####",
+    "yygg",
+    "rgvr",
+    "yvvr",
+    "...."
+  ],
+  "hidden": [[2, 0], [2, 2]]
+}

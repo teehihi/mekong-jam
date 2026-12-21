@@ -2,13 +2,15 @@ import type Phaser from 'phaser';
 import { hullLength, point } from './layout.ts';
 import { TIMING } from './timing.ts';
 import { eyePose, lidFrame, FACE_Y, type Face } from './boat-face.ts';
-import type { Color, Level } from './rules.ts';
+import { COLORS, type Color, type Level } from './rules.ts';
 
 export { drawTerrain } from './river.ts';
 
 /** Thân và mắt nằm chung trong một container, gốc luôn ở giữa ô. */
 export class BoatView {
   readonly sprite: Phaser.GameObjects.Container;
+  private readonly cargo: Phaser.GameObjects.Container;
+  private cover?: Phaser.GameObjects.Image[];
   private readonly shadow: Phaser.GameObjects.Image;
   private readonly pupils: Phaser.GameObjects.Image;
   private readonly eyes: Phaser.GameObjects.Image;
@@ -38,8 +40,46 @@ export class BoatView {
     this.shadow = scene.add.image(0, 0, 'hull-shadow');
     // Chỉ đặt tỉ lệ một lần cho cả thân, mắt, bóng và bọt.
     const scale = hullLength(level) / 168;
-    this.sprite = scene.add.container(x, y, [this.shadow, this.wake, body, this.eyes, this.pupils, this.lid])
+    this.cargo = scene.add.container(0, 0, [body, this.eyes, this.pupils, this.lid]);
+    this.sprite = scene.add.container(x, y, [this.shadow, this.wake, this.cargo])
       .setScale(scale).setDepth(8);
+  }
+
+  conceal() {
+    this.cargo.setVisible(false);
+    this.sprite.setName('???');
+    this.cover = [this.sprite.scene.add.image(0, 0, 'tarp')];
+    this.sprite.add(this.cover);
+  }
+
+  reveal() {
+    if (!this.cover || this.cargo.visible) return;
+    this.cargo.setVisible(true);
+    this.sprite.setName(COLORS[this.color].name);
+    if (this.reduced) return this.clearCover();
+    this.clearCover();
+    this.cover = [-1, 1].map(side => this.sprite.scene.add.image(0, 0, 'tarp' + side));
+    this.sprite.add(this.cover);
+    this.cover.forEach((piece, i) => {
+      const side = i ? 1 : -1;
+      this.sprite.scene.tweens.add({
+        targets: piece,
+        x: { value: side * 47, ease: 'Quad.easeOut' },
+        y: { value: i ? -18 : -12, ease: 'Back.easeOut' },
+        angle: side * (i ? 34 : 28), scaleX: .32,
+        duration: 345, ease: 'Sine.easeInOut',
+        alpha: { from: 1, to: 0, ease: 'Cubic.easeIn' },
+        onComplete: () => this.clearCover(),
+      });
+    });
+  }
+
+  private clearCover() {
+    for (const piece of this.cover ?? []) {
+      this.sprite.scene.tweens.killTweensOf(piece);
+      piece.destroy();
+    }
+    this.cover = undefined;
   }
 
   private face(key: Exclude<Face, 'pupils'>, frame = lidFrame(0, 0)) {
@@ -95,6 +135,7 @@ export class BoatView {
   }
 
   depart() {
+    this.clearCover();
     this.pupils.setPosition(0, FACE_Y[this.color]).setScale(1).setRotation(0);
     this.face('open');
     this.wake.setVisible(true).setAlpha(.94);

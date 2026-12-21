@@ -19,8 +19,8 @@ export function readLevelFeed(data: unknown, bundled: readonly JourneyLevel[]): 
         (raw.district !== undefined && !['orchard', 'market', 'junction'].includes(raw.district))) {
       throw new Error('Màn online có tên, gợi ý hoặc chặng không hợp lệ');
     }
-    const { id, name, hint, rows, dockCapacity, barriers, district } = raw;
-    const level: JourneyLevel = { id, name, hint, rows, dockCapacity, barriers, district };
+    const { id, name, hint, rows, dockCapacity, barriers, hidden, district } = raw;
+    const level: JourneyLevel = { id, name, hint, rows, dockCapacity, barriers, hidden, district };
     validateLevel(level);
     if (id <= lastBundledId || seen.has(id)) throw new Error('ID màn online bị trùng hoặc thuộc bản gốc: ' + id);
     seen.add(id);

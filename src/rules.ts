@@ -31,6 +31,7 @@ export interface Level {
   hint: string;
   dockCapacity: number;
   rows: string[];
+  hidden?: Cell[];
   barriers?: Barrier[];
 }
 
@@ -97,6 +98,14 @@ export function validateLevel(level: Level): void {
   if (!Object.values(counts).some(Boolean) || Object.values(counts).some(n => n % 3)) {
     error('Cần ít nhất một bộ, số ghe từng màu phải chia hết cho 3');
   }
+  if (level.hidden !== undefined && !Array.isArray(level.hidden)) error('Cần danh sách ghe ẩn');
+  const covered = new Set<string>();
+  for (const cell of level.hidden ?? []) {
+    if (!Array.isArray(cell) || cell.length !== 2 || !cell.every(Number.isInteger) ||
+        !colorOf(level.rows[cell[0]]?.[cell[1]] ?? '')) error('Ghe ẩn phải nằm trên một ghe');
+    if (covered.has(cell.join())) error('Trùng ghe ẩn');
+    covered.add(cell.join());
+  }
   if (level.barriers !== undefined && !Array.isArray(level.barriers)) error('Gờ đất phải là một danh sách');
   const edges = new Set<string>();
   for (const edge of level.barriers ?? []) {
@@ -122,9 +131,17 @@ export function start(level: Level): State {
   return { boats, dock: [], status: 'playing' };
 }
 
+// Mỗi ghe chỉ rời ô một lần. Suy ra từ bàn gốc để restart và khóa nhớ DFS luôn đồng nhất.
+export function isHidden(level: Level, state: State, index: number): boolean {
+  const w = width(level);
+  if (!state.boats[index] || !level.hidden?.some(([r, c]) => r * w + c === index)) return false;
+  return !neighbors(level, index).some(i =>
+    !state.boats[i] && colorOf(level.rows[Math.floor(i / w)][i % w]));
+}
+
 /** Chỉ cần một cạnh mở. Không kiểm đường tới bến hay hướng mũi tàu. */
 export function canCollect(level: Level, state: State, index: number): boolean {
-  return state.status === 'playing' && !!state.boats[index] &&
+  return state.status === 'playing' && !!state.boats[index] && !isHidden(level, state, index) &&
     neighbors(level, index).some(i => !state.boats[i]);
 }
 
