@@ -40,6 +40,12 @@ async function playOnPhone() {
   page.on('pageerror', e => { errors.push(e.message); console.error(e); });
   page.on('response', response => { if (response.status() >= 400) errors.push(response.url()); });
   page.on('requestfailed', request => errors.push(request.url()));
+  async function counts(...expected) {
+    const badges = await page.locator('#aids button').evaluateAll(buttons =>
+      buttons.map(b => JSON.parse(getComputedStyle(b, '::before').content)));
+    assert.deepEqual(badges, expected);
+    assert.equal(await page.locator('#aids [data-spent]:enabled').count(), 0);
+  }
   const shot = name => page.screenshot({ path: output + '/' + name + '.png' });
   const tap = selector => page.locator(selector).tap();
   const waitText = (selector, value) =>
@@ -88,14 +94,30 @@ async function playOnPhone() {
     await page.goto(url);
     await tap('#play');
     await enabled('guide');
+    await counts('1','1','1');
     await shot('fresh');
-    for (const [width,height] of [[320,568],[390,844]]) {
+    for (const [width,height] of [[320,568],[390,950],[390,844]]) {
       await page.setViewportSize({width,height});
-      await page.waitForTimeout(450);
-      const label = await page.locator('#level-name').boundingBox();
+      await page.waitForTimeout(950);
+      const canvas = await page.locator('#game canvas').boundingBox();
       const bar = await page.locator('#aids').boundingBox();
-      assert.ok(label.x + label.width < bar.x);
-      await shot('phone-' + width);
+      const offset = bar.y - (canvas.y + canvas.height / 2 + canvas.width * .811);
+      assert.ok(offset >= 27 && offset <= 45, 'Rail offset ' + offset + ' at height ' + height);
+      assert.ok(bar.y + bar.height <= height - 8);
+      assert.ok(Math.abs(bar.x + bar.width / 2 - width / 2) < 1);
+      const buttons = page.locator('#aids button');
+      assert.equal(await buttons.count(), 3);
+      for (const button of await buttons.all()) {
+        const box = await button.boundingBox();
+        assert.ok(box.width >= 44 && box.height >= 44);
+        assert.equal((await button.innerText()).trim(), '');
+        assert.ok(await button.getAttribute('aria-label'));
+      }
+      const boxes = await Promise.all((await buttons.all()).map(button => button.boundingBox()));
+      const step = boxes[1].x - boxes[0].x;
+      assert.ok(Math.abs(step - (boxes[2].x - boxes[1].x)) < 1);
+      assert.ok(step > boxes[0].width + 20);
+      await shot('phone-' + width + '-' + height);
     }
     await sequence(levels[0],[6,7,8]);
     await enabled('undo');
@@ -111,6 +133,7 @@ async function playOnPhone() {
     await restart();
     await tap('#guide');
     await page.locator('#guide[data-spent]').waitFor();
+    await counts('1','+','1');
     await shot('guide');
     await page.evaluate(()=>localStorage.setItem('mekong-jam.home.v1',JSON.stringify({completed:[1,2,3,4,5]})));
     await page.reload();
@@ -119,11 +142,17 @@ async function playOnPhone() {
     const l=levels[5];
     await pick(l,6);
     await enabled('undo');
+    const balance = (await profile()).coins;
+    await counts('1','1','1');
     await shot('reveal');
     await page.locator('#aids').screenshot({path:output+'/icons.png'});
     await tap('#undo');
     await waitText('#dock-count','Bến 0/5');
     await stable();
+    await counts('+','1','1');
+    const undoBox = await page.locator('#undo').boundingBox();
+    await page.touchscreen.tap(undoBox.x + undoBox.width - 4, undoBox.y + 7);
+    assert.equal((await profile()).coins, balance);
     await shot('recover');
     await pick(l,7);
     await stable();
@@ -135,7 +164,14 @@ async function playOnPhone() {
     await pick(l,2);
     await waitText('#dock-count','Bến 5/6');
     await stable();
+    await counts('+','1','+');
+    assert.equal((await profile()).coins, balance);
     await shot('expanded');
+    await page.setViewportSize({width:320,height:568});
+    await page.waitForTimeout(950);
+    await shot('expanded-320');
+    await page.setViewportSize({width:390,height:844});
+    await page.waitForTimeout(950);
     assert.ok(await page.locator('#extend').isDisabled());
     await pick(l,5);
     await ready('loss');
@@ -143,6 +179,8 @@ async function playOnPhone() {
     await tap('#finish-primary');
     await waitText('#dock-count','Bến 0/5');
     await enabled('extend');
+    await counts('1','1','1');
+    await shot('reset-counts');
     await tap('#guide');
     await page.locator('#guide[data-spent]').waitFor();
     await shot('variant');

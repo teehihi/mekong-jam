@@ -167,9 +167,14 @@ export class RiverScene extends Phaser.Scene {
       const disabled = !this.stable || !this.aids.available(aid, this.state);
       if (button.disabled !== disabled) button.disabled = disabled;
       const spent = this.aids.spent.has(aid);
-      if (button.hasAttribute('data-spent') !== spent) {
+      // A temporarily disabled aid still has its free use.
+      const count = spent ? '+' : '1';
+      if (button.dataset.count !== count) {
+        button.dataset.count = count;
+        button.setAttribute('aria-description', spent
+          ? 'Đã hết lượt. Chưa mở mua thêm bằng Xu Bến.'
+          : 'Còn 1 lượt miễn phí trong ván này.');
         button.toggleAttribute('data-spent', spent);
-        button.querySelector('b')!.textContent = spent ? '0' : '1';
       }
     }
   }
