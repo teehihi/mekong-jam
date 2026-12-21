@@ -1,3 +1,4 @@
+import { currentBoard } from './replay-board.mjs';
 // Chạy trên bản web đã build. Home phải sạch ngay cả khi vòng vẽ Phaser đang ngủ.
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -46,7 +47,7 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
   }
 
   let boardBox, backdrop;
-  async function launch(n, indices = solve(level(n)).path) {
+  async function launch(n, indices) {
     await find('#level-name').filter({ hasText: 'Màn ' + n }).waitFor();
     await song('gameplay');
     const r = await find('#game canvas').boundingBox();
@@ -57,7 +58,8 @@ async function run(name, width, height, { saved = false, touch = false, reduce =
       const [top, right, bottom, left] = ['top', 'right', 'bottom', 'left'].map(k => parseFloat(css[k]));
       return { x: x + left, y: y + top, width: width - left - right, height: height - top - bottom };
     });
-    const board = level(n);
+    const board = await currentBoard(page, level(n));
+    indices ??= solve(board).path;
     for (const i of indices) {
       const p = point(board, i);
       const x = r.x + p.x * r.width / GAME_W, y = r.y + p.y * r.height / GAME_H;

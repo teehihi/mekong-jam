@@ -1,3 +1,4 @@
+import { currentBoard, fifthMove } from './replay-board.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -125,7 +126,8 @@ async function play(viewport, reduced) {
     assert.ok(await page.locator('#finale').isHidden());
     await go('#play-settings');
     await page.getByRole('button', { name: 'Chơi lại', exact: true }).tap();
-    await tapRun(last, [...prefix, 2, 22]);
+    const retry = await currentBoard(page, last);
+    await tapRun(retry, fifthMove(retry));
     await ready('loss');
     await checkSafeArea();
     assert.deepEqual([(await wallet()).losses, (await wallet()).hearts], [1, 4]);

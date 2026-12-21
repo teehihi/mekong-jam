@@ -1,3 +1,4 @@
+import { boardForRound } from './replay.ts';
 import { levels } from './levels.ts';
 import { focusJourney, makeJourney } from './journey.ts';
 import { totalLevelCoins } from './level-reward.ts';
@@ -346,6 +347,7 @@ export class GameUI {
   private enter(level: Level) {
     this.notices.pause();
     this.level = level;
+    const board = boardForRound(level, this.captain.seenLevels.has(level.id));
     this.achievementRound = newAchievementRound();
     if (!this.captain.seenLevels.has(level.id)) {
       const previous = new Set(this.captain.seenLevels);
@@ -365,7 +367,7 @@ export class GameUI {
     element('harbour').hidden = true;
     element('hud').hidden = false;
     element('level-name').textContent = 'Màn ' + level.id;
-    this.start(level);
+    this.start(board);
     selectMusic('gameplay');
     play('start');
   }

@@ -1,3 +1,4 @@
+import { currentBoard } from './replay-board.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -52,7 +53,7 @@ async function run(width, height) {
   async function win(level) {
     await query('#dock-count').filter({ hasText: 'Bến 0/5' }).waitFor();
     const box = await query('#game canvas').boundingBox();
-    for (const i of solve(level).path) {
+    for (const i of solve(await currentBoard(page, level)).path) {
       const p = point(level, i);
       await page.touchscreen.tap(box.x + p.x * box.width / GAME_W, box.y + p.y * box.height / GAME_H);
       await page.waitForTimeout(93);
