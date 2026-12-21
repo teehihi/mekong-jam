@@ -6,7 +6,7 @@ export function drawTarp(scene: Phaser.Scene) {
   const c = cloth.context;
   const shape = new Path2D('M21 56 Q22 32 33 27 Q40 19 54 20 Q75 9 97 19 Q121 18 128 44 L132 62 Q145 98 137 115 Q134 131 116 144 Q99 158 82 177 Q76 184 69 177 L35 147 Q17 134 15 119 Q8 109 15 86 Z');
   const light = c.createRadialGradient(58, 41, 3, 77, 68, 91);
-  ['#819ce6','#506ec9','#344ca6','#222e78','#141945'].forEach((v,i) => light.addColorStop(i / 4,v));
+  ['#7891be','#50689e','#354d84','#283664','#1d2544'].forEach((v,i) => light.addColorStop(i / 4,v));
   c.save();
   c.strokeStyle = '#121940';
   c.lineWidth = 5;
@@ -22,7 +22,7 @@ export function drawTarp(scene: Phaser.Scene) {
     c.fillStyle = g;
     c.fill(new Path2D(path));
   }
-  const pleat = ['#b1ceff99','#7298ec55','#0d195399','#10154400'];
+  const pleat = ['#c0ced383','#839fc250','#16254f89','#10154400'];
   fold('M17 85 Q28 32 41 27 Q25 76 42 118 Q24 106 17 85',17,67,21,-2,pleat);
   fold('M26 36 Q44 25 74 43 Q44 35 25 54Z',46,27,-4,20,pleat);
   fold('M62 18 Q85 18 111 47 L101 20Z',87,21,6,17,pleat);
@@ -32,7 +32,7 @@ export function drawTarp(scene: Phaser.Scene) {
   fold('M11 110 Q28 130 68 139 L76 181Z',41,128,-8,21,pleat);
   fold('M76 182 Q90 140 135 116 L137 138Z',94,143,11,13,pleat);
   fold('M52 134 Q75 149 105 127 Q82 153 76 181Z',56,149,36,-4,
-    ['#17236100','#506acd','#1f317e','#14184700']);
+    ['#17236100','#556d9a','#2c406a','#14184700']);
   c.lineWidth = 1;
   for (let i = 0; i < 192; i += 3) {
     c.fillStyle = '#ceddff0b';
@@ -40,12 +40,17 @@ export function drawTarp(scene: Phaser.Scene) {
     c.fillStyle = '#0d12420c';
     c.fillRect(i,0,1,192);
   }
-  c.strokeStyle = '#aecfff88';
+  c.strokeStyle = '#bfc6c07c';
   c.lineWidth = 4;
   c.stroke(shape);
-  c.lineWidth = 1.6;
-  c.setLineDash([4,4]);
-  c.strokeStyle = '#cfe1ffaf';
+  // Bạc màu ở sống nếp và mép vải thường cọ vào mạn.
+  c.lineCap = 'round';
+  c.lineWidth = 2.5;
+  c.strokeStyle = '#e7dfbf49';
+  c.stroke(new Path2D('M26 65 Q27 47 36 34 M40 30 L46 28 M18 99 Q23 107 35 113 M59 142 L68 149 M110 118 Q122 109 128 99 M95 150 L105 141'));
+  c.lineWidth = 1.8;
+  c.setLineDash([5, 4, 3, 5, 6, 4, 4, 5]);
+  c.strokeStyle = '#e7d9bcbf';
   c.stroke(new Path2D('M20 89 Q26 47 34 36 Q49 19 75 23 Q117 20 123 50 L132 91 M21 116 Q25 133 48 147 L76 172 Q126 130 131 115'));
   c.restore();
 
@@ -54,9 +59,9 @@ export function drawTarp(scene: Phaser.Scene) {
   ink.moveTo(85,110);
   ink.arc(75,110,10,0,2*Math.PI);
   c.shadowColor = '#11164b';
-  c.shadowOffsetY = 3;
+  c.shadowOffsetY = 2;
   c.shadowBlur = 4;
-  c.fillStyle = '#fff2bd';
+  c.fillStyle = '#ffedba';
   c.fill(ink);
   cloth.refresh();
 
@@ -70,7 +75,7 @@ export function drawTarp(scene: Phaser.Scene) {
     ctx.clip(cut);
     ctx.drawImage(cloth.canvas, 0, 0);
     ctx.globalCompositeOperation = 'source-atop';
-    ctx.strokeStyle = '#97aff0';
+    ctx.strokeStyle = '#b6bbc5';
     ctx.lineWidth = 3;
     ctx.stroke(tear);
     piece.refresh();
