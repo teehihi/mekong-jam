@@ -1,9 +1,6 @@
 name: Publish to itch
 
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/publish-itch.yml']
   workflow_dispatch:
     inputs:
       publish:
@@ -20,7 +17,7 @@ concurrency:
 
 jobs:
   web:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish Mekong Jam 40 levels with boosters once')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,7 +41,7 @@ jobs:
           path: Mekong-Jam-HTML5.zip
           if-no-files-found: error
       - name: Install Butler
-        if: inputs.publish || github.event_name == 'push'
+        if: inputs.publish
         run: |
           dir="$(mktemp -d)"
           curl --fail --silent --show-error --location --retry 3 \
@@ -54,7 +51,7 @@ jobs:
           "$dir/butler" version
           printf '%s\n' "$dir" >> "$GITHUB_PATH"
       - name: Publish the HTML5 build
-        if: inputs.publish || github.event_name == 'push'
+        if: inputs.publish
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
