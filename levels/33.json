@@ -1,0 +1,48 @@
+{
+  "id": 33,
+  "name": "Đường nước",
+  "hint": "Giữ đường ra ở cả hai đầu kênh.",
+  "district": "orders",
+  "dockCapacity": 5,
+  "rows": [
+    "rygvgvv",
+    "y#####r",
+    "ryrprgy",
+    "##bp###",
+    "ygyrbbp",
+    "g#####g",
+    ".#####."
+  ],
+  "hidden": [
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      0
+    ]
+  ],
+  "challenge": {
+    "closers": [
+      29,
+      15
+    ]
+  }
+}

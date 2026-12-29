@@ -1,3 +1,4 @@
+import { nightMarket, shadeBanks } from './night.ts';
 import type Phaser from 'phaser';
 import { drawIslands } from './islands.ts';
 import { DOCK, GAME_H, GAME_W, PIER_POSTS, postX, dockPoint, grid } from './layout.ts';
@@ -160,6 +161,15 @@ export function drawTerrain(scene: Phaser.Scene, level: Level) {
   drawCurrent(g);
   drawBanks(g, level, image);
   drawMarket(g, level, image);
+  if (nightMarket(level.id)) {
+    const dusk = g.createLinearGradient(0, 0, 0, 1200);
+    dusk.addColorStop(0, "#31154ec9");
+    dusk.addColorStop(.22, "#58438ebb");
+    dusk.addColorStop(.58, "#003b75b0");
+    dusk.addColorStop(1, "#192556d9");
+    g.fillStyle = dusk;
+    g.fillRect(0, 0, GAME_W, GAME_H);
+  }
   drawPier(g, image);
   layer.refresh();
   scene.add.image(0, 0, key).setOrigin(0).setDepth(1);
@@ -169,6 +179,7 @@ export function drawTerrain(scene: Phaser.Scene, level: Level) {
     : scene.textures.createCanvas('banks', GAME_W, GAME_H)!;
   land.context.clearRect(0, 0, GAME_W, GAME_H);
   drawIslands(land.context, level, image);
+  if (nightMarket(level.id)) shadeBanks(land.context);
   land.refresh();
   scene.add.image(0, 0, 'banks').setOrigin(0).setDepth(5);
 }

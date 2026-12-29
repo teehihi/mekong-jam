@@ -1,0 +1,46 @@
+{
+  "id": 23,
+  "district": "night",
+  "name": "Hội hoa đăng",
+  "hint": "Gỡ bạt ở hai cánh, dành một chỗ cho luồng giữa.",
+  "dockCapacity": 5,
+  "hidden": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      4,
+      4
+    ]
+  ],
+  "rows": [
+    "##prg##",
+    "#ybipr#",
+    "r##v##b",
+    "rbpvrbi",
+    "#ryiyg#",
+    "##vbb##",
+    "##.g.##"
+  ]
+}

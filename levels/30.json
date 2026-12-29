@@ -1,0 +1,20 @@
+{
+  "id": 30,
+  "name": "Đơn chợ",
+  "hint": "Ghép thanh long trước, rồi đến chuối.",
+  "district": "orders",
+  "dockCapacity": 5,
+  "rows": [
+    "##y##",
+    "#ygr#",
+    "#g#y#",
+    "#rrg#",
+    "#...#"
+  ],
+  "challenge": {
+    "orders": [
+      "r",
+      "y"
+    ]
+  }
+}

@@ -147,3 +147,13 @@ test('Không mở chéo, qua gờ đất, hay khi chỉ có nước trống ban 
     assert.throws(() => start({ ...level, hidden }));
   }
 });
+
+for (const [id, path] of [[21,[28,23,18,13,8]], [22,[44,37,30,23,16]], [23,[37,30,23,22,21]]]) {
+  test('Chợ đêm ' + id + ' · đầy bến, chơi lại khôi phục toàn bộ bạt', () => {
+    const level = find(id);
+    assert.equal(replay(level, path).status, 'lost');
+    const fresh = start(level);
+    assert.equal(fresh.dock.length, 0);
+    for (const [r,c] of level.hidden) assert.ok(isHidden(level, fresh, r*level.rows[0].length+c));
+  });
+}

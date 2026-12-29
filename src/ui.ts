@@ -1,3 +1,5 @@
+import { cue, instructions } from './challenge.ts';
+import { nightMarket } from './night.ts';
 import { levels } from './levels.ts';
 import { focusJourney, makeJourney } from './journey.ts';
 import { totalLevelCoins } from './level-reward.ts';
@@ -361,13 +363,28 @@ export class GameUI {
     this.total = level.rows.join('').replace(/[.#]/g, '').length;
     this.leaveRound();
     element('app').dataset.screen = 'play';
+    element('app').classList.toggle('night', nightMarket(level.id));
     element('home').hidden = true;
     element('harbour').hidden = true;
     element('hud').hidden = false;
     element('level-name').textContent = 'Màn ' + level.id;
+    const rules = element('rule-help');
+    rules.hidden = !level.challenge;
+    element('hud').classList.toggle('challenge', !!level.challenge);
+    element('river-cue').textContent = '';
+    rules.onclick = () => this.panel(level.name, instructions(level));
     this.start(level);
     selectMusic('gameplay');
     play('start');
+  }
+
+  challengeCue(state: State, blocked?: number) {
+    const line = element('river-cue');
+    const next = cue(this.level,state,blocked);
+    if (next !== line.textContent && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      line.animate([{opacity:.4,transform:'translateY(-3px)'},{opacity:1,transform:'none'}],{duration:180});
+    }
+    line.textContent = next;
   }
 
   showCoverHint(show: boolean) {

@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { point, GAME_W, GAME_H } from '../src/layout.ts';
+import { journeyStops } from '../src/journey.ts';
 import { solve } from '../src/solver.ts';
 import { achievementCoins, readAchievementProgress } from '../src/achievements.ts';
 
@@ -10,7 +11,7 @@ const output = process.env.MJ_OUTPUT || 'tests/output/progression';
 mkdirSync(output, { recursive: true });
 const recording = process.env.MJ_RECORD === '1';
 if (recording) mkdirSync(output + '/frames', { recursive: true });
-const server = await preview({ preview: { host: '127.0.0.1', port: 4377 } });
+const server = await preview({ build: {outDir:process.env.MJ_DIST || 'dist'}, preview: { host: '127.0.0.1', port: 4377 } });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true });
 const levels = readdirSync('levels').filter(file => file.endsWith('.json'))
   .map(file => JSON.parse(readFileSync('levels/' + file, 'utf8'))).sort((a, b) => a.id - b.id);
@@ -66,7 +67,7 @@ async function run(width, height) {
     assert.equal(await main.textContent(), 'Màn 1');
     await show('#choose', 'Hành trình');
     assert.equal(await query('.journey-stop[data-state=locked]').count(), levels.length - 1);
-    assert.equal(await query('.journey-region[data-locked=true]').count(), 2);
+    assert.equal(await query('.journey-region[data-locked=true]').count(), journeyStops(levels).length - 1);
     if (width === 390) await image('01-Hanh-trinh');
     await press('#close');
     await show('#fleet', 'Đội ghe');

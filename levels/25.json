@@ -1,0 +1,41 @@
+{
+  "id": 25,
+  "name": "Rạch chôm chôm",
+  "hint": "Mở nhánh ngang trước khi đi sâu.",
+  "district": "riverSchool",
+  "dockCapacity": 5,
+  "rows": [
+    "#gy#rp#",
+    "#pr#yg#",
+    "vrrgyyv",
+    "##pvr##",
+    "#yg#gy#",
+    "#g.#.r#"
+  ],
+  "hidden": [
+    [
+      2,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      5
+    ]
+  ],
+  "challenge": {
+    "locks": [
+      [
+        23,
+        "g"
+      ],
+      [
+        2,
+        "r"
+      ]
+    ]
+  }
+}

@@ -169,3 +169,13 @@
   }
   @keyframes journey-boat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.8cqw); } }
 }
+.journey-region[data-district=night] .journey-postcard-art {
+  background: #42245c;
+}
+.journey-region[data-district=night] .journey-postcard-image {
+  opacity: .67; filter: saturate(1.4);
+}
+.journey-region[data-district=night] .journey-postcard-art::after {
+  content: '✦  ●  ✦  ●  ✦'; position: absolute; inset: 16% 0 auto;
+  color: #ffdc75; text-shadow: 0 0 6px #ff7518, 0 0 10px #ff4316;
+}

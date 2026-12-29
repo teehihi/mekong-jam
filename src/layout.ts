@@ -6,7 +6,7 @@ export const GAME_H = 1280;
 export const BOARD_WIDTH_RATIO = .92;
 const BOARD_MAX_HEIGHT = 805;
 const CELL_ASPECT = .87;
-export const DOCK = { x: 360, y: 1138, width: 680, slots: DOCK_CAPACITY, foot: 75 };
+export const DOCK = { x: 360, y: 1114, width: 680, slots: DOCK_CAPACITY, foot: 75 };
 // Chọn sáu đầu cọc từ atlas cũ. Ghép lại dầm theo đúng năm khoảng neo.
 export const PIER_POSTS = [50, 182, 302, 654, 773, 904];
 
@@ -15,11 +15,11 @@ export function grid(level: Level) {
   const rows = level.rows.length;
   // Ô chữ nhật theo dáng ghe. Cả hình, tâm chạm và đường đi dùng hai bước này.
   const maxStepX = Math.floor(GAME_W * BOARD_WIDTH_RATIO / columns);
-  const stepY = Math.floor(Math.min(115, BOARD_MAX_HEIGHT / rows, maxStepX / CELL_ASPECT));
+  const stepY = Math.floor(Math.min(115, (level.challenge ? 756 : BOARD_MAX_HEIGHT) / rows, maxStepX / CELL_ASPECT));
   const stepX = Math.min(maxStepX, Math.round(stepY * CELL_ASPECT));
   const left = (GAME_W - stepX * columns) / 2;
-  // Dành 59 px từ chân hàng cuối đến trục cua trước bến ở lưới bảy hàng.
-  const top = 557.5 - rows * stepY / 2;
+  // Giữ hành lang quay ghe trước bến, hạ các bàn ngắn về gần phao hơn.
+  const top = Math.min(940 - rows * stepY, 557.5 - rows * stepY / 2 + (level.challenge ? 90 : level.id >= 21 ? 48 : 0));
   const length = stepY - 4;
   // Chừa đĩa quay cho cả mũi và đuôi ở sát mép đất.
   const turnRoom = length / 2 + 3.5;

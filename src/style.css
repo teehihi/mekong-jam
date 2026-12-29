@@ -116,7 +116,7 @@ nav { right: 19cqw; display: flex; justify-content: space-between; align-items: 
 /* Chỉ hiện sàn gỗ dưới lớp Phaser trong màn chơi. Đầu sàn trùng thanh ngang của bến. */
 #hud::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
-  top: calc(50% + 81.1cqw); bottom: calc(-1 * var(--cut-bottom)); left: 0; right: 0;
+  top: calc(50% + 77.8cqw); bottom: calc(-1 * var(--cut-bottom)); left: 0; right: 0;
   background: #f19539 url('/assets/background/pier.svg') center top / 100% auto no-repeat;
 }
 /* Thu gọn phần hình của nút, giữ toàn bộ vùng chạm. */
@@ -178,3 +178,17 @@ h2 { margin: 0 0 3cqw; font-size: 7.4cqw; }
 #actions button { width: 91%; min-height: 12cqw; font-size: 5.5cqw; }
 #actions .level-entry { text-transform: none; font-size: 4.6cqw; min-height: 12.5cqw; }
 #cover-hint { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); font-size: 4cqw; font-weight: 900; }
+
+#app.night[data-screen=play]::before {
+  background: linear-gradient(#291e56, #884678 18%, #08608c 45%, #132e57);
+}
+#app #hud.challenge .level-badge { grid-area: 1/2; align-self:center; }
+#hud #rule-help {
+  grid-area:1/3; justify-self:start; border-radius:50%; width:10.2cqw; height:10.2cqw;
+  --top:#ffdc49; --bottom:#fa870e; --edge:#963408; font-size:6cqw;
+}
+#river-cue {
+  grid-area:2/1/3/4; text-align:center; font-size:3.85cqw; line-height:1.1;
+  color:#fffde9; -webkit-text-stroke: .85cqw #123661; paint-order:stroke fill;
+  text-shadow:0 .45cqw #102d53; white-space:nowrap;
+}

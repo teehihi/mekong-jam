@@ -1,0 +1,42 @@
+{
+  "id": 26,
+  "name": "Con nước",
+  "hint": "Mỗi lượt đổi chiều nước. Chọn mũi tên cùng chiều.",
+  "district": "riverSchool",
+  "dockCapacity": 5,
+  "rows": [
+    "##g##",
+    "#grg#",
+    "#r#r#",
+    "#y#y#",
+    "#.y.#"
+  ],
+  "challenge": {
+    "tides": [
+      [
+        16,
+        0
+      ],
+      [
+        22,
+        1
+      ],
+      [
+        18,
+        0
+      ],
+      [
+        11,
+        1
+      ],
+      [
+        13,
+        1
+      ],
+      [
+        7,
+        0
+      ]
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": 31,
+  "name": "Đầm Tháp Mười",
+  "hint": "Mở vành ngoài để vào tâm đầm.",
+  "district": "orders",
+  "dockCapacity": 5,
+  "rows": [
+    "#rrgvc#",
+    "py###pb",
+    "rv#y#yg",
+    "cvpgyry",
+    "#g###r#",
+    "#gcrbg#",
+    "##y.b##"
+  ],
+  "hidden": [
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "challenge": {
+    "orders": [
+      "r",
+      "y"
+    ]
+  }
+}

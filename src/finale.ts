@@ -70,8 +70,9 @@ export class Finale {
     el('#finish-reward').hidden = !hasReward;
     this.screen.toggleAttribute('data-replay', replay);
     el('#finish-summary').textContent = won ? replay ? 'Bạn đã nhận Xu Bến của màn này.' : '+' + reward + ' Xu Bến' :
+      outcome.stranded ? 'Không còn ghe hợp lệ. Thử đổi thứ tự cập bến nhé!' :
       'Cả ' + DOCK_CAPACITY + ' chỗ đã kín mà chưa đủ bộ ba.\nƯu tiên loại đã có hai ghe ở bến nhé!';
-    el('#finish-praise').textContent = won ? praise[(level - 1) % praise.length] : 'BẾN ĐÃ ĐẦY!';
+    el('#finish-praise').textContent = won ? praise[(level - 1) % praise.length] : outcome.stranded ? 'KẸT LUỒNG!' : 'BẾN ĐÃ ĐẦY!';
     el('#session-only').hidden = !sessionOnly;
     const amount = el('#reward-number');
     amount.textContent = hasReward ? '+0' : '';

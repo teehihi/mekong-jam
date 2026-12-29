@@ -1,0 +1,67 @@
+{
+  "id": 37,
+  "name": "Đèn bên sông",
+  "hint": "Tách từng chùm đèn rồi mở dải giữa.",
+  "district": "regatta",
+  "dockCapacity": 5,
+  "rows": [
+    "#yr#yb#",
+    "ybrgcgr",
+    "#py#vc#",
+    "##yvb##",
+    "#gyvgr#",
+    "gg#r#pr",
+    ".p###c."
+  ],
+  "hidden": [
+    [
+      1,
+      1
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      3
+    ]
+  ],
+  "challenge": {
+    "orders": [
+      "g",
+      "y",
+      "r"
+    ],
+    "tow": [
+      36,
+      29
+    ],
+    "locks": [
+      [
+        30,
+        "g"
+      ],
+      [
+        9,
+        "y"
+      ]
+    ]
+  }
+}

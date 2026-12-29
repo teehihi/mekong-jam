@@ -1,0 +1,5 @@
+{
+ "id":22,"district":"night","name":"Đôi dòng","hint":"Luân phiên hai nhánh để gom đủ bộ.",
+ "dockCapacity":5,"hidden":[[2,1],[2,5],[4,1],[4,5]],
+ "rows":["#######","#ry#gv#","#vg#yr#","#gy#rv#","#rv#yg#","#yr#vg#","#gv.ry#","##...##"]
+}

@@ -31,6 +31,7 @@ export interface Level {
   hint: string;
   dockCapacity: number;
   rows: string[];
+  challenge?: Challenge;
   hidden?: Cell[];
   barriers?: Barrier[];
 }
@@ -38,6 +39,7 @@ export interface Level {
 export interface State {
   readonly boats: Readonly<Record<number, Color>>;
   readonly dock: readonly Color[];
+  readonly stranded?: true;
   readonly status: 'playing' | 'won' | 'lost';
 }
 
@@ -107,6 +109,7 @@ export function validateLevel(level: Level): void {
     covered.add(cell.join());
   }
   if (level.barriers !== undefined && !Array.isArray(level.barriers)) error('Gờ đất phải là một danh sách');
+  validateChallenge(level, counts);
   const edges = new Set<string>();
   for (const edge of level.barriers ?? []) {
     if (!Array.isArray(edge) || edge.length !== 2 || edge.some(cell => !Array.isArray(cell) ||
@@ -142,7 +145,7 @@ export function isHidden(level: Level, state: State, index: number): boolean {
 /** Chỉ cần một cạnh mở. Không kiểm đường tới bến hay hướng mũi tàu. */
 export function canCollect(level: Level, state: State, index: number): boolean {
   return state.status === 'playing' && !!state.boats[index] && !isHidden(level, state, index) &&
-    neighbors(level, index).some(i => !state.boats[i]);
+    neighbors(level, index).some(i => !state.boats[i]) && !restriction(level, state, index);
 }
 
 export function choices(level: Level, state: State) {
@@ -167,4 +170,78 @@ export function collect(level: Level, state: State, index: number): Move {
   const full = remaining.length >= level.dockCapacity;
   const next: State = { boats, dock: remaining, status: won ? 'won' : full ? 'lost' : 'playing' };
   return { accepted: true, next, color, arrival: state.dock.length, removed };
+}
+
+// Các mốc suy ra từ ghe còn lại, nên không cần lưu lịch sử nước đi trong DFS.
+export interface Challenge {
+  locks?: [number, Color][];
+  tides?: [number, 0 | 1][];
+  tow?: [number, number];
+  orders?: Color[];
+  closers?: number[];
+}
+
+function validateChallenge(level: Level, counts: Partial<Record<Color, number>>) {
+  const rule = level.challenge;
+  if (rule === undefined) return;
+  if (!rule || typeof rule !== 'object' || Array.isArray(rule) ||
+      Object.keys(rule).some(k => !['locks','tides','tow','orders','closers'].includes(k))) throw Error('Luật lạ');
+  const used = new Set<number>();
+  const cells = level.rows.join('');
+  const add = (i: number) => {
+    if (!Number.isInteger(i) || !colorOf(cells[i]) || used.has(i) ||
+        level.hidden?.some(([r,c]) => r * width(level) + c === i)) throw Error('Dấu phải ở trên một ghe lộ riêng');
+    used.add(i);
+  };
+  for (const list of Object.values(rule)) if (!Array.isArray(list) || !list.length) throw Error('Thiếu dữ liệu luật');
+  for (const pair of rule.locks ?? []) {
+    if (!Array.isArray(pair) || pair.length !== 2 || !colorCodes.includes(pair[1]) || !counts[pair[1]]) throw Error('Sai màu khóa');
+    add(pair[0]);
+    if (colorOf(cells[pair[0]]) === pair[1] && counts[pair[1]] === 3) throw Error('Khóa tự chặn');
+  }
+  for (const pair of rule.tides ?? []) {
+    if (!Array.isArray(pair) || pair.length !== 2 || ![0,1].includes(pair[1])) throw Error('Sai con nước');
+    add(pair[0]);
+  }
+  if (rule.tow) {
+    if (rule.tow.length !== 2) throw Error('Cần hai ghe kéo');
+    rule.tow.forEach(add);
+  }
+  rule.closers?.forEach(add);
+  const left = { ...counts };
+  for (const c of rule.orders ?? []) {
+    if (!colorCodes.includes(c) || (left[c] ?? 0) < 3) throw Error('Đơn hàng không đủ ghe');
+    left[c] = left[c]! - 3;
+  }
+}
+
+export function progress(level: Level, state: State) {
+  const delivered: Partial<Record<Color, number>> = {};
+  let turns = 0;
+  for (const [i, ch] of [...level.rows.join('')].entries()) {
+    const color = colorOf(ch);
+    if (color && !state.boats[i]) {
+      turns++;
+      delivered[color] = (delivered[color] ?? 0) + 1;
+    }
+  }
+  const matched = (turns - state.dock.length) / 3;
+  const pair = level.challenge?.tow;
+  const follow = pair && !state.boats[pair[0]] && state.boats[pair[1]] ? pair[1] : undefined;
+  return { delivered, phase: turns % 2, matched, follow, order: level.challenge?.orders?.[matched] };
+}
+
+export function restriction(level: Level, state: State, index: number) {
+  const rule = level.challenge;
+  if (!rule) return;
+  const { delivered, phase, follow, order } = progress(level,state);
+  if (follow !== undefined && index !== follow) return 'follow';
+  if (rule.tow?.[1] === index && follow === undefined) return 'tow';
+  const lock = rule.locks?.find(([i]) => i === index);
+  if (lock && (delivered[lock[1]] ?? 0) < 3) return 'lock';
+  if (rule.tides?.some(([i,p]) => i === index && p !== phase)) return 'tide';
+  const color = state.boats[index];
+  const third = state.dock.filter(c => c === color).length === 2;
+  if (rule.closers?.includes(index) && !third) return 'closer';
+  if (third && order && color !== order) return 'order';
 }

@@ -1,0 +1,22 @@
+{
+  "id": 24,
+  "name": "Khóa màu",
+  "hint": "Ghép ba ghe chuối để mở khóa vàng.",
+  "district": "riverSchool",
+  "dockCapacity": 5,
+  "rows": [
+    "#####",
+    "#ggg#",
+    "#r#r#",
+    "#yry#",
+    "#.y.#"
+  ],
+  "challenge": {
+    "locks": [
+      [
+        17,
+        "y"
+      ]
+    ]
+  }
+}

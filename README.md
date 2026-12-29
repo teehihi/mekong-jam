@@ -7,6 +7,45 @@ VNGGames Launchpad Apprentice · Builder
 
 [Chơi trên web](https://teehihi.itch.io/mekong-jam) · [Mã nguồn](https://github.com/teehihi/mekong-jam) · [Level Studio](https://mekong-jam-level-studio.vercel.app/)
 
+## Bản mở rộng 40 màn
+
+Nhánh `post-jam/river` giữ dữ liệu 20 màn gốc ở `997c9d9`, ba màn Chợ đêm và bổ sung 17 màn luật mới. Tiến độ lưu cũ dùng cùng khóa trình duyệt. Nhấn **?** trong màn thử thách để xem luật đang áp dụng.
+
+| Màn | Cách chơi |
+| --- | --- |
+| 21–23 | Chợ đêm, đi qua hai luồng, xé bạt và chọn đúng màu. |
+| 24–25 | Ghép một bộ ba cùng màu ổ khóa để mở ghe. |
+| 26–27 | Nước lên và nước ròng luân phiên sau mỗi lượt hợp lệ. Mũi tên trên ghe phải cùng chiều với nước. |
+| 28–29 | Khi ghe 1 đi, lượt kế tiếp phải đưa ghe 2 về. |
+| 30–31 | Giao theo thứ tự đơn. Hai ghe màu khác vẫn có thể chờ ở bến. |
+| 32–33 | Ghe sao chỉ được cập bến ở vị trí thứ ba của một bộ. |
+| 34–40 | Ghép nhiều luật. Màn 40 có 36 ghe với cả năm luật. |
+
+Nếu không còn nước hợp lệ dù bến còn chỗ, ván kết thúc với thông báo **Kẹt luồng**. Thử đổi thứ tự mở đường. Phao vàng nhắc khi chỉ còn một chỗ.
+
+### Dữ liệu và kiểm thử
+
+Mỗi tệp JSON trong `levels/` có thể chứa `challenge`. Các chỉ số ô tính từ 0 theo hàng, kể cả cồn và ô trống. Mã màu lấy từ `COLORS` trong `src/rules.ts`.
+
+- `locks` gồm các cặp [ô, màu chìa khóa].
+- `tides` gồm các cặp [ô, pha]. Pha 0 là nước lên đầu ván, pha 1 là nước ròng.
+- `tow` gồm [ô dẫn, ô theo]. Dùng một cặp trên mỗi bàn.
+- `orders` là chuỗi mã màu theo thứ tự cần hoàn tất.
+- `closers` là danh sách ô ghe sao.
+
+Mỗi ô chỉ nhận một dấu, không nằm dưới bạt. Trạng thái luật được tính từ số ghe còn trên bàn và ở bến. Bộ giải và game dùng chung `planMove`. Feed Studio vẫn theo định dạng cũ, không cần máy chủ để mở các màn kèm sẵn.
+
+Dùng Node ≥ 22.18, chạy `npm ci`, `npm test`, `npm run levels`, `npm run build`. Kiểm thử trình duyệt cần Chromium của Playwright hoặc biến `CHROMIUM_PATH` trỏ đến Chromium.
+
+- `node tests/campaign-browser.mjs` chơi từ đầu đến cuối và thử thua do kẹt luồng ở màn 39.
+- `node tests/old-save-browser.mjs` thử hồ sơ 20 và 23 màn khi mất mạng, feed trống, có màn 41 hoặc trùng ID.
+- `node tests/progression-browser.mjs` thử bản đồ, phần thưởng, đội ghe và lưu hồ sơ ở hai kích thước.
+- `npm run browser` kiểm tra chi tiết từng lượt bằng cảm ứng.
+
+Để đăng HTML5, nén nội dung `dist` sao cho `index.html` ở gốc ZIP. Không đưa mã nguồn, ảnh test hay APK vào gói web.
+
+## Ghi chép của bản dự thi ban đầu
+
 ## 1. Bạn chọn game nào, và vì sao?
 
 Em chọn Car Match – Traffic Puzzle vì thích cách game sử dụng luật chơi đơn giản nhưng vẫn buộc người chơi phải suy nghĩ về thứ tự di chuyển. Chỉ cần chọn sai vài lượt là khay có thể đầy ngay.

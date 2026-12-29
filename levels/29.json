@@ -1,0 +1,43 @@
+{
+  "id": 29,
+  "name": "Lối sen hồng",
+  "hint": "Chọn nhánh có cặp màu đang chờ.",
+  "district": "riverSchool",
+  "dockCapacity": 5,
+  "rows": [
+    "#yrryp#",
+    "#v#y#g#",
+    "#b#y#y#",
+    "rrgbvbv",
+    "#gr#pr#",
+    "#.y#p.#"
+  ],
+  "hidden": [
+    [
+      1,
+      3
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "challenge": {
+    "tow": [
+      22,
+      21
+    ]
+  }
+}

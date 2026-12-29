@@ -6,6 +6,7 @@ export interface Outcome {
   readonly level: number;
   readonly won: boolean;
   readonly reward: number;
+  readonly stranded?: true;
 }
 
 /** Một lần chốt cho mỗi lượt. Không có bộ đếm hay callback hình ảnh nào được sửa số dư. */
@@ -19,9 +20,9 @@ export class RoundResult {
     if (this.receipt || state.status === 'playing') return false;
     const won = state.status === 'won';
     if (won && (state.dock.length > 0 || Object.keys(state.boats).length > 0)) return false;
-    if (!won && state.dock.length !== DOCK_CAPACITY) return false;
+    if (!won && !state.stranded && state.dock.length !== DOCK_CAPACITY) return false;
     const reward = recordResult(profile, won, level, Date.now(), run);
-    this.receipt = { won, reward, level };
+    this.receipt = { won, reward, level, ...(state.stranded ? { stranded: true as const } : {}) };
     return true;
   }
 

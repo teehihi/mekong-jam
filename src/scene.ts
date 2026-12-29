@@ -1,3 +1,5 @@
+import { markBoats } from './challenge.ts';
+import { lightMarket, nightMarket } from './night.ts';
 import Phaser from 'phaser';
 import { drawDetails, loadArt } from './assets.ts';
 import { blockedHaptic, duckMusic, matchHaptic, play, isNativeIOS, preloadAudio, resetSounds, tapHaptic } from './audio.ts';
@@ -35,6 +37,7 @@ interface Slide {
 
 export class RiverScene extends Phaser.Scene {
   private ui!: GameUI;
+  private markers?: Sprite;
   private level!: Level;
   private state!: State;
   private readonly onWater = new Map<number, BoatView>();
@@ -79,6 +82,7 @@ export class RiverScene extends Phaser.Scene {
     this.cameras.main.setZoom(1);
     resetSounds();
     this.tweens.killAll();
+    this.markers = undefined;
     // destroy() tự xóa đối tượng khỏi danh sách, nên duyệt trên bản sao.
     for (const child of [...this.children.getChildren()]) child.destroy();
     // Sau kết quả, Phaser đã ngủ nên sẽ không có lượt preRender để xóa ảnh cũ.
@@ -105,6 +109,7 @@ export class RiverScene extends Phaser.Scene {
     this.level = level;
     this.state = start(level);
     drawTerrain(this, level);
+    if (nightMarket(level.id)) lightMarket(this, this.reduceMotion);
     this.fx = new WaterFx(this, level);
     for (const [key, color] of Object.entries(this.state.boats)) {
       const index = Number(key);
@@ -118,6 +123,14 @@ export class RiverScene extends Phaser.Scene {
   }
 
   private refresh() {
+    if (this.level.challenge) {
+      if (this.markers) {
+        this.tweens.killTweensOf(this.markers.list);
+        this.markers.destroy();
+      }
+      this.markers = markBoats(this, this.level, this.state, this.reduceMotion);
+      this.ui.challengeCue(this.state);
+    }
     for (const [i, boat] of this.onWater) {
       if (!isHidden(this.level, this.state, i)) boat.reveal();
       boat.setReady(planMove(this.level, this.state, i).accepted);
@@ -132,6 +145,7 @@ export class RiverScene extends Phaser.Scene {
     if (!planned.accepted) {
       if (planned.reason === 'blocked' || planned.reason === 'no-route') {
         boat.shake(this.clockMs);
+        if (this.level.challenge) this.ui.challengeCue(this.state, index);
         this.ui.achievementBump();
         blockedHaptic();
       }
@@ -144,6 +158,14 @@ export class RiverScene extends Phaser.Scene {
     const { move, berth, channel } = planned;
     // Chốt lượt ngay tại lúc chạm. Chạm lại ô này sẽ không còn tàu.
     this.ui.achievementChoice(this.state.dock.length, move.removed.length > 0);
+    if (move.removed.length && !this.reduceMotion) {
+      for (const [cell, key] of this.level.challenge?.locks ?? []) {
+        if (key !== move.color || !this.onWater.has(cell)) continue;
+        const target = this.onWater.get(cell)!.sprite;
+        const ring = this.add.circle(target.x,target.y,32).setStrokeStyle(5,0xffdb51).setDepth(14);
+        this.tweens.add({targets:ring,scale:1.9,alpha:0,duration:460,onComplete:()=>ring.destroy()});
+      }
+    }
     this.state = move.next;
     if (move.next.status !== 'playing') this.ui.finish(move.next);
     this.onWater.delete(index);

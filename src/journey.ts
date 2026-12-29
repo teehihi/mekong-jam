@@ -4,6 +4,10 @@ export const journeyDistricts = {
   orchard: { name: 'Bến Vườn', caption: 'Qua vườn chuối và rặng dừa', art: 'orchard' },
   market: { name: 'Chợ Nổi', caption: 'Ghé phiên chợ buổi sớm', art: 'market' },
   junction: { name: 'Ngã Ba Mekong', caption: 'Theo dòng nước ra ngã ba sông', art: 'junction' },
+  night: { name: 'Chợ đêm', caption: 'Theo ánh đèn về hội hoa đăng', art: 'market' },
+  riverSchool: { name: 'Tập làm hoa tiêu', caption: 'Khóa màu, con nước và ghe kéo', art: 'junction' },
+  orders: { name: 'Giao hàng chợ nổi', caption: 'Chốt bộ ba theo đơn hàng', art: 'market' },
+  regatta: { name: 'Tay lái Mekong', caption: 'Phối hợp cả năm luật', art: 'orchard' },
 } as const;
 
 type DistrictId = keyof typeof journeyDistricts;
@@ -19,7 +23,7 @@ function districtOf(level: JourneyLevel): DistrictId {
 // Thêm màn JSON hoặc chặng mới không cần thay đổi mã vẽ bản đồ.
 export function journeyStops(levels: readonly JourneyLevel[]) {
   const ids = Object.keys(journeyDistricts) as DistrictId[];
-  return ids.map((id, index) => ({
+  return ids.filter(id => ['orchard','market','junction'].includes(id) || levels.some(level => level.district === id)).map((id, index) => ({
     id,
     chapter: index + 1,
     district: journeyDistricts[id],

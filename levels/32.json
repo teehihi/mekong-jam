@@ -1,0 +1,21 @@
+{
+  "id": 32,
+  "name": "Chốt bộ",
+  "hint": "Để dành ghe có sao làm chiếc thứ ba.",
+  "district": "orders",
+  "dockCapacity": 5,
+  "rows": [
+    "##r##",
+    "#gyg#",
+    "#r#r#",
+    "#g#y#",
+    "#.y.#"
+  ],
+  "challenge": {
+    "closers": [
+      2,
+      16,
+      22
+    ]
+  }
+}
