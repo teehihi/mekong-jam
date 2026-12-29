@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   web:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'ci: publish Mekong Jam 40-level release once')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish Mekong Jam 40 levels once')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
