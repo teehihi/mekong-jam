@@ -11,6 +11,7 @@ import './journey.css';
 import './finale.css';
 import './progression-theme.css';
 import './settings.css';
+import './boosters.css';
 import { opening, showProblem } from './intro.ts';
 import { buttonFeedback, resetSounds, syncMusic, unlockSound } from './audio.ts';
 

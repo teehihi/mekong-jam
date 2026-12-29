@@ -18,9 +18,9 @@ export function planBerth(dock: readonly Color[], color: Color) {
 export type BerthPlan = ReturnType<typeof planBerth>;
 
 /** Ghe đã buộc bến dạt ngang cùng nhau, không tự quay ngang trong khe đậu. */
-export function driftAt(from: number, to: number, progress: number, reduced = false) {
+export function driftAt(from: number, to: number, progress: number, reduced = false, slots?: number) {
   const t = Math.min(1, Math.max(0, progress));
-  const a = dockPoint(from), b = dockPoint(to);
+  const a = dockPoint(from, slots), b = dockPoint(to, slots);
   const sway = reduced ? 0 : Math.sin(Math.PI * t);
   return {
     x: a.x + (b.x - a.x) * t * t * (3 - 2 * t),

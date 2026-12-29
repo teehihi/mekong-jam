@@ -16,19 +16,22 @@
   background: #abcac0;
 }
 .journey-region {
+  --scene: url('/assets/ui/journey-river-map.webp');
   display: flex; flex-direction: column; position: relative;
   padding-bottom: 3cqw; background: #2da6a8;
 }
+.journey-region[data-district=orchard] { --scene: url('/assets/ui/journey-orchard.webp'); }
+.journey-region[data-district=junction] { --scene: url('/assets/ui/journey-junction.webp'); }
 .journey-region + .journey-region { border-bottom: 1px solid #8cb1a5; }
 .journey-region[data-locked=true] {
   background: linear-gradient(#809895b5,#a4b8b4e6),
-    #a9b8b6 url('/assets/ui/journey-river-map.webp') center top / 100% auto;
-  filter: grayscale(.90) saturate(.52);
+    #a9b8b6 var(--scene) center top / 100% auto;
+  filter: grayscale(.78) saturate(.8);
   padding-top: 3.5cqw;
 }
 .journey-river {
   position: relative; isolation: isolate; width: 100%;
-  padding: 5cqw 0 4cqw; background: #30a9ad url('/assets/ui/journey-river-map.webp') center / 100% 100% no-repeat;
+  padding: 5cqw 0 4cqw; background: #30a9ad var(--scene) center / 100% 100% no-repeat;
 }
 .journey-trail {
   position: absolute; inset: 5cqw 0 4cqw; width: 100%; height: calc(100% - 9cqw);

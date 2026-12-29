@@ -1,3 +1,4 @@
+import { currentBoard, fifthMove } from './replay-board.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -112,15 +113,15 @@ async function playOnPhone() {
     await page.locator('#play-settings').tap();
     await page.getByRole('button', { name: 'Chơi lại', exact: true }).tap();
     await waitText('#dock-count', 'Bến 0/5');
-    await sequence(levels[0], [6, 7, 8]);
+    const replay = await currentBoard(page, levels[0]);
+    await sequence(replay, solve(replay).path.slice(0, 3));
     await page.locator('#play-settings').tap();
     await page.getByRole('button', { name: 'Chơi lại', exact: true }).tap();
     await page.waitForTimeout(700);
     await waitText('#goal', '0/2 bộ');
     await waitText('#dock-count', 'Bến 0/5');
     // Xoá chuyến còn đang chạy ở ván chưa kết thúc. Không để lịch hẹn cũ lọt sang ván mới.
-    await pick(levels[0], 16);
-    await pick(levels[0], 17);
+    for (const i of solve(await currentBoard(page, levels[0])).path.slice(0,2)) await pick(levels[0], i);
     await tap('#play-settings');
     await page.getByRole('button', { name: 'Chơi lại', exact: true }).tap();
     await page.waitForTimeout(TIMING.result + 525);
@@ -155,8 +156,9 @@ async function playOnPhone() {
         await page.locator('#cover-hint').waitFor();
         await waitText('#dock-count', 'Bến 0/5');
       }
-      const { path } = solve(level);
-      assert.equal(await sequence(level, path), 'won');
+      const board = await currentBoard(page, level);
+      const { path } = solve(board);
+      assert.equal(await sequence(board, path), 'won');
       assert.ok(await page.locator('#hud').evaluate(el => el.inert));
       await page.locator('#finale[open]').waitFor();
       assert.ok(await page.locator('#finish-primary').isDisabled());
@@ -177,14 +179,14 @@ async function playOnPhone() {
     await waitText('#title', 'Hành trình');
     assert.equal(await page.locator('.journey-stop[data-state=done]').count(), levels.length);
     await choose(5);
-    const last = levels.find(l => l.id === 5);
+    const last = await currentBoard(page, levels.find(l => l.id === 5));
     // Ván thua vẫn có thể mở huy hiệu Trăm ghe về bến.
     const beforeLoss = await profile();
-    const prefix = [30, 23, 16, 9];
-    await sequence(last, prefix);
+    const failure = fifthMove(last);
+    await sequence(last, failure.slice(0,4));
     await page.waitForTimeout(560);
     await shot('last-slot');
-    await pick(last, 2);
+    await pick(last, failure[4]);
     await ready('loss');
     await waitText('#finish-summary', 'Cả 5 chỗ đã kín');
     assert.ok(await page.locator('#finish-reward').isHidden());
@@ -194,7 +196,8 @@ async function playOnPhone() {
     await shot('lost');
     await tap('#finish-primary');
     await waitText('#dock-count', 'Bến 0/5');
-    await sequence(last, [...prefix, 22]);
+    const retry = await currentBoard(page, last);
+    await sequence(retry, fifthMove(retry, true));
     await page.waitForTimeout(700);
     await waitText('#dock-count', 'Bến 2/5');
     assert.equal(await page.locator('#finale').isVisible(), false);
@@ -212,7 +215,8 @@ async function playOnPhone() {
     await page.getByRole('button', { name: 'Chọn màn', exact: true }).tap();
     await choose(1);
     const goldBeforeReplay = (await profile()).coins;
-    await sequence(levels[0], solve(levels[0]).path);
+    const again = await currentBoard(page, levels[0]);
+    await sequence(again, solve(again).path);
     await page.locator('#finale[open]').waitFor();
     // Tải lại ngay khi logo đang nảy, trước khi đồng xu xuất hiện.
     const gold = (await profile()).coins;
